@@ -969,6 +969,82 @@ body {
   box-shadow: 0 0 20px rgba(186, 230, 253, 0.8);
 }
 
+
+/* ===== MOOD MODULE ===== */
+.mood-module {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 12px 0 6px;
+  position: relative;
+}
+.mood-bubble {
+  background: #fff;
+  color: #111;
+  border-radius: 18px;
+  padding: 8px 14px;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  position: relative;
+  margin-bottom: 8px;
+  max-width: 92%;
+  text-align: center;
+  box-shadow: 0 2px 0 rgba(255,255,255,0.08);
+}
+.mood-bubble::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -7px;
+  transform: translateX(-50%);
+  width: 0; height: 0;
+  border-left: 8px solid transparent;
+  border-right: 8px solid transparent;
+  border-top: 8px solid #fff;
+}
+.mood-circle {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  border: 2.5px solid #fff;
+  background: #0a0a0a;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+.mood-circle img,
+.mood-circle video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.mood-circle .mood-text-only {
+  color: #f4f4f4;
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+  padding: 8px;
+  line-height: 1.25;
+  word-break: break-word;
+}
+.mood-label-small {
+  font-size: 10px;
+  color: #888;
+  margin-top: 6px;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+.mood-editor-box {
+  border: 1px solid #2a2a2a;
+  border-radius: 12px;
+  padding: 14px;
+  margin-top: 12px;
+  background: #101010;
+}
+
 .profile-status-pill {
   display: inline-flex;
   align-items: center;
@@ -3250,6 +3326,21 @@ img, video { max-width: 100%; height: auto; }
           <input id="displayName" maxlength="40" placeholder="Display Name" oninput="renderProfilePreview()">
           <input id="customStatusInput" maxlength="60" placeholder="Custom Status / Tag (e.g. Never give up)" oninput="renderProfilePreview()">
           <textarea id="bio" maxlength="160" placeholder="About me / Short bio" oninput="renderProfilePreview()"></textarea>
+
+          
+          <div class="mood-editor-box">
+            <h3 style="margin:0 0 8px;font-size:14px">Current Mood</h3>
+            <p class="muted" style="font-size:12px;margin:0 0 10px">Shown on your profile. Free = text only. $1 PRO = photo or 5–10s video.</p>
+            <input id="moodTextInput" maxlength="48" placeholder="Mood text (e.g. Locked In / Broken but still going)" oninput="renderProfilePreview()">
+            <label class="muted" style="display:inline-flex;align-items:center;gap:6px;margin-top:8px"><span class="ico ico-sm" data-icon="image"></span><span>Mood Media (Photo / short video · $1 PRO)</span></label>
+            <input id="moodMediaFile" class="file-input-hidden" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime" onchange="onMoodMediaPicked()">
+            <div class="file-picker">
+              <label for="moodMediaFile" class="file-choose-btn">Choose Mood Media</label>
+              <span id="moodMediaFileName" class="file-name-text">No file chosen</span>
+            </div>
+            <p id="moodMediaHint" class="muted" style="font-size:11.5px;margin-top:6px">Video must be 5–10 seconds. PRO required for media.</p>
+            <button type="button" class="secondary" style="margin-top:8px;width:100%" onclick="clearMoodMedia()">Clear Mood Media</button>
+          </div>
 
           <button id="saveProfileBtn" style="width:100%;margin-top:8px" onclick="saveProfile()"><span class="btn-content"><span class="ico ico-sm" data-icon="save"></span><span>Save Profile</span></span></button>
           <p id="profileEmail" class="muted" style="margin-top:12px"></p>
@@ -5924,6 +6015,72 @@ async function clearRankCardMedia() {
   await loadLeaderboard();
 }
 
+
+/* ==================== MOOD MODULE ==================== */
+function renderMoodBubble(moodText, moodMediaUrl, moodMediaType, updatedAt) {
+  const text = (moodText || "").trim();
+  const hasMedia = !!(moodMediaUrl && String(moodMediaUrl).trim());
+  if (!text && !hasMedia) return "";
+
+  let inner = "";
+  if (hasMedia) {
+    if (moodMediaType === "video") {
+      inner = `<video src="${esc(moodMediaUrl)}" autoplay muted loop playsinline></video>`;
+    } else {
+      inner = `<img src="${esc(moodMediaUrl)}" alt="Mood">`;
+    }
+  } else {
+    inner = `<div class="mood-text-only">${esc(text)}</div>`;
+  }
+
+  const bubbleLabel = text ? esc(text) : "Current Mood";
+  return `
+    <div class="mood-module">
+      <div class="mood-bubble">${bubbleLabel}</div>
+      <div class="mood-circle">${inner}</div>
+      <div class="mood-label-small">Current Mood</div>
+    </div>
+  `;
+}
+
+function onMoodMediaPicked() {
+  syncFileName("moodMediaFile", "moodMediaFileName");
+  const f = $("moodMediaFile")?.files?.[0];
+  if (!f) return;
+  if (!hasActivePro()) {
+    alert("Mood photo/video requires $1/month PRO. Free accounts can only set mood text.");
+    $("moodMediaFile").value = "";
+    if ($("moodMediaFileName")) $("moodMediaFileName").textContent = "No file chosen";
+    return;
+  }
+  const isVid = f.type.startsWith("video/") || /\.(mp4|webm|mov)$/i.test(f.name);
+  if (isVid) {
+    const url = URL.createObjectURL(f);
+    const v = document.createElement("video");
+    v.preload = "metadata";
+    v.onloadedmetadata = () => {
+      URL.revokeObjectURL(url);
+      const d = v.duration || 0;
+      if (d < 4.5 || d > 12) {
+        alert("Mood video must be about 5–10 seconds. Yours is " + d.toFixed(1) + "s.");
+        $("moodMediaFile").value = "";
+        if ($("moodMediaFileName")) $("moodMediaFileName").textContent = "No file chosen";
+      }
+    };
+    v.src = url;
+  }
+  renderProfilePreview();
+}
+
+function clearMoodMedia() {
+  if ($("moodMediaFile")) $("moodMediaFile").value = "";
+  if ($("moodMediaFileName")) $("moodMediaFileName").textContent = "No file chosen";
+  data.mood_media_url = "";
+  data.mood_media_type = "";
+  renderProfilePreview();
+}
+
+
 function renderProfilePreview() {
   const container = $("profileLivePreviewCard");
   if (!container) return;
@@ -5931,6 +6088,9 @@ function renderProfilePreview() {
   const nameVal = ($("displayName")?.value ?? data.name) || user?.email?.split("@")[0] || "G";
   const statusVal = ($("customStatusInput")?.value ?? data.custom_status) || "";
   const bioVal = ($("bio")?.value ?? data.bio) || "Disciplined member of MR.GIIBYE FITNESS.";
+  const moodTextVal = ($("moodTextInput")?.value ?? data.mood_text) || "";
+  const moodMediaUrl = data.mood_media_url || "";
+  const moodMediaType = data.mood_media_type || "";
   const avatarUrl = data.avatar_url || FALLBACK_AVATAR;
   const deco = data.avatar_deco || "none";
   const cardTheme = data.card_theme || "obsidian";
@@ -5953,6 +6113,8 @@ function renderProfilePreview() {
             <span>${statusVal ? esc(statusVal) : "Ready to train"}</span>
           </span>
         </div>
+
+        ${renderMoodBubble(moodTextVal, moodMediaUrl, moodMediaType)}
 
         <div class="verdict-head" style="margin-bottom:2px;gap:8px;flex-wrap:wrap">
           <div class="inline" style="gap:8px;flex-wrap:wrap">
@@ -6070,6 +6232,9 @@ async function openMemberProfile(targetUserId) {
         avatar_url: d.avatar_url || "",
         banner_url: d.banner_url || "",
         banner_type: d.banner_type || "",
+        mood_text: d.mood_text || "",
+        mood_media_url: d.mood_media_url || "",
+        mood_media_type: d.mood_media_type || "",
         avatar_deco: d.avatar_deco || "none",
         card_theme: d.card_theme || "obsidian",
         xp: computeTotalXp(d),
@@ -6090,6 +6255,9 @@ async function openMemberProfile(targetUserId) {
   const cardTheme = member?.card_theme || "obsidian";
   const rankInfo = getRankInfoFromXp(member?.xp || 0);
   const streak = member?.streak ?? 0;
+  const moodText = member?.mood_text || (member?.data && member.data.mood_text) || "";
+  const moodMediaUrl = member?.mood_media_url || (member?.data && member.data.mood_media_url) || "";
+  const moodMediaType = member?.mood_media_type || (member?.data && member.data.mood_media_type) || "";
 
   let actionBtnHtml = "";
   if (user && targetUserId !== user.id) {
@@ -6116,6 +6284,8 @@ async function openMemberProfile(targetUserId) {
             <span>${statusVal ? esc(statusVal) : (isMemberOnline(member) ? "Online" : "Offline")}</span>
           </span>
         </div>
+
+        ${renderMoodBubble(moodText, moodMediaUrl, moodMediaType)}
 
         <div class="verdict-head" style="margin-bottom:4px">
           <div class="inline" style="gap:8px">
@@ -6303,6 +6473,7 @@ async function boot() {
   $("displayName").value = data.name || "";
   if ($("customStatusInput")) $("customStatusInput").value = data.custom_status || "";
   $("bio").value = data.bio || "";
+  if ($("moodTextInput")) $("moodTextInput").value = data.mood_text || "";
   $("profileEmail").textContent = "Signed in as " + user.email;
 
   await db.from("user_data").upsert({ user_id: user.id, email: user.email, data, updated_at: new Date().toISOString() , youtube: "https://www.youtube.com/watch?v=2yjwXTZQDDI" }, { onConflict: "user_id" });
@@ -7826,6 +7997,22 @@ async function saveProfile() {
     if ($("customStatusInput")) data.custom_status = $("customStatusInput").value.trim();
     data.bio = $("bio").value.trim();
     if ($("profileCardThemeSelect")) data.card_theme = $("profileCardThemeSelect").value || "obsidian";
+    if ($("moodTextInput")) data.mood_text = $("moodTextInput").value.trim();
+
+    const moodFile = $("moodMediaFile")?.files?.[0];
+    if (moodFile) {
+      if (!hasActivePro()) {
+        alert("Mood photo/video requires $1/month PRO. Free accounts can only set mood text.");
+      } else {
+        const isVid = moodFile.type.startsWith("video/") || /\.(mp4|webm|mov)$/i.test(moodFile.name);
+        const mUrl = await uploadFile("avatars", moodFile, isVid ? "video" : "image");
+        if (mUrl) {
+          data.mood_media_url = mUrl;
+          data.mood_media_type = isVid ? "video" : "image";
+          data.mood_updated_at = new Date().toISOString();
+        }
+      }
+    }
 
     const av = $("avatarFile").files[0];
     if (av) {
@@ -7912,6 +8099,9 @@ async function loadLeaderboard() {
       banner_type: d.banner_type || "",
       rank_card_media_url: d.rank_card_media_url || "",
       rank_card_media_type: d.rank_card_media_type || "",
+      mood_text: d.mood_text || "",
+      mood_media_url: d.mood_media_url || "",
+      mood_media_type: d.mood_media_type || "",
       avatar_deco: d.avatar_deco || "none",
       card_theme: d.card_theme || "obsidian",
       xp,
