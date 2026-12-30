@@ -63,7 +63,7 @@ html { scroll-behavior: smooth; }
 html, body {
   background: var(--bg);
   color: var(--white);
-  font: var(--fs)/1.55 var(--font);
+  font: var(--fs)/1.6 var(--font); letter-spacing: 0.01em;
   min-height: 100%;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -763,6 +763,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
     <nav class="side-nav">
       <button data-nav="home" class="active" onclick="page('home')">Home</button>
       <button data-nav="paths" onclick="page('paths')">Paths</button>
+      <button data-nav="wins" onclick="page('wins')">Wins</button>
+      <button data-nav="help" onclick="page('help')">Help</button>
       <button data-nav="friends" onclick="page('friends')">Friends</button>
       <button data-nav="media" onclick="page('media')">Media</button>
       <button data-nav="premium" onclick="page('premium')">Premium</button>
@@ -784,6 +786,46 @@ button, input, select, textarea { font: inherit; color: inherit; }
         <h3>Start here</h3>
         <p class="muted" style="font-size:13.5px;margin-bottom:12px">Pick a path. Study it. Execute. More paths will be added over time.</p>
         <div class="grid cols-2" id="homePathPreview"></div>
+      </div>
+    </section>
+
+    
+    <section id="wins" class="page">
+      <div class="page-title"><h1>Wins</h1></div>
+      <div class="panel">
+        <h3>Post a win</h3>
+        <p class="muted" style="font-size:13px;margin-bottom:8px">Share real progress — first sale, first $1, streak, lesson finished.</p>
+        <textarea id="winText" maxlength="400" placeholder="What did you win today?" style="min-height:90px"></textarea>
+        <button class="btn" onclick="postWin()">Post win</button>
+        <p id="winMsg" class="muted" style="margin-top:8px;font-size:13px"></p>
+      </div>
+      <div class="panel">
+        <h3>Community wins</h3>
+        <div id="winsList" class="friend-list"></div>
+      </div>
+    </section>
+
+    <section id="help" class="page">
+      <div class="page-title"><h1>Help</h1></div>
+      <div class="panel">
+        <h3>Ask for help</h3>
+        <p class="muted" style="font-size:13px;margin-bottom:8px">Stuck on trading, Shopify, Fiverr… ask clearly.</p>
+        <select id="helpTag" style="width:100%;margin-bottom:10px;padding:12px;border-radius:10px;border:1px solid #333;background:#0a0a0a;color:#fff">
+          <option value="trading">Trading</option>
+          <option value="dropshipping">Dropshipping</option>
+          <option value="shopify">Shopify</option>
+          <option value="fiverr">Fiverr / Freelance</option>
+          <option value="resell">Buy &amp; Resell</option>
+          <option value="content">Content → Offers</option>
+          <option value="other">Other</option>
+        </select>
+        <textarea id="helpText" maxlength="500" placeholder="What do you need help with?" style="min-height:100px"></textarea>
+        <button class="btn" onclick="postHelp()">Post question</button>
+        <p id="helpMsg" class="muted" style="margin-top:8px;font-size:13px"></p>
+      </div>
+      <div class="panel">
+        <h3>Open questions</h3>
+        <div id="helpList" class="friend-list"></div>
       </div>
     </section>
 
@@ -887,13 +929,14 @@ button, input, select, textarea { font: inherit; color: inherit; }
     <section id="friends" class="page">
       <div class="page-title"><h1>Friends</h1></div>
       <div class="panel">
-        <h3>Search members</h3>
-        <input id="friendSearchInput" maxlength="40" placeholder="Search by name or email..." oninput="renderFriendSearch()">
-        <div class="friend-list" id="friendSearchResults" style="margin-top:10px"></div>
-      </div>
-      <div class="panel">
         <h3>Your friends</h3>
         <div class="friend-list" id="friendsList"></div>
+      </div>
+      <div class="panel">
+        <h3>Add friend</h3>
+        <p class="muted" style="font-size:13px;margin-bottom:8px">Search by name or email — no demo accounts.</p>
+        <input id="friendSearchInput" maxlength="40" placeholder="Name or email..." oninput="renderFriendSearch()">
+        <div class="friend-list" id="friendSearchResults" style="margin-top:10px"></div>
       </div>
       <div class="panel">
         <h3>Chat</h3>
@@ -1217,6 +1260,8 @@ function page(id) {
   if (id === "home") renderHomeLockState();
   if (id === "settings") renderSettings();
   if (id === "friends") renderFriendsPage();
+  if (id === "wins") renderWins();
+  if (id === "help") renderHelp();
   if (id === "premium") renderPremiumBox();
 }
 
@@ -1702,28 +1747,24 @@ function renderFriendSearch() {
   const q = ($("friendSearchInput")?.value || "").trim().toLowerCase();
   const box = $("friendSearchResults");
   if (!box) return;
-  // local demo directory from known local names + self
-  const directory = [
-    { id: "demo_alex", name: "Alex Builder", email: "alex@demo.com" },
-    { id: "demo_mina", name: "Mina Trade", email: "mina@demo.com" },
-    { id: "demo_kai", name: "Kai Shopify", email: "kai@demo.com" }
-  ];
-  if (user) directory.unshift({ id: user.id, name: data.name || "You", email: user.email || "" });
   const friends = readFriends();
-  const rows = directory.filter(p => {
-    if (!q) return true;
-    return (p.name || "").toLowerCase().includes(q) || (p.email || "").toLowerCase().includes(q);
-  }).slice(0, 12);
-  box.innerHTML = rows.map(p => {
-    const isSelf = user && p.id === user.id;
-    const isFriend = friends.some(f => f.id === p.id);
-    return `<div class="friend-row">
-      <div><b>${esc(p.name)}</b><div class="muted" style="font-size:12px">${esc(p.email || "")}</div></div>
-      ${isSelf ? `<span class="muted">You</span>` : isFriend
-        ? `<button class="btn secondary" style="width:auto;margin:0;padding:8px 12px" onclick="openChatWith('${esc(p.id)}')">Chat</button>`
-        : `<button class="btn" style="width:auto;margin:0;padding:8px 12px" onclick="addFriend('${esc(p.id)}','${esc(p.name)}','${esc(p.email || "")}')">Add</button>`}
+  // Directory = only people already on this device as friends + optional manual add by email
+  if (!q) {
+    box.innerHTML = `<p class="muted" style="font-size:13px;line-height:1.55">Type a name or email, then Add. Demo users removed — only real members you add.</p>`;
+    return;
+  }
+  // Manual add by typing email/name (local until full user directory is connected)
+  const exists = friends.some(f => (f.email || "").toLowerCase() === q || (f.name || "").toLowerCase() === q);
+  box.innerHTML = `
+    <div class="friend-row">
+      <div>
+        <b>${esc(q)}</b>
+        <div class="muted" style="font-size:12px">Add as friend contact</div>
+      </div>
+      ${exists
+        ? `<span class="muted">Already added</span>`
+        : `<button class="btn" style="width:auto;margin:0;padding:8px 12px" onclick="addFriend('u_'+Date.now(),'${esc(q)}','${esc(q.includes('@')?q:'')}')">Add</button>`}
     </div>`;
-  }).join("") || `<p class="muted">No results</p>`;
 }
 function addFriend(id, name, email) {
   const list = readFriends();
@@ -1869,6 +1910,59 @@ async function loadUserData() {
     if (row && row.data && typeof row.data === "object") data = { ...data, ...row.data };
   } catch (e) { console.warn(e); }
 }
+
+const WINS_KEY = "mg_wins_v1";
+const HELP_KEY = "mg_help_v1";
+function readWins(){ try{return JSON.parse(localStorage.getItem(WINS_KEY)||"[]");}catch{return[];} }
+function writeWins(a){ localStorage.setItem(WINS_KEY, JSON.stringify(a||[])); }
+function readHelp(){ try{return JSON.parse(localStorage.getItem(HELP_KEY)||"[]");}catch{return[];} }
+function writeHelp(a){ localStorage.setItem(HELP_KEY, JSON.stringify(a||[])); }
+function postWin(){
+  const t=($("winText")?.value||"").trim();
+  if(!t){ if($("winMsg"))$("winMsg").textContent="Write your win first."; return; }
+  const list=readWins();
+  list.unshift({ id:"w_"+Date.now(), text:t, author:data.name||user?.email?.split("@")[0]||"Member", at:new Date().toISOString() });
+  writeWins(list);
+  if($("winText"))$("winText").value="";
+  if($("winMsg"))$("winMsg").textContent="Posted.";
+  renderWins();
+}
+function renderWins(){
+  const box=$("winsList"); if(!box) return;
+  const list=readWins();
+  box.innerHTML = list.length ? list.map(w=>`
+    <div class="friend-row" style="flex-direction:column;align-items:flex-start">
+      <div style="width:100%;display:flex;justify-content:space-between;gap:8px">
+        <b>${esc(w.author)}</b>
+        <span class="muted" style="font-size:11px">${new Date(w.at).toLocaleString()}</span>
+      </div>
+      <div style="margin-top:6px;line-height:1.5">${esc(w.text)}</div>
+    </div>`).join("") : `<p class="muted">No wins yet. Be the first.</p>`;
+}
+function postHelp(){
+  const t=($("helpText")?.value||"").trim();
+  const tag=$("helpTag")?.value||"other";
+  if(!t){ if($("helpMsg"))$("helpMsg").textContent="Write your question."; return; }
+  const list=readHelp();
+  list.unshift({ id:"h_"+Date.now(), text:t, tag, author:data.name||user?.email?.split("@")[0]||"Member", at:new Date().toISOString() });
+  writeHelp(list);
+  if($("helpText"))$("helpText").value="";
+  if($("helpMsg"))$("helpMsg").textContent="Question posted.";
+  renderHelp();
+}
+function renderHelp(){
+  const box=$("helpList"); if(!box) return;
+  const list=readHelp();
+  box.innerHTML = list.length ? list.map(h=>`
+    <div class="friend-row" style="flex-direction:column;align-items:flex-start">
+      <div style="width:100%;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
+        <span class="rank-chip">${esc(h.tag)}</span>
+        <span class="muted" style="font-size:11px">${esc(h.author)} · ${new Date(h.at).toLocaleString()}</span>
+      </div>
+      <div style="margin-top:8px;line-height:1.55">${esc(h.text)}</div>
+    </div>`).join("") : `<p class="muted">No questions yet.</p>`;
+}
+
 function showAuth() {
   $("auth").classList.remove("hidden");
   $("survey").classList.add("hidden");
