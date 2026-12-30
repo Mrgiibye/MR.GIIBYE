@@ -29,7 +29,7 @@ html[data-fs="sm"] { --fs: 14px; } html[data-fs="md"] { --fs: 15px; } html[data-
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; }
-html, body { background: var(--bg); color: var(--white); font: var(--fs)/1.6 var(--font); min-height: 100%; width: 100%; overflow-x: hidden; -webkit-font-smoothing: antialiased; }
+html, body { background: var(--bg); color: var(--white); font: var(--fs)/1.65 var(--font); min-height: 100%; width: 100%; overflow-x: hidden; -webkit-font-smoothing: antialiased; }
 button, input, select, textarea { font: inherit; color: inherit; }
 .hidden { display: none !important; }
 
@@ -90,11 +90,11 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .hero { border: 1px solid var(--line); border-radius: 18px; padding: 20px 16px; background: linear-gradient(145deg, rgba(212,175,55,0.09), transparent 50%), rgba(14,14,17,0.94); margin-bottom: 14px; width: 100%; }
 @media (min-width: 960px) { .hero { padding: 34px 30px; border-radius: 22px; margin-bottom: 18px; } }
 .hero h2 { font-family: var(--display); font-size: clamp(22px, 4.2vw, 38px); font-weight: 800; line-height: 1.15; margin-bottom: 8px; }
-.hero p { color: var(--muted); max-width: 680px; font-size: 14px; }
+.hero p { color: var(--muted); max-width: 700px; font-size: 14px; }
 
 .panel { width: 100%; background: rgba(14,14,17,0.92); border: 1px solid var(--line); border-radius: 16px; padding: 15px; margin-bottom: 12px; }
-@media (min-width: 960px) { .panel { border-radius: 18px; padding: 20px; margin-bottom: 16px; } }
-.panel h3 { font-family: var(--display); font-size: 15.5px; font-weight: 800; margin-bottom: 8px; }
+@media (min-width: 960px) { .panel { border-radius: 18px; padding: 22px; margin-bottom: 16px; } }
+.panel h3 { font-family: var(--display); font-size: 16px; font-weight: 800; margin-bottom: 8px; }
 
 .grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; width: 100%; }
 @media (min-width: 960px) {
@@ -150,13 +150,13 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .chat-msg img, .chat-msg video { max-width: 100%; border-radius: 10px; margin-top: 6px; max-height: 220px; object-fit: cover; }
 .chat-msg .ephemeral { font-size: 11px; color: var(--accent-2); margin-top: 5px; }
 
-.lesson-block { background: #0b0b0e; border: 1px solid #282830; border-radius: 14px; padding: 16px; margin-bottom: 12px; }
+.lesson-block { background: #0b0b0e; border: 1px solid #282830; border-radius: 14px; padding: 18px; margin-bottom: 12px; }
 .lesson-block h4 { font-family: var(--display); font-size: 15.5px; font-weight: 800; margin-bottom: 8px; color: var(--accent-2); }
-.lesson-block p, .lesson-block li { font-size: 13.5px; color: #dcdce4; line-height: 1.65; }
-.lesson-block ul, .lesson-block ol { padding-left: 18px; margin-top: 6px; }
-.lesson-illus { width: 100%; border-radius: 12px; border: 1px solid rgba(212,175,55,0.35); background: #0f0e0a; padding: 12px; margin: 10px 0 6px; overflow: hidden; }
-.lesson-illus svg { width: 100%; height: auto; display: block; }
-.example-box { background: #14120c; border-left: 3px solid var(--accent); border-radius: 10px; padding: 12px 14px; margin-top: 10px; font-size: 13px; color: #f3eed8; }
+.lesson-block p, .lesson-block li { font-size: 13.8px; color: #dcdce4; line-height: 1.7; }
+.lesson-block ul, .lesson-block ol { padding-left: 20px; margin-top: 6px; }
+.lesson-block li { margin-bottom: 6px; }
+.example-box { background: #14120c; border-left: 3px solid var(--accent); border-radius: 10px; padding: 13px 15px; margin-top: 12px; font-size: 13.5px; color: #f5eed5; }
+.script-box { background: #09090d; border: 1px dashed rgba(212,175,55,0.45); border-radius: 10px; padding: 12px 14px; margin-top: 10px; font-size: 13px; color: var(--accent-2); white-space: pre-line; }
 
 .theme-grid, .fs-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
 @media (min-width: 600px) { .theme-grid { grid-template-columns: repeat(5, 1fr); } .fs-grid { grid-template-columns: repeat(4, 1fr); } }
@@ -271,7 +271,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
       <div id="ownerNoticeBanner" class="notice-banner hidden"></div>
       <div class="hero">
         <h2>Learn real ways to make money online.</h2>
-        <p>All 6 execution paths include UI click-guides, real examples, required tools, and 7-day checklists — unlocked with Learner PRO $1.</p>
+        <p>Every path is taught like a real mentor curriculum: mechanics, math examples, scripts, 7-day drills, and fatal mistakes — unlocked with Learner PRO $1.</p>
       </div>
       <div class="stat-row">
         <div class="stat"><div class="l">Your status</div><div class="v" id="homeSerious">—</div></div>
@@ -400,7 +400,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
           <div class="lesson-block" style="margin:0">
             <h4>Learner PRO</h4>
             <p class="muted" style="font-size:13.5px">
-              • Unlock <b>ALL 6 Money Paths</b> with UI click guides &amp; examples<br>
+              • Unlock <b>ALL 6 Money Paths</b> (mentor lessons, math, scripts, 7-day drills)<br>
               • Video banner on profile<br>
               • Under 18 <b>without</b> parent support: <b>$1 / year</b><br>
               • Everyone else: <b>$1 / month</b>
@@ -515,79 +515,144 @@ const MEDIA_KEY = "mg_media_items_v1", FRIENDS_KEY = "mg_friends_v1", CHATS_KEY 
 let user = null;
 let data = { name: "", bio: "", custom_status: "", survey: null, survey_done: false, access_locked: false, ui_theme: "gold", ui_fs: "md", pro_active: false, creator_pro: false, pro_until: null, pro_plan: null, owner_note: "", starred_under18: false, avatar_data: "", banner_data: "", banner_type: "image" };
 
-// SVG mockup chỉ đúng chỗ bấm trên giao diện web
-function uiClickMock(headerTitle, buttonLabel, noteText) {
-  return `<svg viewBox="0 0 640 165" xmlns="http://www.w3.org/2000/svg">
-    <rect x="4" y="4" width="632" height="157" rx="14" fill="#09090d" stroke="#2f2e3a" stroke-width="1.5"/>
-    <rect x="4" y="4" width="632" height="34" rx="14" fill="#14131a"/>
-    <circle cx="24" cy="21" r="5" fill="#f87171"/><circle cx="40" cy="21" r="5" fill="#facc15"/><circle cx="56" cy="21" r="5" fill="#34d399"/>
-    <text x="82" y="25" fill="#f5e6a8" font-size="12" font-weight="700" font-family="Arial">${headerTitle}</text>
-    <rect x="24" y="56" width="330" height="16" rx="6" fill="#1b1a22"/>
-    <rect x="24" y="82" width="240" height="12" rx="5" fill="#15141b"/>
-    <rect x="24" y="104" width="290" height="12" rx="5" fill="#15141b"/>
-    <rect x="425" y="64" width="182" height="44" rx="10" fill="#d4af37"/>
-    <text x="516" y="91" text-anchor="middle" fill="#09090b" font-size="12.5" font-weight="800" font-family="Arial">CLICK: ${buttonLabel}</text>
-    <circle cx="598" cy="104" r="14" fill="none" stroke="#f5e6a8" stroke-width="2.5"/>
-    <circle cx="598" cy="104" r="5" fill="#f5e6a8"/>
-    <path d="M558 134 L586 116" stroke="#f5e6a8" stroke-width="2.2" stroke-linecap="round"/>
-    <text x="24" y="143" fill="#b4b4bd" font-size="11.5" font-family="Arial">👉 ${noteText}</text>
-  </svg>`;
-}
-
 const PATHS = [
   {
-    id: "fiverr", title: "Fiverr / Freelance", desc: "Sell skills. Start with one service people already pay for.",
-    how: "Khách vào Fiverr tìm người làm việc gấp (cắt video ngắn, làm thumbnail, dịch/viết). Bạn tạo 1 Gig rõ ràng, giao đúng hẹn, nền tảng giữ tiền rồi chuyển về cho bạn.",
-    clickMock: uiClickMock("Fiverr Seller Dashboard → Gigs", "Create a New Gig", "Vào tab Gigs → bấm nút xanh lá 'Create a New Gig', điền Scope & Pricing rồi Publish."),
-    needs: ["1 kỹ năng ngắn (CapCut, Canva, AI edit)", "3 ảnh/video mẫu tự làm (portfolio)", "Tài khoản Payoneer/PayPal hoặc ngân hàng nhận tiền"],
-    steps: ["Tạo 1 Gig: 'I will edit 3 TikTok/Reels with captions in 24h' ($15).", "Chèn ảnh bìa có chữ to + 3 gạch đầu dòng lợi ích.", "Gửi tin nhắn chào mời kèm 1 bản demo cắt sẵn cho 10 kênh nhỏ.", "Sau 5 đơn 5 sao, nâng giá gói cơ bản lên $25–$40."],
-    example: "Ví dụ thực tế: Khách đặt gói $20 → Fiverr phí 20% còn $16 (~400kđ). Nếu 1 ngày làm 2 đơn = $32/ngày, không cần chạy quảng cáo.",
-    mistakes: ["Tạo 5 dịch vụ lan man cùng lúc khiến khách không nhớ bạn giỏi gì.", "Giao trễ deadline hoặc hứa quá sức rồi hủy đơn."]
+    id: "fiverr",
+    title: "Fiverr / Freelance",
+    desc: "Sell one measurable skill. Fastest path to your first online dollar with $0 ad spend.",
+    mentorIntro: "Class 1 — Why beginners fail at freelancing: they sell 'video editing' instead of '3 retention-cut TikToks in 24h'. Buyers pay for speed, certainty, and reduced risk.",
+    mechanics: "Open Seller account -> Gigs -> Create a New Gig. Set one clear deliverable, turnaround time, and revision limit. Escrow holds funds until delivery is approved, then clears to your payout method.",
+    tools: [
+      "CapCut Desktop or DaVinci Resolve (short-form cuts), Canva/Figma (thumbnails), or Whisper/CapCut auto-captions",
+      "3 before/after samples stored in a clean Google Drive folder (no watermarks)",
+      "A 1-page delivery checklist so every order ships on time"
+    ],
+    mathExample: "Math Example: Base Gig = $25. Platform fee (~20%) = $5 -> Net = $20. Add a $15 '24h Express' extra -> $35 gross (~$28 net). 3 orders/week = ~$84/week with zero ad budget.",
+    script: "Outreach DM / Buyer Brief Reply:\n\"Saw your channel has strong hooks but pacing drops after second 6. I cut a free 15s test from your last clip below. If you like the retention, my 5-clip pack is $35 delivered in 24h.\"",
+    drill7Days: [
+      "Day 1–2: Pick 1 niche (shorts editing, YouTube thumbnails, Notion templates, or ad copy) and build 3 samples.",
+      "Day 3–4: Publish 1 focused Gig with 3 price tiers (Starter / Standard / Bulk) and clear FAQ.",
+      "Day 5–7: Send 10 tailored sample pitches/day to creators; log response rate and refine your hook."
+    ],
+    mistakes: [
+      "Publishing 6 unrelated gigs on day one and diluting trust.",
+      "Unlimited revisions — always cap to 1–2 scoped revisions."
+    ]
   },
   {
-    id: "dropshipping", title: "Dropshipping", desc: "Sell products without holding inventory. Focus on offers and traffic.",
-    how: "Bạn bán sản phẩm trên web/kênh của mình nhưng không ôm hàng. Khi khách thanh toán, bạn mới đặt từ nhà cung cấp (CJ/AliExpress) gửi thẳng tới địa chỉ khách.",
-    clickMock: uiClickMock("Supplier / Sourcing App → Product List", "Import to Store", "Chọn sản phẩm có kho gần khách → bấm 'Import to Store' → chỉnh giá bán & bật đồng bộ đơn."),
-    needs: ["1 sản phẩm giải quyết vấn đề rõ (dễ quay video 5s)", "Nhà cung cấp có thời gian ship 7–12 ngày + tracking", "Vốn test nhỏ (từ $30–$100) + tài khoản quảng cáo/video"],
-    steps: ["Tìm 1 món đồ có bình luận hỏi mua trên TikTok/Meta Ads.", "Tính biên lợi nhuận: Giá bán phải ≥ 2.5x–3x (giá vốn + ship).", "Quay 3 video ngắn mỗi ngày: 2s đầu lỗi/nỗi đau → demo → CTA.", "Có đơn đều mới tăng ngân sách, lỗ 3 ngày liên tiếp thì tắt test."],
-    example: "Ví dụ thực tế: Đèn LED kẹp bàn giá vốn $6 + ship $3 = $9. Bán $29 → lãi gộp $20/đơn. Nếu CPA ads là $11 → lãi ròng $9/đơn.",
-    mistakes: ["Bán đồ dễ vỡ hoặc ship 30 ngày khiến tỷ lệ hoàn/khiếu nại cao.", "Chưa có video thuyết phục đã đổ tiền chạy ads."]
+    id: "dropshipping",
+    title: "Dropshipping",
+    desc: "Validate demand with short-form traffic before buying inventory.",
+    mentorIntro: "Class 1 — Dropshipping is a distribution and cash-flow game, not a 'get rich overnight' store. Your real job is matching a painful problem to a fast-shipping supplier.",
+    mechanics: "Customer pays your checkout -> You verify fraud/address -> You place the supplier order (e.g. CJdropshipping / vetted agents) -> Tracking uploads -> Profit = Revenue - COGS - Shipping - Ad Spend - Refunds.",
+    tools: [
+      "Supplier portal with 5–10 day shipping lanes and QC photos",
+      "Ad library research (TikTok Creative Center / Meta Ad Library) to study winning angles",
+      "Spreadsheet tracking COGS, landed shipping, CPA, chargebacks, and net ROAS"
+    ],
+    mathExample: "Math Example: Sell price $34. Supplier product + shipping = $11. Payment fee (~3%) = $1.02. Break-even CPA = $34 - $11 - $1.02 = $21.98. If CPA is $14, net profit = $7.98/order.",
+    script: "3-Second Video Hook Formula:\n\"Stop buying [common mistake] if [pain point]. Watch what happens when you test [product] for 10 seconds — link in bio for the exact batch.\"",
+    drill7Days: [
+      "Day 1–2: Shortlist 5 problem-solving items; reject anything fragile, heavy, or >14 days shipping.",
+      "Day 3–5: Cut 9 native UGC-style hooks (3 hooks x 3 angles) and test organic views first.",
+      "Day 6–7: Kill any creative with <20% 3-second hold; keep only the angle with saves/comments."
+    ],
+    mistakes: [
+      "Scaling ad spend before confirming tracking reliability and refund rate.",
+      "Confusing gross revenue with cash in the bank after ad spend."
+    ]
   },
   {
-    id: "shopify", title: "Shopify Store", desc: "Build a storefront, product pages, and checkout flow.",
-    how: "Shopify là cửa hàng riêng của bạn. Khác với sàn TMĐT, bạn tự làm trang bán hàng, gắn upsell tăng giá trị giỏ hàng và giữ danh sách khách để bán lại.",
-    clickMock: uiClickMock("Shopify Admin → Online Store → Themes", "Customize", "Vào Products → Add product → sau đó qua Themes bấm 'Customize' để sửa nút Buy & Checkout."),
-    needs: ["Tên miền .com ngắn gọn", "Trang sản phẩm có ảnh thật, bảng size/thông số, FAQ", "Cổng thanh toán (Stripe/PayPal/Shop Pay) + email nhắc giỏ hàng"],
-    steps: ["Dùng 1 theme gọn, tối đa 2 màu, kiểm tra tốc độ trên mobile.", "Viết trang sản phẩm: Hook → 3 lợi ích → Ảnh/GIF → Bảng so sánh → FAQ.", "Bật Bundle/Upsell (Mua 2 giảm 15%) để nâng AOV.", "Bật Abandoned Checkout email sau 1h và 24h."],
-    example: "Ví dụ thực tế: Khách mua 1 áo $25 (lãi $8). Nhờ ô 'Mua 2 giảm 15%', 30% khách lấy combo $42.5 → lãi tăng gần gấp đôi trên cùng 1 lượt click.",
-    mistakes: ["Nhét quá nhiều popup/banner làm rối nút thanh toán trên điện thoại.", "Thiếu chính sách đổi trả & liên hệ rõ ràng."]
+    id: "shopify",
+    title: "Shopify Store",
+    desc: "Own the storefront, conversion rate, average order value, and repeat buyers.",
+    mentorIntro: "Class 1 — Marketplaces rent you customers; your own store lets you engineer conversion. Small improvements in checkout clarity often beat doubling ad spend.",
+    mechanics: "Online Store -> Themes -> Customize -> Products -> Checkout. Traffic lands on a focused product page or bundle -> Adds to cart -> Upsell raises AOV -> Email/SMS recovers abandoned checkouts.",
+    tools: [
+      "Custom domain (.com), clean mobile-first theme, fast compressed WebP media",
+      "Trust stack: real shipping timeline, return policy, FAQ, payment badges",
+      "Post-purchase upsell + 2-step abandoned cart recovery flow"
+    ],
+    mathExample: "Math Example: 1,000 visitors at 2.0% conversion = 20 orders. At $30 AOV = $600. Raise AOV to $42 with a 2-pack bundle = $840 (+40% revenue from the exact same traffic).",
+    script: "Above-the-Fold Offer Structure:\nHeadline: Exact outcome in 1 line.\nSubhead: Who it's for + shipping speed.\nBullets: 3 proof-backed benefits.\nCTA: Clear price + guarantee right above the fold.",
+    drill7Days: [
+      "Day 1–2: Build 1 high-clarity product page on mobile first; remove distracting popups.",
+      "Day 3–4: Add quantity breaks / bundle discount and verify Apple Pay / Shop Pay checkout.",
+      "Day 5–7: Run 20 real mobile checkout tests; fix every friction point and enable recovery emails."
+    ],
+    mistakes: [
+      "Designing for desktop monitors while 80%+ of buyers shop on phones.",
+      "Hiding shipping times until after the customer clicks checkout."
+    ]
   },
   {
-    id: "trading", title: "Trading", desc: "Learn risk, charts, and systems — not gambling.",
-    how: "Trading kiếm tiền từ xác suất và quản trị rủi ro. Bạn chỉ vào lệnh khi đủ điều kiện trong kế hoạch, đặt Stop Loss trước, và cắt lỗ nhỏ để giữ vốn sống sót.",
-    clickMock: uiClickMock("TradingView / Broker → Order Panel", "Set SL & Buy", "Bật khung H1/H4 → kéo vùng cản → nhập Stop Loss trước → mới bấm Buy/Sell theo % rủi ro."),
-    needs: ["Tài khoản Demo luyện ít nhất 30–60 ngày", "Chart TradingView + bảng ghi nhật ký lệnh (Entry/SL/TP/Lý do)", "Quy tắc rủi ro 0.5–1% vốn mỗi lệnh"],
-    steps: ["Xác định xu hướng chính trên H4, chờ giá hồi về vùng hỗ trợ/kháng cự.", "Đo khoảng cách tới SL, tính lot sao cho thua lệnh này chỉ mất 1% vốn.", "Chọn điểm chốt lời tối thiểu 1:2 (R:R).", "Đóng chart khi chạm giới hạn lỗ ngày (ví dụ -2% dừng hẳn)."],
-    example: "Ví dụ thực tế: Vốn $500, rủi ro 1% = $5/lệnh. Thắng 4 lệnh 1:2 (+$40), thua 4 lệnh (-$20) → vẫn lời +$20 dù winrate chỉ 50%.",
-    mistakes: ["Dời SL xa hơn khi giá đi ngược chiều (gồng lỗ).", "Vào lệnh trả thù ngay sau khi vừa dính SL."]
+    id: "trading",
+    title: "Trading",
+    desc: "Trade probabilities with strict position sizing, stop losses, and journaled rules.",
+    mentorIntro: "Class 1 — Your first enemy in trading is not the market; it is oversized leverage. A strategy with 45% winrate prints money if R:R is 1:2.5 and risk per trade is capped.",
+    mechanics: "Higher-timeframe bias (H4/D1) -> Key liquidity/structure zone -> Wait for confirmation -> Calculate lot size from Stop Loss distance -> Execute -> Record screenshot in journal.",
+    tools: [
+      "Charting platform (TradingView) + economic calendar (avoiding blind news spikes)",
+      "Position size calculator: Risk Amount = Account x Risk% (0.5%–1%)",
+      "Trade journal with entry reason, emotions, R-multiple, and weekly review"
+    ],
+    mathExample: "Math Example: $1,000 account, 1% risk = $10/trade. 10 trades: 4 wins at +2.5R (+$100), 6 losses at -1R (-$60) -> Net = +$40 (+4%) without ever risking ruin.",
+    script: "Pre-Trade Checklist (Say No If Any Fails):\n1. HTF bias aligned?\n2. Exact invalidation (SL) placed before entry?\n3. Position size <= 1% account?\n4. Not revenge-trading a prior loss?",
+    drill7Days: [
+      "Day 1–2: Mark 20 historical setups on demo; measure MAE/MFE before touching live size.",
+      "Day 3–5: Execute only 1 session window and 1 setup; hard stop after 2 losses/day.",
+      "Day 6–7: Tag every winner and loser by mistake type; delete your #1 recurring error."
+    ],
+    mistakes: [
+      "Moving stop losses wider to 'give the trade room'.",
+      "Sizing up after a winning streak and giving back a month in one afternoon."
+    ]
   },
   {
-    id: "resell", title: "Buy & Resell", desc: "Source underpriced items and sell where demand is higher.",
-    how: "Mua lại đồ đang bán rẻ hơn giá trị thật (người cần dọn nhà, thanh lý lô, đồ còn mới), làm sạch + chụp ảnh đẹp rồi đăng bán lại ở nơi có người mua sẵn.",
-    clickMock: uiClickMock("Marketplace → Create New Listing", "Publish Listing", "Chụp 4–6 ảnh đủ sáng → ghi rõ tình trạng & giá fix nhẹ → bấm 'Publish Listing'."),
-    needs: ["Vốn xoay vòng nhỏ (500k–2tr VNĐ hoặc $30–$100)", "Nắm giá bán thực tế của 1 ngách (tai nghe, bàn phím, giày, đồng hồ)", "Dụng cụ vệ sinh cơ bản + hộp/túi đóng gói"],
-    steps: ["Xem 15 tin đăng cùng món, lọc ra mức giá người mua thật sự chốt.", "Trả giá hoặc săn tin thanh lý thấp hơn giá thị trường ≥ 25–30%.", "Test chức năng kỹ, lau sạch, chụp ảnh nền sáng rõ nét.", "Đăng bán lại, trả lời nhanh, quay vòng vốn thay vì om hàng lâu."],
-    example: "Ví dụ thực tế: Mua 1 bàn phím cơ cũ còn tốt giá 650k, vệ sinh + thay keycap gọn, bán lại 1.050k → lời 400k sau 2 ngày.",
-    mistakes: ["Ham rẻ mua đồ lỗi main/pin khó sửa.", "Chụp ảnh mờ, thiếu góc nên bị ép giá sâu."]
+    id: "resell",
+    title: "Buy & Resell",
+    desc: "Arbitrage mispriced local or niche inventory with fast cash turnover.",
+    mentorIntro: "Class 1 — Reselling teaches pricing psychology faster than any textbook. Profit is locked in when you buy, not when you list.",
+    mechanics: "Source underpriced items (clearances, estate sales, bundle liquidations) -> Test, clean, photograph -> Cross-list where buyers pay top dollar -> Reinvest cash velocity.",
+    tools: [
+      "Sold-comps check (filter by completed/sold listings, never asking prices)",
+      "Microfiber cloths, isopropyl/safe cleaners, shipping boxes, scale, thermal labels",
+      "Photo setup: bright neutral background, 6 angles, serial/defect transparency"
+    ],
+    mathExample: "Math Example: Buy 3 audio/tech units for $90 total ($30 each). Sell at $65 each = $195 gross. After fees/shipping (~$25) -> Net = $80 profit (~89% ROI on cash cycle).",
+    script: "Listing Description Template:\n\"Tested & working. [Condition grade]. Includes [exact items]. No hidden faults — happy to show quick video test before pickup/ship. Firm/fair pricing.\"",
+    drill7Days: [
+      "Day 1–2: Track 25 sold comps in 1 narrow category (keyboards, audio, cameras, tools).",
+      "Day 3–4: Buy 2–3 low-risk items at <=50% of verified sold value; inspect thoroughly.",
+      "Day 5–7: Photograph, list within 2 hours of sourcing, reply in <15m, and track days-to-sell."
+    ],
+    mistakes: [
+      "Buying untested electronics with dead batteries or locked accounts.",
+      "Hoarding slow 'someday' inventory that starves working capital."
+    ]
   },
   {
-    id: "content", title: "Content → Offers", desc: "Build attention, then sell a product or service.",
-    how: "Dùng video ngắn/bài viết giải quyết đúng 1 bài toán để kéo người xem về kênh của bạn, sau đó chuyển đổi thành dịch vụ, affiliate, khóa học hoặc sản phẩm số.",
-    clickMock: uiClickMock("Profile Edit → Bio Link / CTA", "Save Link", "Gắn 1 link Offer vào Bio → trong video nói rõ CTA ('Gõ từ khóa / bấm link ở Bio') rồi đăng."),
-    needs: ["1 chủ đề cố định (fitness, edit, học tập, kiếm tiền)", "App quay/dựng đơn giản (CapCut) + ánh sáng tự nhiên", "1 Offer cụ thể (checklist, coaching, affiliate, course)"],
-    steps: ["Lên 30 ý tưởng theo 3 dạng: Lỗi phổ biến, So sánh, Case study ngắn.", "2 giây đầu dùng Hook cụ thể, bỏ lời chào dài dòng.", "Cuối clip chỉ đưa 1 hành động duy nhất (1 CTA).", "Trả lời bình luận bằng video/DM để chốt khách đầu tiên."],
-    example: "Ví dụ thực tế: Video 25s chỉ ra 3 lỗi CV hay bị loại → 12.000 view → 45 người bấm Bio → 4 người mua gói sửa CV $15 = $60.",
-    mistakes: ["Đổi chủ đề liên tục khiến thuật toán không biết đẩy video cho ai.", "Có view nhưng không gắn Offer rõ ràng để thu tiền."]
+    id: "content",
+    title: "Content → Offers",
+    desc: "Turn attention and trust into recurring sales without waiting for ad-sense pennies.",
+    mentorIntro: "Class 1 — Views are a vanity metric; qualified DMs and email/offer clicks pay bills. One clear transformation beats 100 viral jokes.",
+    mechanics: "Hook (0–3s) -> Proof/Mechanism -> Specific Takeaway -> Single CTA -> DM/Landing Page -> Low-ticket offer, service, or affiliate commission.",
+    tools: [
+      "Topic bank organized by Pain, Myth-Busting, Tear-Downs, and Case Studies",
+      "Clean link-in-bio or 1-page offer with clear deliverables",
+      "DM qualification tracker (problem, budget, next step)"
+    ],
+    mathExample: "Math Example: 30 short videos/month -> 150,000 total views -> 0.5% CTA click = 750 clicks -> 2% close on a $49 digital system/audit = 15 sales = $735.",
+    script: "Comment-to-DM Conversion:\n\"Reply 'PLAN' if you want the 3-step checklist I used to audit this — I'll send the exact breakdown and ask 2 quick questions to see if it fits.\"",
+    drill7Days: [
+      "Day 1–2: Define 1 avatar and 3 core problems you can solve in under 15 minutes.",
+      "Day 3–6: Publish 1 short post/day; write 3 hooks per post and keep the strongest.",
+      "Day 7: Audit retention graphs; double down on the exact sentence where viewers stopped swiping."
+    ],
+    mistakes: [
+      "Changing niches every week before any audience pattern forms.",
+      "Ending every video with 'like & follow' instead of a concrete next step."
+    ]
   }
 ];
 
@@ -636,7 +701,7 @@ const hasCreatorPro = () => isProUnexpired() && !!data.creator_pro;
 
 function renderPaths() {
   const pro = hasActivePro(), rate = getsUnder18NoSupportYearly() ? "$1/yr" : "$1/mo";
-  const cardHtml = p => `<div class="path-card" onclick="openPath('${p.id}')"><div class="kicker">PRO Path</div><h4>${esc(p.title)}<span class="pro-badge">PRO</span></h4><p>${esc(p.desc)}</p><span class="soon">${pro ? "Open full guide →" : `Unlock with PRO ${rate}`}</span></div>`;
+  const cardHtml = p => `<div class="path-card" onclick="openPath('${p.id}')"><div class="kicker">Mentor Module</div><h4>${esc(p.title)}<span class="pro-badge">PRO</span></h4><p>${esc(p.desc)}</p><span class="soon">${pro ? "Open full lesson →" : `Unlock with PRO ${rate}`}</span></div>`;
   if ($("pathsGrid")) $("pathsGrid").innerHTML = PATHS.map(cardHtml).join("");
   if ($("homePathPreview")) $("homePathPreview").innerHTML = PATHS.map(cardHtml).join("");
   if ($("homePathCount")) $("homePathCount").textContent = String(PATHS.length);
@@ -649,15 +714,41 @@ function openPath(pathId) {
   $("pathDetailTitle").textContent = p.title;
   if (!hasActivePro()) {
     const rate = getsUnder18NoSupportYearly() ? "$1 / year (under 18, no parent support)" : "$1 / month";
-    $("pathDetailBody").innerHTML = `<div class="panel" style="text-align:center;padding:28px 18px"><span class="rank-chip" style="margin-bottom:10px">LOCKED · LEARNER PRO</span><h3 style="font-size:20px;margin:8px 0">${esc(p.title)}</h3><p class="muted" style="max-width:540px;margin:0 auto 14px">Cần <b>Learner PRO (${rate})</b> để mở sơ đồ chỉ chỗ ấn, ví dụ chốt tiền và checklist thực hành.</p><div class="lesson-illus" style="max-width:660px;margin:0 auto 16px;opacity:0.75">${p.clickMock}</div><button class="btn" style="max-width:300px" onclick="page('premium')">Unlock all 6 paths — ${getsUnder18NoSupportYearly() ? "$1/year" : "$1/month"}</button></div>`;
+    $("pathDetailBody").innerHTML = `
+      <div class="panel" style="text-align:center;padding:28px 18px">
+        <span class="rank-chip" style="margin-bottom:10px">LOCKED · LEARNER PRO</span>
+        <h3 style="font-size:20px;margin:8px 0">${esc(p.title)}</h3>
+        <p class="muted" style="max-width:560px;margin:0 auto 14px">
+          Requires <b>Learner PRO (${rate})</b> to unlock the full mentor lecture, unit-economics math, outreach/offer script, 7-day drill, and risk checklist.
+        </p>
+        <button class="btn" style="max-width:300px" onclick="page('premium')">Unlock all 6 paths — ${getsUnder18NoSupportYearly() ? "$1/year" : "$1/month"}</button>
+      </div>`;
   } else {
     $("pathDetailBody").innerHTML = `
-      <div class="panel"><h3>${esc(p.title)} — Cách hoạt động &amp; chỗ ấn trên web</h3><p class="muted">${esc(p.how)}</p><div class="lesson-illus">${p.clickMock}</div><div class="example-box">${esc(p.example)}</div></div>
-      <div class="grid cols-2">
-        <div class="lesson-block" style="margin:0"><h4>Cần chuẩn bị gì</h4><ul>${p.needs.map(n => `<li>${esc(n)}</li>`).join("")}</ul></div>
-        <div class="lesson-block" style="margin:0"><h4>Các bước thực hành kiếm tiền</h4><ol>${p.steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol></div>
+      <div class="panel">
+        <h3>Mentor Lecture — ${esc(p.title)}</h3>
+        <p style="margin-bottom:10px">${esc(p.mentorIntro)}</p>
+        <div class="lesson-block" style="margin:0">
+          <h4>How the Mechanics Actually Work</h4>
+          <p>${esc(p.mechanics)}</p>
+          <div class="example-box">${esc(p.mathExample)}</div>
+          <div class="script-box">${esc(p.script)}</div>
+        </div>
       </div>
-      <div class="panel" style="margin-top:12px"><h3>Lỗi thường gặp cần tránh</h3><ul>${p.mistakes.map(m => `<li class="muted" style="margin-left:18px;font-size:13.5px">${esc(m)}</li>`).join("")}</ul></div>`;
+      <div class="grid cols-2">
+        <div class="lesson-block" style="margin:0">
+          <h4>Required Tools &amp; Setup</h4>
+          <ul>${p.tools.map(t => `<li>${esc(t)}</li>`).join("")}</ul>
+        </div>
+        <div class="lesson-block" style="margin:0">
+          <h4>7-Day Execution Drill</h4>
+          <ol>${p.drill7Days.map(d => `<li>${esc(d)}</li>`).join("")}</ol>
+        </div>
+      </div>
+      <div class="panel" style="margin-top:12px">
+        <h3>Common Mistakes That Blow Accounts</h3>
+        <ul>${p.mistakes.map(m => `<li class="muted" style="margin-left:18px;font-size:13.5px">${esc(m)}</li>`).join("")}</ul>
+      </div>`;
   }
   page("pathDetail");
 }
