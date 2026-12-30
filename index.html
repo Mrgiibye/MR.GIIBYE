@@ -75,7 +75,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .notif-btn { position: relative; background: #121216; border: 1px solid var(--line); border-radius: 10px; padding: 7px 11px; cursor: pointer; font-size: 14px; display: inline-flex; align-items: center; gap: 5px; }
 .notif-btn:hover { border-color: var(--accent); }
 .notif-badge { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--accent); color: #09090b; font-size: 11px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
-.notif-menu { position: absolute; right: 0; top: 44px; width: min(340px, 90vw); background: #111116; border: 1px solid var(--accent); border-radius: 14px; padding: 10px; z-index: 80; box-shadow: 0 16px 40px rgba(0,0,0,0.65); }
+.notif-menu { position: fixed; top: 66px; left: 12px; right: 12px; width: auto; max-width: 380px; margin-left: auto; background: #111116; border: 1px solid var(--accent); border-radius: 14px; padding: 12px; z-index: 90; box-shadow: 0 16px 40px rgba(0,0,0,0.68); }
+@media (min-width: 960px) { .notif-menu { position: absolute; top: 44px; left: auto; right: 0; width: 340px; margin-left: 0; } }
 .notif-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
 .notif-clear { background: transparent; border: 0; color: var(--accent-2); font-size: 12px; font-weight: 700; cursor: pointer; }
 .notif-list { display: flex; flex-direction: column; gap: 7px; max-height: 300px; overflow-y: auto; }
@@ -788,7 +789,7 @@ function openChatWith(id) { $("chatFriendSelect").value = id; page("friends"); r
 async function renderChatThread() {
   const fid = $("chatFriendSelect")?.value, box = $("chatThread"); if (!box || !user) return;
   if (!fid) return (box.innerHTML = `<p class="muted">Select a friend</p>`);
-  const { data: rows, error } = await db.from("direct_messages").select("id, sender_id, receiver_id, body, media_url, media_type, media_expires_at, created_at").or(`and(sender_id.eq.${user.id},receiver_id.eq.${fid}),and(sender_id.eq.${fid},receiver_id.eq.${user.id})`).order("created_at", { ascending: true }).limit(100);
+  const { data: rows, error } = await db.from("direct_messages").select("id, sender_id, receiver_id, recipient_id, body, media_url, media_type, media_expires_at, created_at").or(`and(sender_id.eq.${user.id},receiver_id.eq.${fid}),and(sender_id.eq.${fid},receiver_id.eq.${user.id}),and(sender_id.eq.${user.id},recipient_id.eq.${fid}),and(sender_id.eq.${fid},recipient_id.eq.${user.id})`).order("created_at", { ascending: true }).limit(100);
   if (error) return (box.innerHTML = `<p class="muted">Chat error: ${esc(error.message)}</p>`);
   const now = Date.now();
   box.innerHTML = (rows || []).length ? rows.map(m => { const mine = m.sender_id === user.id; const expired = m.media_url && m.media_expires_at && new Date(m.media_expires_at).getTime() < now; return `<div class="chat-msg ${mine ? "mine" : ""}"><div class="meta">${mine ? "You" : "Friend"} · ${new Date(m.created_at).toLocaleString()}</div><div>${esc(m.body || "")}</div>${m.media_url && !expired ? (m.media_type === "video" ? `<video src="${esc(m.media_url)}" controls playsinline></video>` : `<img src="${esc(m.media_url)}" alt="media">`) : ""}${expired ? `<div class="ephemeral">Media expired (24h)</div>` : (m.media_url && m.media_expires_at ? `<div class="ephemeral">Expires ${new Date(m.media_expires_at).toLocaleString()}</div>` : "")}</div>`; }).join("") : `<p class="muted">No messages yet</p>`;
@@ -804,7 +805,7 @@ async function sendChat() {
     mediaExpiresAt = new Date(Date.now() + 86400000).toISOString();
     mediaUrl = await new Promise((resolve, reject) => { const r = new FileReader(); r.onload = () => resolve(r.result); r.onerror = reject; r.readAsDataURL(file); });
   }
-  const { error } = await db.from("direct_messages").insert({ sender_id: user.id, receiver_id: fid, body: textMsg, media_url: mediaUrl, media_type: mediaType, media_expires_at: mediaExpiresAt });
+  const { error } = await db.from("direct_messages").insert({ sender_id: user.id, receiver_id: fid, recipient_id: fid, body: textMsg, media_url: mediaUrl, media_type: mediaType, media_expires_at: mediaExpiresAt });
   if (error) return alert("Send failed: " + error.message);
   $("chatText").value = ""; $("chatMediaFile").value = ""; $("chatMediaName").textContent = "No file"; await renderChatThread();
 }
