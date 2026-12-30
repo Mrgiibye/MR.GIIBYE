@@ -1,72 +1,50 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="gold" data-fs="md">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#0a0a0a">
+<meta name="theme-color" content="#050505">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>MR.GIIBYE — Learn How to Make Money Online</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23000' stroke='%23fff' stroke-width='3'/><text x='32' y='42' text-anchor='middle' font-size='26' font-weight='900' font-family='Arial' fill='%23fff'>MG</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23050505' stroke='%23d4af37' stroke-width='3'/><text x='32' y='42' text-anchor='middle' font-size='26' font-weight='900' font-family='Arial' fill='%23f5e6a8'>MG</text></svg>">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root {
   --bg: #050505;
-  --panel: #0e0e10;
-  --line: #2a2a30;
-  --muted: #9a9aa3;
-  --white: #f7f7f8;
-  --accent: #d4af37;
-  --accent-2: #f0d78c;
-  --glow: rgba(212, 175, 55, 0.35);
-  --soft: #141416;
-  --ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --font: "Instrument Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --display: "Syne", "Instrument Sans", sans-serif;
-  --fs: 15px;
-}
-html[data-theme="gold"] {
+  --panel: #0e0e11;
+  --line: #2b2b33;
+  --muted: #b4b4bd;
+  --white: #f7f7f9;
   --accent: #d4af37;
   --accent-2: #f5e6a8;
-  --glow: rgba(212, 175, 55, 0.4);
+  --glow: rgba(212, 175, 55, 0.34);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --font: "Instrument Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --display: "Plus Jakarta Sans", "Instrument Sans", sans-serif;
+  --fs: 15px;
 }
-html[data-theme="platinum"] {
-  --accent: #e8e8ea;
-  --accent-2: #ffffff;
-  --glow: rgba(255,255,255,0.25);
-  --line: #3a3a40;
-}
-html[data-theme="emerald"] {
-  --accent: #34d399;
-  --accent-2: #a7f3d0;
-  --glow: rgba(52, 211, 153, 0.35);
-}
-html[data-theme="crimson"] {
-  --accent: #fb7185;
-  --accent-2: #fecdd3;
-  --glow: rgba(251, 113, 133, 0.3);
-}
-html[data-theme="cyber"] {
-  --accent: #22d3ee;
-  --accent-2: #a5f3fc;
-  --glow: rgba(34, 211, 238, 0.35);
-}
+html[data-theme="gold"] { --accent: #d4af37; --accent-2: #f5e6a8; --glow: rgba(212, 175, 55, 0.36); }
+html[data-theme="platinum"] { --accent: #e8e8ea; --accent-2: #ffffff; --glow: rgba(255,255,255,0.22); --line: #3a3a42; }
+html[data-theme="emerald"] { --accent: #34d399; --accent-2: #a7f3d0; --glow: rgba(52, 211, 153, 0.32); }
+html[data-theme="crimson"] { --accent: #fb7185; --accent-2: #fecdd3; --glow: rgba(251, 113, 133, 0.28); }
+html[data-theme="cyber"] { --accent: #22d3ee; --accent-2: #a5f3fc; --glow: rgba(34, 211, 238, 0.32); }
 html[data-fs="sm"] { --fs: 14px; }
 html[data-fs="md"] { --fs: 15px; }
 html[data-fs="lg"] { --fs: 17px; }
 html[data-fs="xl"] { --fs: 19px; }
+
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; }
 html, body {
   background: var(--bg);
   color: var(--white);
-  font: var(--fs)/1.6 var(--font); letter-spacing: 0.01em;
+  font: var(--fs)/1.65 var(--font);
   min-height: 100%;
   -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
 }
 button, input, select, textarea { font: inherit; color: inherit; }
 .hidden { display: none !important; }
@@ -75,566 +53,192 @@ button, input, select, textarea { font: inherit; color: inherit; }
   position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
   background:
     radial-gradient(ellipse 90% 55% at 50% -15%, var(--glow), transparent 55%),
-    radial-gradient(ellipse 45% 35% at 90% 90%, rgba(255,255,255,0.04), transparent 50%),
-    radial-gradient(ellipse 40% 30% at 10% 80%, var(--glow), transparent 45%),
+    radial-gradient(ellipse 40% 30% at 10% 85%, var(--glow), transparent 45%),
     #050505;
-  animation: ambientPulse 12s ease-in-out infinite alternate;
-}
-@keyframes ambientPulse {
-  from { filter: brightness(1); }
-  to { filter: brightness(1.06); }
 }
 .ambient-grid {
   position: absolute; inset: 0;
   background-image:
-    linear-gradient(rgba(255,255,255,0.028) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255,255,255,0.028) 1px, transparent 1px);
+    linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
   background-size: 52px 52px;
   mask-image: radial-gradient(ellipse at center, black 15%, transparent 72%);
-  animation: gridDrift 28s linear infinite;
-}
-@keyframes gridDrift {
-  from { transform: translateY(0); }
-  to { transform: translateY(52px); }
 }
 
-.wrap {
-  position: relative; z-index: 1;
-  max-width: 1120px;
-  margin: 0 auto;
-  padding: 20px 18px 110px;
-}
-@media (min-width: 900px) {
-  .wrap { padding: 36px 28px 60px; }
-  body { font-size: 16px; }
-}
+.wrap { position: relative; z-index: 1; max-width: 1120px; margin: 0 auto; padding: 20px 18px 98px; }
+@media (min-width: 900px) { .wrap { padding: 36px 28px 60px; } }
 
 .auth-screen, .survey-screen {
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 24px 16px;
-  position: relative; z-index: 2;
+  min-height: 100vh; display: flex; align-items: center; justify-content: center;
+  padding: 24px 16px; position: relative; z-index: 2;
 }
 .auth-card, .survey-card {
-  width: 100%;
-  max-width: 420px;
-  background: rgba(17,17,17,0.92);
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  padding: 36px 28px;
-  text-align: center;
-  backdrop-filter: blur(12px);
-  animation: cardIn 0.55s var(--ease) both;
-  box-shadow: 0 20px 60px rgba(0,0,0,0.45);
+  width: 100%; max-width: 420px;
+  background: rgba(14,14,17,0.94); border: 1px solid var(--line); border-radius: 20px;
+  padding: 34px 26px; text-align: center; backdrop-filter: blur(12px);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.48);
 }
 .survey-card { max-width: 540px; text-align: left; }
-@keyframes cardIn {
-  from { opacity: 0; transform: translateY(18px) scale(0.98); }
-  to { opacity: 1; transform: none; }
-}
 .logo-mark {
-  width: 66px; height: 66px;
-  margin: 0 auto 16px;
-  background: #000;
-  color: #fff;
-  border: 1.5px solid #fff;
-  border-radius: 16px;
-  display: flex; align-items: center; justify-content: center;
-  font-family: var(--display);
-  font-weight: 800; font-size: 22px;
-  letter-spacing: -0.5px;
-  animation: logoPop 0.7s var(--ease) both;
-  box-shadow: 0 0 0 1px #111, 0 8px 28px rgba(0,0,0,0.5);
+  width: 66px; height: 66px; margin: 0 auto 16px;
+  background: #08080a; color: var(--accent-2); border: 1.5px solid var(--accent);
+  border-radius: 16px; display: flex; align-items: center; justify-content: center;
+  font-family: var(--display); font-weight: 800; font-size: 22px;
 }
-@keyframes logoPop {
-  0% { opacity: 0; transform: scale(0.8); }
-  70% { transform: scale(1.04); }
-  100% { opacity: 1; transform: scale(1); }
+.auth-card h1, .survey-card h2, .page-title h1, .hero h2, .brand span:last-child { font-family: var(--display); }
+.auth-card h1 { font-size: 28px; font-weight: 800; margin-bottom: 6px; }
+.auth-card .tag { color: var(--muted); font-size: 11.5px; letter-spacing: 2.2px; text-transform: uppercase; margin-bottom: 18px; font-weight: 600; }
+.auth-card input, .survey-card input, .panel input, .panel textarea, .panel select {
+  width: 100%; background: #09090b; border: 1px solid #32323b; border-radius: 12px;
+  padding: 12px 14px; margin: 7px 0; outline: none;
 }
-.auth-card h1, .survey-card h2, .page-title h1, .hero h2, .brand span:last-child {
-  font-family: var(--display);
-}
-.auth-card h1 {
-  font-size: 28px; font-weight: 800; letter-spacing: 0.5px; margin-bottom: 6px;
-}
-.auth-card .tag {
-  color: var(--muted); font-size: 11.5px; letter-spacing: 2.4px;
-  text-transform: uppercase; margin-bottom: 18px; font-weight: 600;
-}
-.auth-card input, .survey-card input, .panel input, .panel textarea {
-  width: 100%;
-  background: #0a0a0a;
-  border: 1px solid #333;
-  border-radius: 12px;
-  padding: 13px 14px;
-  margin: 7px 0;
-  outline: none;
-  transition: border-color .2s var(--ease), box-shadow .2s var(--ease);
-}
-.auth-card input:focus, .panel input:focus, .panel textarea:focus {
-  border-color: #777;
-  box-shadow: 0 0 0 3px rgba(255,255,255,0.06);
-}
+.auth-card input:focus, .panel input:focus, .panel textarea:focus, .panel select:focus { border-color: var(--accent); }
+
 .btn {
-  display: inline-flex; align-items: center; justify-content: center;
-  width: 100%;
-  padding: 13px 16px;
-  border: 0; border-radius: 12px;
-  background: #fff;
-  color: #000;
-  font-family: var(--display);
-  font-weight: 700; cursor: pointer;
-  margin-top: 8px;
-  letter-spacing: 0.2px;
-  transition: transform .2s var(--ease), box-shadow .2s var(--ease), background .2s, color .2s;
-  box-shadow: 0 4px 18px rgba(255,255,255,0.08);
+  display: inline-flex; align-items: center; justify-content: center; width: 100%;
+  padding: 12px 16px; border: 0; border-radius: 12px;
+  background: linear-gradient(135deg, var(--accent-2), var(--accent)); color: #09090b;
+  font-family: var(--display); font-weight: 700; cursor: pointer; margin-top: 8px;
+  transition: transform .18s var(--ease), opacity .18s;
 }
-.btn:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(255,255,255,0.12); }
-.btn:active { transform: translateY(0) scale(0.98); }
-.btn.secondary {
-  background: #111;
-  color: #fff;
-  border: 1px solid #fff;
-  box-shadow: none;
-}
-.btn.secondary:hover { background: #1a1a1a; box-shadow: 0 0 16px rgba(255,255,255,0.08); }
+.btn:hover:not(:disabled) { transform: translateY(-1px); }
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.btn.secondary { background: #121216; color: var(--white); border: 1px solid var(--line); }
+.btn.secondary:hover:not(:disabled) { border-color: var(--accent); }
+
 .muted { color: var(--muted); }
 .auth-msg { margin-top: 12px; font-size: 13px; min-height: 18px; }
-
-.survey-card h2 { font-size: 24px; font-weight: 800; margin-bottom: 6px; letter-spacing: -0.3px; }
+.survey-card h2 { font-size: 24px; font-weight: 800; margin-bottom: 6px; }
 .survey-card .lead { color: var(--muted); font-size: 13.5px; margin-bottom: 18px; }
 .q { margin-bottom: 16px; }
-.q label { display: block; font-weight: 700; font-size: 13.5px; margin-bottom: 10px; letter-spacing: 0.1px; }
+.q label { display: block; font-weight: 700; font-size: 13.5px; margin-bottom: 10px; }
 .q .opts { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip {
-  border: 1px solid #333;
-  background: #0d0d0d;
-  color: #ddd;
-  border-radius: 999px;
-  padding: 9px 14px;
-  cursor: pointer;
-  font-size: 13px;
-  font-weight: 600;
-  transition: all .2s var(--ease);
+  border: 1px solid #32323b; background: #0d0d10; color: #e2e2e8; border-radius: 999px;
+  padding: 9px 14px; cursor: pointer; font-size: 13px; font-weight: 600;
 }
-.chip:hover { border-color: #666; transform: translateY(-1px); }
-.chip.active {
-  background: #fff;
-  color: #000;
-  border-color: #fff;
-  box-shadow: 0 4px 16px rgba(255,255,255,0.12);
-}
+.chip.active { background: var(--accent); color: #09090b; border-color: var(--accent); }
 
-.survey-step { animation: stepIn 0.4s var(--ease) both; }
-@keyframes stepIn {
-  from { opacity: 0; transform: translateX(12px); }
-  to { opacity: 1; transform: none; }
-}
-
-#app { position: relative; z-index: 1; }
-.topbar {
-  display: flex; align-items: center; justify-content: space-between;
-  gap: 12px; margin-bottom: 18px;
-  animation: fadeUp 0.5s var(--ease) both;
-}
-.brand {
-  display: flex; align-items: center; gap: 10px;
-  font-family: var(--display);
-  font-weight: 800; letter-spacing: 0.4px;
-}
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.brand { display: flex; align-items: center; gap: 10px; font-family: var(--display); font-weight: 800; }
 .brand .mark {
-  width: 38px; height: 38px; border-radius: 11px;
-  background: #000;
-  color: #fff;
-  border: 1px solid #fff;
-  display: flex; align-items: center; justify-content: center;
+  width: 38px; height: 38px; border-radius: 11px; background: #08080a; color: var(--accent-2);
+  border: 1px solid var(--accent); display: flex; align-items: center; justify-content: center;
   font-size: 13px; font-weight: 800;
-  transition: transform .25s var(--ease);
-}
-.brand:hover .mark { transform: rotate(-6deg) scale(1.05); }
-.panel {
-  background: rgba(17,17,17,0.9);
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  padding: 18px;
-  margin-bottom: 14px;
-  transition: border-color .2s var(--ease), transform .25s var(--ease);
-  animation: fadeUp 0.55s var(--ease) both;
-}
-.panel h3 {
-  font-family: var(--display);
-  font-size: 15px; font-weight: 800; margin-bottom: 8px; letter-spacing: -0.2px;
-}
-.page-title { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
-.page-title h1 { font-size: 24px; font-weight: 800; letter-spacing: -0.4px; }
-@media (min-width: 900px) { .page-title h1 { font-size: 30px; } }
-
-.hero {
-  border: 1px solid var(--line);
-  border-radius: 22px;
-  padding: 30px 24px;
-  background:
-    linear-gradient(145deg, rgba(255,255,255,0.055), transparent 45%),
-    rgba(17,17,17,0.92);
-  margin-bottom: 16px;
-  animation: fadeUp 0.55s var(--ease) both;
-  position: relative;
-  overflow: hidden;
-}
-.hero::after {
-  content: "";
-  position: absolute; right: -20%; top: -40%;
-  width: 55%; height: 120%;
-  background: radial-gradient(circle, var(--glow), transparent 65%);
-  pointer-events: none;
-  animation: heroGlow 5s ease-in-out infinite alternate;
-}
-@keyframes heroGlow {
-  from { opacity: 0.55; transform: scale(1); }
-  to { opacity: 1; transform: scale(1.08); }
-}
-.hero h2 {
-  font-size: clamp(26px, 5.2vw, 40px);
-  font-weight: 800;
-  letter-spacing: -0.8px;
-  line-height: 1.12;
-  margin-bottom: 12px;
-}
-.hero p { color: var(--muted); max-width: 560px; font-size: 14.5px; position: relative; z-index: 1; }
-
-.grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
-@media (min-width: 720px) {
-  .grid.cols-2 { grid-template-columns: 1fr 1fr; }
-  .grid.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
 }
 
-.path-card, .media-card {
-  background: #0e0e0e;
-  border: 1px solid #2a2a2a;
-  border-radius: 16px;
-  padding: 16px;
-  cursor: pointer;
-  transition: border-color .2s var(--ease), transform .25s var(--ease), box-shadow .25s var(--ease);
-  animation: fadeUp 0.5s var(--ease) both;
+.side-nav { display: none; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+.side-nav button {
+  background: #121216; border: 1px solid #2b2b33; color: #d4d4dc;
+  border-radius: 999px; padding: 9px 14px; font-weight: 700; cursor: pointer;
 }
-.path-card:hover, .media-card:hover {
-  border-color: #fff;
-  transform: translateY(-3px);
-  box-shadow: 0 12px 36px rgba(0,0,0,0.45);
-}
-.path-card .kicker {
-  font-size: 11px; letter-spacing: 1.6px; color: var(--muted);
-  text-transform: uppercase; margin-bottom: 6px; font-weight: 600;
-}
-.path-card h4, .media-card h4 {
-  font-family: var(--display);
-  font-size: 16px; font-weight: 750; margin-bottom: 6px; letter-spacing: -0.2px;
-}
-.path-card p { font-size: 13px; color: var(--muted); }
-.path-card .soon {
-  display: inline-block; margin-top: 10px;
-  font-size: 11px; font-weight: 700;
-  border: 1px solid #333; border-radius: 999px;
-  padding: 4px 10px; color: #bbb;
-}
-.media-meta { font-size: 12px; color: var(--muted); }
-.stars { color: #fff; letter-spacing: 1px; font-size: 13px; }
-.stars .dim { color: #444; }
-.product-count-pill {
-  display: inline-block;
-  margin-left: 8px;
-  font-size: 11px;
-  border: 1px solid #333;
-  border-radius: 999px;
-  padding: 3px 9px;
-  color: #bbb;
-}
+.side-nav button.active { background: var(--accent); color: #09090b; border-color: var(--accent); }
+@media (min-width: 900px) { .side-nav { display: flex; } }
 
 .bottom-nav {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
-  background: rgba(8,8,8,0.92);
-  border-top: 1px solid #222;
-  backdrop-filter: blur(14px);
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  background: rgba(8,8,11,0.95); border-top: 1px solid #24242c; backdrop-filter: blur(14px);
+  display: grid; grid-template-columns: repeat(5, 1fr);
   padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
 }
 .bottom-nav button {
-  background: transparent; border: 0; color: #777;
-  font-size: 10px; font-weight: 700;
-  display: flex; flex-direction: column; align-items: center; gap: 4px;
-  padding: 6px 2px; cursor: pointer;
-  transition: color .2s, transform .2s var(--ease);
+  background: transparent; border: 0; color: #8c8c96; font-size: 10.5px; font-weight: 700;
+  display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 2px; cursor: pointer;
 }
-.bottom-nav button.active { color: #fff; }
-.bottom-nav button:active { transform: scale(0.94); }
+.bottom-nav button.active { color: var(--accent-2); }
 .bottom-nav svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.8; }
-@media (min-width: 900px) {
-  .bottom-nav { display: none; }
-  .side-nav { display: flex !important; }
-}
-.side-nav {
-  display: none;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-bottom: 18px;
-  animation: fadeUp 0.45s var(--ease) both;
-}
-.side-nav button {
-  background: #121212;
-  border: 1px solid #2a2a2a;
-  color: #ccc;
-  border-radius: 999px;
-  padding: 9px 14px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: all .2s var(--ease);
-}
-.side-nav button:hover { border-color: #555; }
-.side-nav button.active {
-  background: #fff;
-  color: #000;
-  border-color: #fff;
-  box-shadow: 0 4px 16px rgba(255,255,255,0.1);
-}
+@media (min-width: 900px) { .bottom-nav { display: none; } }
 
 .page { display: none; }
-.page.active { display: block; animation: pageIn 0.4s var(--ease) both; }
-@keyframes pageIn {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: none; }
+.page.active { display: block; }
+.page-title { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.page-title h1 { font-size: 24px; font-weight: 800; }
+@media (min-width: 900px) { .page-title h1 { font-size: 30px; } }
+
+.hero {
+  border: 1px solid var(--line); border-radius: 22px; padding: 28px 22px;
+  background: linear-gradient(145deg, rgba(212,175,55,0.08), transparent 48%), rgba(14,14,17,0.94);
+  margin-bottom: 16px;
 }
-@keyframes fadeUp {
-  from { opacity: 0; transform: translateY(12px); }
-  to { opacity: 1; transform: none; }
+.hero h2 { font-family: var(--display); font-size: clamp(25px, 5vw, 38px); font-weight: 800; line-height: 1.15; margin-bottom: 10px; }
+.hero p { color: var(--muted); max-width: 600px; }
+
+.panel { background: rgba(14,14,17,0.92); border: 1px solid var(--line); border-radius: 18px; padding: 18px; margin-bottom: 14px; }
+.panel h3 { font-family: var(--display); font-size: 15.5px; font-weight: 800; margin-bottom: 8px; }
+.grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+@media (min-width: 720px) { .grid.cols-2 { grid-template-columns: 1fr 1fr; } }
+
+.path-card, .media-card {
+  background: #0b0b0e; border: 1px solid #282830; border-radius: 16px; padding: 16px; cursor: pointer;
+  transition: border-color .2s, transform .2s;
 }
+.path-card:hover, .media-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+.path-card .kicker { font-size: 11px; letter-spacing: 1.5px; color: var(--muted); text-transform: uppercase; margin-bottom: 6px; font-weight: 700; }
+.path-card h4, .media-card h4 { font-family: var(--display); font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+.path-card p, .media-meta { font-size: 13px; color: var(--muted); }
+.path-card .soon { display: inline-block; margin-top: 10px; font-size: 11px; font-weight: 700; border: 1px solid #33333d; border-radius: 999px; padding: 4px 10px; color: var(--accent-2); }
 
 .stat-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.stat {
-  background: #0e0e0e; border: 1px solid #2a2a2a; border-radius: 14px; padding: 14px;
-  transition: transform .2s var(--ease);
-  animation: fadeUp 0.5s var(--ease) both;
-}
-.stat:hover { transform: translateY(-2px); }
-.stat .l { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1.2px; font-weight: 600; }
-.stat .v { font-family: var(--display); font-size: 22px; font-weight: 800; margin-top: 4px; letter-spacing: -0.3px; }
-.empty { text-align: center; color: var(--muted); padding: 28px 12px; font-size: 14px; }
+.stat { background: #0b0b0e; border: 1px solid #282830; border-radius: 14px; padding: 14px; }
+.stat .l { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1.1px; font-weight: 700; }
+.stat .v { font-family: var(--display); font-size: 22px; font-weight: 800; margin-top: 4px; }
+.empty { text-align: center; color: var(--muted); padding: 28px 12px; }
 
-#lockedBanner {
-  border-color: #3a3a3a;
-  background: linear-gradient(180deg, rgba(255,255,255,0.04), transparent), #111;
-  animation: fadeUp 0.45s var(--ease) both;
-}
-#lockedBanner .btn { max-width: 280px; margin-left: auto; margin-right: auto; }
-
-.theme-grid, .fs-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 10px;
-  margin-top: 8px;
-}
-@media (min-width: 600px) {
-  .theme-grid { grid-template-columns: repeat(3, 1fr); }
-  .fs-grid { grid-template-columns: repeat(4, 1fr); }
-}
-.theme-btn, .fs-btn {
-  border: 1px solid var(--line);
-  background: #0c0c0e;
-  border-radius: 14px;
-  padding: 14px 12px;
-  cursor: pointer;
-  text-align: center;
-  font-weight: 700;
-  font-size: 13px;
-  transition: all .2s var(--ease);
-}
-.theme-btn:hover, .fs-btn:hover { border-color: var(--accent); transform: translateY(-2px); }
-.theme-btn.active, .fs-btn.active {
-  border-color: #fff;
-  box-shadow: 0 0 16px rgba(255,255,255,0.12);
-  background: #151515;
-}
-.theme-swatch {
-  width: 100%; height: 28px; border-radius: 8px; margin-bottom: 8px;
-  background: linear-gradient(135deg, var(--a2, #fff), var(--a1, #d4af37));
-}
-.shine-line {
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--accent), transparent);
-  margin: 14px 0;
-  opacity: 0.7;
-}
-
-
-/* Profile showcase (Fitness-style) */
-.profile-showcase-card {
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  overflow: hidden;
-  margin-bottom: 14px;
-  animation: fadeUp 0.5s var(--ease) both;
-  box-shadow: 0 12px 40px rgba(0,0,0,0.35);
-}
-.profile-banner-box {
-  height: 140px;
-  background: linear-gradient(135deg, #1a1a1e 0%, #0a0a0c 50%, var(--glow));
-  position: relative;
-  overflow: hidden;
-}
-@media (min-width: 700px) { .profile-banner-box { height: 180px; } }
-.profile-banner-box img, .profile-banner-box video {
-  width: 100%; height: 100%; object-fit: cover; display: block;
-}
-.profile-banner-box::after {
-  content: "";
-  position: absolute; inset: 0;
-  background: linear-gradient(to top, rgba(0,0,0,0.55), transparent 55%);
-  pointer-events: none;
-}
-.profile-card-body { padding: 16px 16px 18px; }
-.profile-card-top-row {
-  display: flex; align-items: flex-end; justify-content: space-between;
-  gap: 12px; margin-top: -42px; margin-bottom: 12px; position: relative; z-index: 1;
-}
-.profile-avatar {
-  width: 76px; height: 76px; border-radius: 50%;
-  border: 3px solid #111;
-  background: #1a1a1a;
-  object-fit: cover;
-  box-shadow: 0 0 0 2px #fff, 0 8px 24px rgba(0,0,0,0.4);
-}
-.profile-avatar.placeholder {
-  display: flex; align-items: center; justify-content: center;
-  font-family: var(--display); font-weight: 800; font-size: 22px;
-  color: #fff;
-  background: #000;
-  border: 2px solid #fff;
-}
-.profile-status-pill {
-  background: rgba(0,0,0,0.7);
-  border: 1px solid #fff;
-  border-radius: 999px;
-  padding: 6px 12px;
-  font-size: 12px; font-weight: 700;
-  backdrop-filter: blur(8px);
-  max-width: 60%;
-  color: #fff;
-}
-.profile-name-row {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
-  margin-bottom: 6px;
-}
-.profile-name-row h3 {
-  font-family: var(--display);
-  font-size: 20px; font-weight: 800; letter-spacing: -0.3px; margin: 0;
+.pro-badge {
+  display: inline-block; font-size: 10px; font-weight: 800; letter-spacing: 0.9px;
+  border: 1px solid var(--accent); color: var(--accent-2); border-radius: 999px;
+  padding: 2px 8px; margin-left: 6px; vertical-align: middle;
 }
 .rank-chip {
-  display: inline-flex; align-items: center; gap: 6px;
-  border: 1px solid #fff;
-  border-radius: 999px;
-  padding: 4px 10px;
-  font-size: 11px; font-weight: 700;
-  color: #fff;
-  background: rgba(0,0,0,0.45);
+  display: inline-flex; align-items: center; border: 1px solid var(--accent); color: var(--accent-2);
+  border-radius: 999px; padding: 3px 10px; font-size: 11px; font-weight: 700;
 }
-.profile-bio {
-  color: var(--muted);
-  font-size: 13.5px;
-  line-height: 1.5;
-  margin: 8px 0 0;
-}
+
+.profile-showcase-card { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; margin-bottom: 12px; }
+.profile-banner-box { height: 150px; background: linear-gradient(135deg, #1a1710 0%, #09090b 55%, var(--glow)); overflow: hidden; }
+.profile-banner-box img, .profile-banner-box video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.profile-card-body { padding: 16px; }
+.profile-card-top-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: -42px; margin-bottom: 12px; }
+.profile-avatar { width: 76px; height: 76px; border-radius: 50%; border: 3px solid var(--accent); object-fit: cover; background: #141418; }
+.profile-avatar.placeholder { display: flex; align-items: center; justify-content: center; font-family: var(--display); font-weight: 800; font-size: 22px; color: var(--accent-2); }
+.profile-status-pill { background: rgba(10,10,14,0.85); border: 1px solid var(--accent); border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 700; color: var(--accent-2); }
 .interest-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-.interest-pills span {
-  font-size: 11px; font-weight: 700;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  padding: 4px 10px;
-  color: #ccc;
-}
-.file-picker {
-  display: flex; align-items: center; gap: 10px; margin: 8px 0 12px; flex-wrap: wrap;
-}
-.file-choose-btn {
-  display: inline-block;
-  background: #1a1a1e;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 10px 14px;
-  font-weight: 700; font-size: 13px;
-  cursor: pointer;
-  transition: border-color .2s;
-}
-.file-choose-btn:hover { border-color: var(--accent); }
+.interest-pills span { font-size: 11px; font-weight: 700; border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; color: #dcdce4; }
+
+.file-picker { display: flex; align-items: center; gap: 10px; margin: 8px 0 12px; flex-wrap: wrap; }
+.file-choose-btn { display: inline-block; background: #16161c; border: 1px solid var(--line); border-radius: 10px; padding: 9px 14px; font-weight: 700; font-size: 13px; cursor: pointer; }
 .file-input-hidden { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
 .file-name-text { font-size: 12px; color: var(--muted); }
 
-
-.pro-badge {
-  display: inline-block;
-  font-size: 10px; font-weight: 800;
-  letter-spacing: 1px;
-  border: 1px solid #fff;
-  border-radius: 999px;
-  padding: 3px 8px;
-  margin-left: 6px;
-  vertical-align: middle;
-}
 .chat-list, .friend-list { display: flex; flex-direction: column; gap: 8px; }
-.friend-row, .chat-msg {
-  background: #0e0e0e;
-  border: 1px solid #2a2a2a;
-  border-radius: 14px;
-  padding: 12px 14px;
+.friend-row, .chat-msg { background: #0b0b0e; border: 1px solid #282830; border-radius: 14px; padding: 12px 14px; }
+.friend-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; position: relative; }
+.friend-menu {
+  position: absolute; right: 12px; top: 54px; background: #141419; border: 1px solid var(--accent);
+  border-radius: 12px; padding: 6px; z-index: 25; display: flex; flex-direction: column; gap: 4px; min-width: 132px;
+  box-shadow: 0 12px 30px rgba(0,0,0,0.55);
 }
-.friend-row {
-  display: flex; align-items: center; justify-content: space-between; gap: 10px;
-}
-.chat-thread {
-  max-height: 420px;
-  overflow-y: auto;
-  display: flex; flex-direction: column; gap: 10px;
-  margin-bottom: 12px;
-  padding: 4px;
-}
-.chat-msg.mine { border-color: #555; background: #151515; }
+.chat-thread { max-height: 400px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; padding: 4px; }
+.chat-msg.mine { border-color: var(--accent); background: #14120d; }
 .chat-msg .meta { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
-.chat-msg img, .chat-msg video {
-  max-width: 100%; border-radius: 10px; margin-top: 6px; max-height: 220px; object-fit: cover;
-}
-.chat-msg .ephemeral {
-  font-size: 11px; color: #aaa; margin-top: 6px;
-}
-.lesson-block {
-  background: #0c0c0c;
-  border: 1px solid #2a2a2a;
-  border-radius: 14px;
-  padding: 14px;
-  margin-bottom: 12px;
-}
-.lesson-block h4 {
-  font-family: var(--display);
-  font-size: 15px; font-weight: 800; margin-bottom: 8px;
-}
+.chat-msg img, .chat-msg video { max-width: 100%; border-radius: 10px; margin-top: 6px; max-height: 220px; object-fit: cover; }
+.chat-msg .ephemeral { font-size: 11px; color: var(--accent-2); margin-top: 6px; }
+
+.lesson-block { background: #0b0b0e; border: 1px solid #282830; border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+.lesson-block h4 { font-family: var(--display); font-size: 15px; font-weight: 800; margin-bottom: 6px; color: var(--accent-2); }
 .lesson-illus {
-  width: 100%;
-  border-radius: 12px;
-  border: 1px solid #333;
-  background: #111;
-  min-height: 120px;
-  display: flex; align-items: center; justify-content: center;
-  margin: 10px 0;
-  color: #888;
-  font-size: 13px;
-  font-weight: 600;
-}
-.lock-overlay {
-  text-align: center;
-  padding: 28px 16px;
+  width: 100%; border-radius: 12px; border: 1px dashed var(--accent); background: #11100c;
+  min-height: 92px; display: flex; align-items: center; justify-content: center; margin: 10px 0;
+  color: var(--accent-2); font-size: 13px; font-weight: 700; text-align: center; padding: 12px;
 }
 
+.theme-grid, .fs-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 8px; }
+@media (min-width: 600px) { .theme-grid { grid-template-columns: repeat(3, 1fr); } .fs-grid { grid-template-columns: repeat(4, 1fr); } }
+.theme-btn, .fs-btn { border: 1px solid var(--line); background: #0c0c0f; border-radius: 14px; padding: 13px 12px; cursor: pointer; text-align: center; font-weight: 700; font-size: 13px; }
+.theme-btn.active, .fs-btn.active { border-color: var(--accent); background: #16140e; }
+.theme-swatch { width: 100%; height: 26px; border-radius: 8px; margin-bottom: 8px; background: linear-gradient(135deg, var(--a2), var(--a1)); }
+.shine-line { height: 1px; background: linear-gradient(90deg, transparent, var(--accent), transparent); margin: 14px 0; opacity: 0.7; }
+.notice-banner { border: 1px solid var(--accent); background: rgba(212,175,55,0.08); border-radius: 14px; padding: 12px 14px; margin-bottom: 12px; font-size: 13px; color: var(--accent-2); }
 </style>
 </head>
 <body>
@@ -645,9 +249,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
     <div class="logo-mark">MG</div>
     <h1>MR.GIIBYE</h1>
     <p class="tag">Make Money · Learn · Execute</p>
-    <p class="muted" style="font-size:13.5px;margin-bottom:16px;line-height:1.5">
-      For people who are serious about earning online — and don’t know where to start.
-    </p>
+    <p class="muted" style="font-size:13.5px;margin-bottom:16px">For people who are serious about earning online — and don’t know where to start.</p>
     <input id="email" type="email" placeholder="Email" autocomplete="email">
     <input id="password" type="password" placeholder="Password" autocomplete="current-password">
     <button class="btn" onclick="signIn()">Log In</button>
@@ -660,8 +262,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
   <div class="survey-card">
     <h2 id="surveyTitle">Entry Survey</h2>
     <p class="lead" id="surveyLead">Answer honestly. Required to unlock the platform.</p>
-
-    <!-- STEP 1: Age -->
     <div id="stepAge" class="survey-step">
       <div class="q">
         <label>How old are you?</label>
@@ -674,8 +274,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
       </div>
       <button class="btn" onclick="goFromAge()">Continue</button>
     </div>
-
-    <!-- STEP 2a: Parent support (under 18 only) -->
     <div id="stepParents" class="survey-step hidden">
       <div class="q">
         <label>When you try to make money online, do your parents support you?</label>
@@ -686,8 +284,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
       </div>
       <button class="btn" onclick="goFromParents()">Continue</button>
     </div>
-
-    <!-- STEP 2b: Warrior question (under 18 + no parent support) -->
     <div id="stepWarrior" class="survey-step hidden">
       <div class="q">
         <label>Do you want to become a warrior who rises above everything — who does not quit when life gets hard?</label>
@@ -698,41 +294,15 @@ button, input, select, textarea { font: inherit; color: inherit; }
       </div>
       <button class="btn" onclick="goFromWarrior()">Continue</button>
     </div>
-
-    
-    <!-- STEP story after warrior YES -->
     <div id="stepStory" class="survey-step hidden">
-      <div style="text-align:left;line-height:1.6;font-size:14px">
-        <p style="margin-bottom:12px"><b>MR.GIIBYE’s story</b></p>
-        <p class="muted" style="margin-bottom:10px;color:#ccc">
-          MR.GIIBYE was once someone whose parents did not support him — they even blocked him from making money.
-          He discovered a different path when he read <b>Rich Dad Poor Dad</b> and many other books about money.
-        </p>
-        <p class="muted" style="margin-bottom:10px;color:#ccc">
-          He got through the hell days: bad grades, not listening to the “only school” path, pressure from family.
-          He did not quit. Every day he focused on learning how to make money — even during exam season he refused to give 100% to studying because he wanted 100% for building income skills.
-        </p>
-        <p class="muted" style="margin-bottom:14px;color:#ccc">
-          This is a true story from the admin.
-        </p>
-        <p style="font-weight:900;font-size:15px;letter-spacing:0.3px;margin-bottom:16px;text-align:center">
-          Promise yourself you never give up.
-        </p>
-      </div>
+      <p style="font-weight:800;margin-bottom:8px">MR.GIIBYE’s story</p>
+      <p class="muted" style="margin-bottom:10px">Even without family support, discipline and real skills compound. Promise yourself you never give up.</p>
       <button class="btn" onclick="goFromStory()">I promise — continue</button>
     </div>
-
-    <!-- STEP exit: refused warrior -->
     <div id="stepExit" class="survey-step hidden" style="text-align:center">
-      <p style="font-size:15px;line-height:1.55;margin-bottom:14px">
-        If you want this path later, come back to MR.GIIBYE.<br>
-        I don’t force anyone.<br><br>
-        <b>Bye.</b>
-      </p>
+      <p style="margin-bottom:14px">If you want this path later, come back to MR.GIIBYE. <b>Bye.</b></p>
       <button class="btn secondary" onclick="finishRefused()">Leave for now</button>
     </div>
-
-    <!-- STEP 3: Interest paths -->
     <div id="stepInterests" class="survey-step hidden">
       <div class="q">
         <label>What kind of money paths are you interested in? (pick one or more)</label>
@@ -744,11 +314,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
           <button type="button" class="chip multi" data-v="resell" onclick="toggleInterest(this)">Buy &amp; Resell</button>
           <button type="button" class="chip multi" data-v="content" onclick="toggleInterest(this)">Content → Offers</button>
         </div>
-        <p class="muted" style="font-size:12px;margin-top:8px">More paths will be added later.</p>
       </div>
       <button class="btn" onclick="finishSurveySuccess()">Enter MR.GIIBYE</button>
     </div>
-
     <p id="surveyMsg" class="auth-msg muted"></p>
   </div>
 </div>
@@ -774,9 +342,10 @@ button, input, select, textarea { font: inherit; color: inherit; }
     </nav>
 
     <section id="home" class="page active">
+      <div id="ownerNoticeBanner" class="notice-banner hidden"></div>
       <div class="hero">
         <h2>Learn real ways to make money online.</h2>
-        <p>This is not motivation theater. It’s a map for people who don’t know where to start — Fiverr, trading, dropshipping, Shopify, reselling, and more paths you can study and execute.</p>
+        <p>Structured income paths, 24h friend chat, community Wins &amp; Help, and verified tagged courses.</p>
       </div>
       <div class="stat-row" style="margin-bottom:14px">
         <div class="stat"><div class="l">Your status</div><div class="v" id="homeSerious">—</div></div>
@@ -784,17 +353,14 @@ button, input, select, textarea { font: inherit; color: inherit; }
       </div>
       <div class="panel">
         <h3>Start here</h3>
-        <p class="muted" style="font-size:13.5px;margin-bottom:12px">Pick a path. Study it. Execute. More paths will be added over time.</p>
         <div class="grid cols-2" id="homePathPreview"></div>
       </div>
     </section>
 
-    
     <section id="wins" class="page">
       <div class="page-title"><h1>Wins</h1></div>
       <div class="panel">
         <h3>Post a win</h3>
-        <p class="muted" style="font-size:13px;margin-bottom:8px">Share real progress — first sale, first $1, streak, lesson finished.</p>
         <textarea id="winText" maxlength="400" placeholder="What did you win today?" style="min-height:90px"></textarea>
         <button class="btn" onclick="postWin()">Post win</button>
         <p id="winMsg" class="muted" style="margin-top:8px;font-size:13px"></p>
@@ -809,8 +375,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
       <div class="page-title"><h1>Help</h1></div>
       <div class="panel">
         <h3>Ask for help</h3>
-        <p class="muted" style="font-size:13px;margin-bottom:8px">Stuck on trading, Shopify, Fiverr… ask clearly.</p>
-        <select id="helpTag" style="width:100%;margin-bottom:10px;padding:12px;border-radius:10px;border:1px solid #333;background:#0a0a0a;color:#fff">
+        <select id="helpTag">
           <option value="trading">Trading</option>
           <option value="dropshipping">Dropshipping</option>
           <option value="shopify">Shopify</option>
@@ -831,29 +396,23 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
     <section id="paths" class="page">
       <div class="page-title"><h1>Money Paths</h1></div>
-      <p class="muted" style="margin-bottom:14px;font-size:13.5px">
-        Categories of online income. Content for each path will be added step by step. Structure first — depth later.
-      </p>
       <div class="grid cols-2" id="pathsGrid"></div>
     </section>
 
+    <section id="pathDetail" class="page">
+      <div class="page-title"><h1 id="pathDetailTitle">Path</h1></div>
+      <button class="btn secondary" style="width:auto;margin-bottom:12px" onclick="page('paths')">← Back to Paths</button>
+      <div id="pathDetailBody"></div>
+    </section>
+
     <section id="media" class="page">
-      <div class="page-title">
-        <h1>Media</h1>
-        <span id="mediaCount" class="product-count-pill">0 items</span>
-      </div>
-      <p class="muted" style="margin-bottom:14px;font-size:13.5px">
-        Digital resources, guides, and creator media. Same structure as the old Library — ratings, uploads, and listings.
-      </p>
+      <div class="page-title"><h1>Media</h1><span id="mediaCount" class="rank-chip">0 items</span></div>
       <div class="panel">
         <h3>Publish course / media</h3>
-        <p class="muted" style="font-size:12.5px;margin-bottom:10px">
-          Creator PRO ($10/mo) required to publish courses. <b>Tag must match the topic</b> — e.g. trading content = Trading tag only. Free courses allowed.
-        </p>
+        <p class="muted" style="font-size:12.5px;margin-bottom:8px">Creator PRO ($10/mo) required. Tag must match the topic. Free courses allowed.</p>
         <input id="mediaTitle" maxlength="100" placeholder="Course title (e.g. Trading Risk Rules 101)">
-        <label class="muted" style="font-size:12px">Required topic tag</label>
-        <select id="mediaCategory" style="width:100%;margin:6px 0 10px;padding:12px;border-radius:10px;border:1px solid #333;background:#0a0a0a;color:#fff">
-          <option value="">Select tag...</option>
+        <select id="mediaCategory">
+          <option value="">Select required tag...</option>
           <option value="trading">Trading</option>
           <option value="dropshipping">Dropshipping</option>
           <option value="shopify">Shopify</option>
@@ -863,67 +422,11 @@ button, input, select, textarea { font: inherit; color: inherit; }
         </select>
         <input id="mediaLink" maxlength="240" placeholder="Course link (Drive / Notion / URL)">
         <input id="mediaPrice" maxlength="40" placeholder="Price (Free or e.g. $5)">
-        <textarea id="mediaSummary" maxlength="300" placeholder="What this course teaches (must match the tag)" style="min-height:80px"></textarea>
+        <textarea id="mediaSummary" maxlength="300" placeholder="What this course teaches (must match tag)" style="min-height:80px"></textarea>
         <button class="btn" onclick="publishMedia()">Publish course</button>
         <p id="mediaPublishMsg" class="muted" style="margin-top:8px;font-size:13px"></p>
       </div>
       <div class="grid cols-2" id="mediaList"></div>
-    </section>
-
-    <section id="profile" class="page">
-      <div class="page-title"><h1>Profile</h1></div>
-      <p class="muted" style="font-size:13px;margin-bottom:12px">Banner · avatar · status · bio — how others see you.</p>
-
-      <div class="panel" style="padding:14px">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-          <b style="font-size:13px">Preview</b>
-          <span class="muted" style="font-size:11px">Live preview</span>
-        </div>
-        <div id="profileLivePreviewCard"></div>
-      </div>
-
-      <div class="panel">
-        <h3>Avatar &amp; Banner</h3>
-        <label class="muted" style="font-size:12px">Profile picture</label>
-        <input id="avatarFile" class="file-input-hidden" type="file" accept="image/*" onchange="onAvatarPicked()">
-        <div class="file-picker">
-          <label for="avatarFile" class="file-choose-btn">Choose Avatar</label>
-          <span id="avatarFileName" class="file-name-text">No file chosen</span>
-        </div>
-
-        <label class="muted" style="font-size:12px">Profile banner (video requires PRO)</label>
-        <input id="bannerFile" class="file-input-hidden" type="file" accept="image/*,video/mp4,video/webm" onchange="onBannerPicked()">
-        <div class="file-picker">
-          <label for="bannerFile" class="file-choose-btn">Choose Banner</label>
-          <span id="bannerFileName" class="file-name-text">No file chosen</span>
-        </div>
-        <p class="muted" style="font-size:12px">Images are stored on this device for now (preview). You can wire cloud upload later.</p>
-      </div>
-
-      <div class="panel">
-        <h3>Identity</h3>
-        <input id="displayName" maxlength="40" placeholder="Display name" oninput="renderProfilePreview()">
-        <input id="customStatusInput" maxlength="60" placeholder="Status tag (e.g. Building wealth · All in)" oninput="renderProfilePreview()">
-        <textarea id="bio" maxlength="200" placeholder="About you / Short bio" style="min-height:90px" oninput="renderProfilePreview()"></textarea>
-        <button class="btn" onclick="saveProfile()">Save Profile</button>
-        <p id="profileMsg" class="muted" style="margin-top:8px;font-size:13px"></p>
-      </div>
-
-      <div class="panel">
-        <h3>Survey answers</h3>
-        <div id="profileSurveyBox" class="muted" style="font-size:13.5px;line-height:1.6">—</div>
-      </div>
-    </section>
-
-
-    
-    
-    <section id="pathDetail" class="page">
-      <div class="page-title">
-        <h1 id="pathDetailTitle">Path</h1>
-      </div>
-      <button class="btn secondary" style="width:auto;margin-bottom:12px" onclick="page('paths')">← Back to Paths</button>
-      <div id="pathDetailBody"></div>
     </section>
 
     <section id="friends" class="page">
@@ -934,14 +437,13 @@ button, input, select, textarea { font: inherit; color: inherit; }
       </div>
       <div class="panel">
         <h3>Add friend</h3>
-        <p class="muted" style="font-size:13px;margin-bottom:8px">Search by name or email — no demo accounts.</p>
-        <input id="friendSearchInput" maxlength="40" placeholder="Name or email..." oninput="renderFriendSearch()">
+        <input id="friendSearchInput" maxlength="60" placeholder="Search by name or email..." oninput="renderFriendSearch()">
         <div class="friend-list" id="friendSearchResults" style="margin-top:10px"></div>
       </div>
       <div class="panel">
         <h3>Chat</h3>
-        <p class="muted" style="font-size:12.5px;margin-bottom:8px">Photos & videos auto-delete after <b>24 hours</b>.</p>
-        <select id="chatFriendSelect" onchange="renderChatThread()" style="width:100%;margin-bottom:10px;padding:12px;border-radius:10px;border:1px solid #333;background:#0a0a0a;color:#fff"></select>
+        <p class="muted" style="font-size:12.5px;margin-bottom:8px">Photos &amp; videos auto-expire after <b>24 hours</b>.</p>
+        <select id="chatFriendSelect" onchange="renderChatThread()"></select>
         <div class="chat-thread" id="chatThread"></div>
         <textarea id="chatText" maxlength="500" placeholder="Message..." style="min-height:70px"></textarea>
         <input id="chatMediaFile" class="file-input-hidden" type="file" accept="image/*,video/mp4,video/webm" onchange="syncFileName('chatMediaFile','chatMediaName')">
@@ -957,77 +459,66 @@ button, input, select, textarea { font: inherit; color: inherit; }
       <div class="page-title"><h1>Premium</h1></div>
       <div class="panel">
         <h3>MR.GIIBYE PRO <span class="pro-badge">PRO</span></h3>
-        <p class="muted" style="font-size:13.5px;line-height:1.55;margin-bottom:12px">
-          Two layers: learn paths, and publish real courses in Media.
-        </p>
         <div class="lesson-block">
           <h4>$1 / year — Learner PRO</h4>
-          <p class="muted" style="font-size:13.5px;line-height:1.55">
-            • Video banner on profile<br>
-            • Unlock path lessons (e.g. Trading)<br>
-            • Under 18: same <b>$1 / year</b> special
-          </p>
+          <p class="muted" style="font-size:13.5px">• Video banner on profile<br>• Unlock Trading lesson &amp; guides<br>• Under 18: same <b>$1 / year</b> special</p>
         </div>
         <div class="lesson-block">
           <h4>$10 / month — Creator PRO</h4>
-          <p class="muted" style="font-size:13.5px;line-height:1.55">
-            • Publish <b>courses</b> in Media<br>
-            • Tag is <b>required</b> and must match the topic (Trading post = tag Trading only)<br>
-            • Courses can be <b>Free</b> or paid<br>
-            • Wrong tag / off-topic can be rejected
-          </p>
+          <p class="muted" style="font-size:13.5px">• Publish tagged courses in Media (Free or paid)<br>• Strict tag validation (Trading = Trading only)</p>
         </div>
         <div class="lesson-block" id="premiumPriceBox"></div>
         <button class="btn" id="premiumBuyBtn" onclick="activatePremiumDemo('learner')">Get Learner PRO — $1 / year</button>
-        <button class="btn secondary" id="premiumCreatorBtn" onclick="activatePremiumDemo('creator')" style="margin-top:8px">Get Creator PRO — $10 / month</button>
+        <button class="btn secondary" id="premiumCreatorBtn" onclick="activatePremiumDemo('creator')">Get Creator PRO — $10 / month</button>
         <p id="premiumMsg" class="muted" style="margin-top:10px;font-size:13px"></p>
-        <p class="muted" style="font-size:12px;margin-top:8px">Demo activate saves plan on your account. Real Stripe/PayPal can be connected later.</p>
+      </div>
+    </section>
+
+    <section id="profile" class="page">
+      <div class="page-title"><h1>Profile</h1></div>
+      <div id="profileLivePreviewCard"></div>
+      <div class="panel">
+        <h3>Avatar &amp; Banner</h3>
+        <input id="avatarFile" class="file-input-hidden" type="file" accept="image/*" onchange="onAvatarPicked()">
+        <div class="file-picker">
+          <label for="avatarFile" class="file-choose-btn">Choose Avatar</label>
+          <span id="avatarFileName" class="file-name-text">No file chosen</span>
+        </div>
+        <input id="bannerFile" class="file-input-hidden" type="file" accept="image/*,video/mp4,video/webm" onchange="onBannerPicked()">
+        <div class="file-picker">
+          <label for="bannerFile" class="file-choose-btn">Choose Banner</label>
+          <span id="bannerFileName" class="file-name-text">No file chosen</span>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>Identity</h3>
+        <input id="displayName" maxlength="40" placeholder="Display name" oninput="renderProfilePreview()">
+        <input id="customStatusInput" maxlength="60" placeholder="Status tag" oninput="renderProfilePreview()">
+        <textarea id="bio" maxlength="200" placeholder="Short bio" style="min-height:85px" oninput="renderProfilePreview()"></textarea>
+        <button class="btn" onclick="saveProfile()">Save Profile</button>
+        <p id="profileMsg" class="muted" style="margin-top:8px;font-size:13px"></p>
+      </div>
+      <div class="panel">
+        <h3>Survey answers</h3>
+        <div id="profileSurveyBox" class="muted" style="font-size:13.5px">—</div>
       </div>
     </section>
 
     <section id="settings" class="page">
       <div class="page-title"><h1>Settings</h1></div>
-
-      <div class="panel">
-        <h3>Profile</h3>
-        <p class="muted" style="font-size:12.5px;margin-bottom:8px">How you appear inside MR.GIIBYE.</p>
-        <input id="settingsName" maxlength="40" placeholder="Display name">
-        <textarea id="settingsBio" maxlength="200" placeholder="Short bio" style="min-height:80px"></textarea>
-        <button class="btn" onclick="saveSettingsProfile()">Save profile</button>
-        <p id="settingsProfileMsg" class="muted" style="margin-top:8px;font-size:13px"></p>
-      </div>
-
       <div class="panel">
         <h3>Interface color</h3>
-        <p class="muted" style="font-size:12.5px;margin-bottom:4px">Luxury themes — gold wealth, cyber future, platinum, emerald, crimson.</p>
         <div class="shine-line"></div>
         <div class="theme-grid">
-          <button type="button" class="theme-btn" data-theme="gold" onclick="setTheme('gold')">
-            <div class="theme-swatch" style="--a1:#d4af37;--a2:#f5e6a8"></div>
-            Gold Wealth
-          </button>
-          <button type="button" class="theme-btn" data-theme="cyber" onclick="setTheme('cyber')">
-            <div class="theme-swatch" style="--a1:#22d3ee;--a2:#a5f3fc"></div>
-            Cyber Future
-          </button>
-          <button type="button" class="theme-btn" data-theme="platinum" onclick="setTheme('platinum')">
-            <div class="theme-swatch" style="--a1:#c0c0c8;--a2:#ffffff"></div>
-            Platinum
-          </button>
-          <button type="button" class="theme-btn" data-theme="emerald" onclick="setTheme('emerald')">
-            <div class="theme-swatch" style="--a1:#34d399;--a2:#a7f3d0"></div>
-            Emerald
-          </button>
-          <button type="button" class="theme-btn" data-theme="crimson" onclick="setTheme('crimson')">
-            <div class="theme-swatch" style="--a1:#fb7185;--a2:#fecdd3"></div>
-            Crimson
-          </button>
+          <button type="button" class="theme-btn" data-theme="gold" onclick="setTheme('gold')"><div class="theme-swatch" style="--a1:#d4af37;--a2:#f5e6a8"></div>Gold Wealth</button>
+          <button type="button" class="theme-btn" data-theme="cyber" onclick="setTheme('cyber')"><div class="theme-swatch" style="--a1:#22d3ee;--a2:#a5f3fc"></div>Cyber Future</button>
+          <button type="button" class="theme-btn" data-theme="platinum" onclick="setTheme('platinum')"><div class="theme-swatch" style="--a1:#c0c0c8;--a2:#ffffff"></div>Platinum</button>
+          <button type="button" class="theme-btn" data-theme="emerald" onclick="setTheme('emerald')"><div class="theme-swatch" style="--a1:#34d399;--a2:#a7f3d0"></div>Emerald</button>
+          <button type="button" class="theme-btn" data-theme="crimson" onclick="setTheme('crimson')"><div class="theme-swatch" style="--a1:#fb7185;--a2:#fecdd3"></div>Crimson</button>
         </div>
       </div>
-
       <div class="panel">
         <h3>Text size</h3>
-        <p class="muted" style="font-size:12.5px;margin-bottom:4px">Make the whole interface smaller or larger.</p>
         <div class="shine-line"></div>
         <div class="fs-grid">
           <button type="button" class="fs-btn" data-fs="sm" onclick="setFontSize('sm')">S</button>
@@ -1041,49 +532,24 @@ button, input, select, textarea { font: inherit; color: inherit; }
     <section id="more" class="page">
       <div class="page-title"><h1>More</h1></div>
       <div class="panel">
-        <h3>About MR.GIIBYE</h3>
-        <p class="muted" style="font-size:13.5px;line-height:1.6">
-          A place for people who want real online income skills — not empty motivation.
-          Paths (Fiverr, trading, dropshipping, Shopify, reselling, and more) will be filled in over time.
-          Media holds shared resources. Structure first. Depth next.
-        </p>
-      </div>
-      <div class="panel">
-        <h3>Coming next</h3>
-        <p class="muted" style="font-size:13.5px">Path lessons · detailed guides · creator tools · community filters by path.</p>
+        <h3>Quick sections</h3>
+        <div class="grid cols-2">
+          <button class="btn secondary" onclick="page('wins')">Wins</button>
+          <button class="btn secondary" onclick="page('help')">Help</button>
+          <button class="btn secondary" onclick="page('premium')">Premium</button>
+          <button class="btn secondary" onclick="page('profile')">Profile</button>
+          <button class="btn secondary" onclick="page('settings')">Settings</button>
+        </div>
       </div>
     </section>
   </div>
 
   <nav class="bottom-nav" id="bottomNav">
-    <button data-nav="home" class="active" onclick="page('home')">
-      <svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M6 10.5V20h12v-9.5"/></svg>
-      Home
-    </button>
-    <button data-nav="paths" onclick="page('paths')">
-      <svg viewBox="0 0 24 24"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15l3-4 3 2 4-6"/></svg>
-      Paths
-    </button>
-    <button data-nav="friends" onclick="page('friends')">
-      <svg viewBox="0 0 24 24"><path d="M16 11a3 3 0 1 0-3-3"/><path d="M8 11a3 3 0 1 0-3-3"/><path d="M2 20a6 6 0 0 1 12 0"/><path d="M14 20a6 6 0 0 1 8-5.3"/></svg>
-      Friends
-    </button>
-    <button data-nav="media" onclick="page('media')">
-      <svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 15l3-3 2 2 3-4"/></svg>
-      Media
-    </button>
-    <button data-nav="profile" onclick="page('profile')">
-      <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 19a7 7 0 0 1 14 0"/></svg>
-      Profile
-    </button>
-    <button data-nav="settings" onclick="page('settings')">
-      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
-      Settings
-    </button>
-    <button data-nav="more" onclick="page('more')">
-      <svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/></svg>
-      More
-    </button>
+    <button data-nav="home" class="active" onclick="page('home')"><svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M6 10.5V20h12v-9.5"/></svg>Home</button>
+    <button data-nav="paths" onclick="page('paths')"><svg viewBox="0 0 24 24"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15l3-4 3 2 4-6"/></svg>Paths</button>
+    <button data-nav="friends" onclick="page('friends')"><svg viewBox="0 0 24 24"><path d="M16 11a3 3 0 1 0-3-3"/><path d="M8 11a3 3 0 1 0-3-3"/><path d="M2 20a6 6 0 0 1 12 0"/><path d="M14 20a6 6 0 0 1 8-5.3"/></svg>Friends</button>
+    <button data-nav="media" onclick="page('media')"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 15l3-3 2 2 3-4"/></svg>Media</button>
+    <button data-nav="more" onclick="page('more')"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/></svg>More</button>
   </nav>
 </div>
 
@@ -1091,10 +557,21 @@ button, input, select, textarea { font: inherit; color: inherit; }
 const SUPABASE_URL = "https://jpusplueirbglxzjrldp.supabase.co";
 const SUPABASE_KEY = "sb_publishable_lpnwEbHtHKu14He5smdI-Q_CLdPrmot";
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
 const MEDIA_KEY = "mg_media_items_v1";
+const FRIENDS_KEY = "mg_friends_v1";
+const CHATS_KEY = "mg_chats_v1";
+const BLOCKED_KEY = "mg_blocked_v1";
+const WINS_KEY = "mg_wins_v1";
+const HELP_KEY = "mg_help_v1";
 
 let user = null;
-let data = { name: "", bio: "", survey: null, survey_done: false, access_locked: false, ui_theme: "platinum", ui_fs: "md", pro_active: false, creator_pro: false, pro_until: null, pro_plan: null };
+let data = {
+  name: "", bio: "", custom_status: "", survey: null, survey_done: false,
+  access_locked: false, ui_theme: "gold", ui_fs: "md",
+  pro_active: false, creator_pro: false, pro_until: null, pro_plan: null,
+  owner_note: "", starred_under18: false, avatar_data: "", banner_data: "", banner_type: "image"
+};
 
 const PATHS = [
   { id: "fiverr", title: "Fiverr / Freelance", desc: "Sell skills. Start with one service people already pay for.", status: "shell", hasLesson: false },
@@ -1102,162 +579,84 @@ const PATHS = [
   { id: "shopify", title: "Shopify Store", desc: "Build a storefront, product pages, and checkout flow.", status: "shell", hasLesson: false },
   { id: "trading", title: "Trading", desc: "Learn risk, charts, and systems — not gambling.", status: "ready", hasLesson: true },
   { id: "resell", title: "Buy & Resell", desc: "Source underpriced items and sell where demand is higher.", status: "shell", hasLesson: false },
-  { id: "content", title: "Content → Offers", desc: "Build attention, then sell a product or service.", status: "shell", hasLesson: false },
-  { id: "more", title: "More paths soon", desc: "You will add more categories over time.", status: "soon", hasLesson: false }
+  { id: "content", title: "Content → Offers", desc: "Build attention, then sell a product or service.", status: "shell", hasLesson: false }
 ];
 
-const FRIENDS_KEY = "mg_friends_v1";
-const CHATS_KEY = "mg_chats_v1";
-
-
-
-const surveyState = {
-  age: "",
-  family: "",
-  warrior: "",
-  interests: [],
-  refused: false
+const ALLOWED_COURSE_TAGS = ["trading", "dropshipping", "shopify", "fiverr", "resell", "content"];
+const TAG_LABELS = {
+  trading: "Trading", dropshipping: "Dropshipping", shopify: "Shopify",
+  fiverr: "Fiverr / Freelance", resell: "Buy & Resell", content: "Content → Offers"
 };
 
-function $(id) { return document.getElementById(id); }
-function esc(s) {
-  return String(s ?? "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-}
-
-function isUnder18() {
-  return surveyState.age === "under16" || surveyState.age === "16-17";
-}
+const surveyState = { age: "", family: "", warrior: "", interests: [], refused: false };
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const isUnder18 = () => surveyState.age === "under16" || surveyState.age === "16-17";
+const isUserUnder18 = () => ["under16", "16-17"].includes(data.survey?.age || "");
 
 function showStep(id) {
   document.querySelectorAll(".survey-step").forEach(s => s.classList.add("hidden"));
-  const el = $(id);
-  if (el) el.classList.remove("hidden");
+  $(id)?.classList.remove("hidden");
   if ($("surveyMsg")) $("surveyMsg").textContent = "";
 }
-
 function pickChip(groupId, btn) {
-  document.querySelectorAll("#" + groupId + " .chip").forEach(b => b.classList.remove("active"));
+  document.querySelectorAll(`#${groupId} .chip`).forEach(b => b.classList.remove("active"));
   btn.classList.add("active");
-  const map = { qAge: "age", qFamily: "family", qBank: "bank", qWarrior: "warrior", qSerious: "serious" };
-  if (map[groupId]) surveyState[map[groupId]] = btn.getAttribute("data-v");
+  const map = { qAge: "age", qFamily: "family", qWarrior: "warrior" };
+  if (map[groupId]) surveyState[map[groupId]] = btn.dataset.v;
 }
-
-function pickAge(btn) {
-  pickChip("qAge", btn);
-}
-
+function pickAge(btn) { pickChip("qAge", btn); }
 function toggleInterest(btn) {
-  const v = btn.getAttribute("data-v");
+  const v = btn.dataset.v;
   btn.classList.toggle("active");
-  if (btn.classList.contains("active")) {
-    if (!surveyState.interests.includes(v)) surveyState.interests.push(v);
-  } else {
-    surveyState.interests = surveyState.interests.filter(x => x !== v);
-  }
+  surveyState.interests = btn.classList.contains("active")
+    ? [...new Set([...surveyState.interests, v])]
+    : surveyState.interests.filter(x => x !== v);
 }
-
 function goFromAge() {
-  if (!surveyState.age) {
-    $("surveyMsg").textContent = "Please select your age.";
-    return;
-  }
-  if (isUnder18()) {
-    $("surveyTitle").textContent = "Family support";
-    $("surveyLead").textContent = "Because you are under 18, we need one more answer.";
-    showStep("stepParents");
-  } else {
-    $("surveyTitle").textContent = "Your interests";
-    $("surveyLead").textContent = "Pick the money paths you want to learn. More will be added later.";
-    showStep("stepInterests");
-  }
+  if (!surveyState.age) return ($("surveyMsg").textContent = "Please select your age.");
+  showStep(isUnder18() ? "stepParents" : "stepInterests");
 }
-
 function goFromParents() {
-  if (!surveyState.family) {
-    $("surveyMsg").textContent = "Please answer about family support.";
-    return;
-  }
-  if (surveyState.family === "yes") {
-    $("surveyTitle").textContent = "Your interests";
-    $("surveyLead").textContent = "Pick the money paths you want to learn. More will be added later.";
-    showStep("stepInterests");
-  } else {
-    $("surveyTitle").textContent = "Warrior check";
-    $("surveyLead").textContent = "No family support is a hard road. Only continue if you are ready.";
-    showStep("stepWarrior");
-  }
+  if (!surveyState.family) return ($("surveyMsg").textContent = "Please answer about family support.");
+  showStep(surveyState.family === "yes" ? "stepInterests" : "stepWarrior");
 }
-
 function goFromWarrior() {
-  if (!surveyState.warrior) {
-    $("surveyMsg").textContent = "Please choose Yes or No.";
-    return;
-  }
-  if (surveyState.warrior === "yes") {
-    $("surveyTitle").textContent = "A real story";
-    $("surveyLead").textContent = "Read this before you continue.";
-    showStep("stepStory");
-  } else {
-    $("surveyTitle").textContent = "See you later";
-    $("surveyLead").textContent = "";
-    showStep("stepExit");
-  }
+  if (!surveyState.warrior) return ($("surveyMsg").textContent = "Please choose Yes or No.");
+  showStep(surveyState.warrior === "yes" ? "stepStory" : "stepExit");
 }
-
-function goFromStory() {
-  $("surveyTitle").textContent = "Your interests";
-  $("surveyLead").textContent = "You chose the hard path. Pick what you want to learn.";
-  showStep("stepInterests");
-}
-
+function goFromStory() { showStep("stepInterests"); }
 async function finishRefused() {
-  surveyState.refused = true;
-  data.survey = {
-    age: surveyState.age,
-    family: surveyState.family,
-    warrior: "no",
-    interests: [],
-    refused: true
-  };
-  data.survey_done = true;
-  data.access_locked = true;
-  await saveUserData();
-  showAppLocked();
+  data.survey = { age: surveyState.age, family: surveyState.family, warrior: "no", interests: [], refused: true };
+  data.survey_done = true; data.access_locked = true;
+  await saveUserData(); showAppLocked();
 }
-
 async function finishSurveySuccess() {
-  if (!surveyState.interests.length) {
-    $("surveyMsg").textContent = "Pick at least one money path.";
-    return;
-  }
+  if (!surveyState.interests.length) return ($("surveyMsg").textContent = "Pick at least one money path.");
+  const under18 = isUnder18();
   data.survey = {
     age: surveyState.age,
-    family: surveyState.family || (isUnder18() ? "" : "n/a"),
-    warrior: surveyState.warrior || (isUnder18() && surveyState.family === "no" ? "" : "n/a"),
-    interests: surveyState.interests.slice(),
+    family: surveyState.family || (under18 ? "" : "n/a"),
+    warrior: surveyState.warrior || "n/a",
+    interests: [...surveyState.interests],
     refused: false
   };
-  data.survey_done = true;
-  data.access_locked = false;
-  await saveUserData();
-  showApp();
+  data.survey_done = true; data.access_locked = false;
+  if (under18 && !data.pro_active) {
+    const until = new Date(); until.setFullYear(until.getFullYear() + 1);
+    data.pro_active = true; data.pro_plan = "under18_1y"; data.pro_until = until.toISOString();
+  }
+  await saveUserData(); showApp();
 }
 
 function page(id) {
-  if (data.access_locked && id !== "home") {
-    alert("Access is locked. Press KEEP GOING on Home if you are ready to return.");
-    id = "home";
-  }
+  if (data.access_locked && id !== "home") { alert("Access is locked."); id = "home"; }
   document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
-  const el = $(id);
-  if (el) el.classList.add("active");
-  document.querySelectorAll("[data-nav]").forEach(b => {
-    b.classList.toggle("active", b.getAttribute("data-nav") === id);
-  });
-  if (id === "media" && !data.access_locked) renderMedia();
+  $(id)?.classList.add("active");
+  document.querySelectorAll("[data-nav]").forEach(b => b.classList.toggle("active", b.dataset.nav === id));
+  if (id === "media") renderMedia();
   if (id === "profile") renderProfile();
   if (id === "home" || id === "paths") renderPaths();
-  if (id === "home") renderHomeLockState();
   if (id === "settings") renderSettings();
   if (id === "friends") renderFriendsPage();
   if (id === "wins") renderWins();
@@ -1265,355 +664,61 @@ function page(id) {
   if (id === "premium") renderPremiumBox();
 }
 
-function renderHomeLockState() {
-  let box = $("lockedBanner");
-  if (!box) {
-    const home = $("home");
-    if (!home) return;
-    box = document.createElement("div");
-    box.id = "lockedBanner";
-    box.className = "panel";
-    home.insertBefore(box, home.firstChild);
-  }
-  if (data.access_locked) {
-    box.classList.remove("hidden");
-    box.innerHTML = `
-      <div style="text-align:center;padding:10px 4px">
-        <div style="font-size:28px;font-weight:900;letter-spacing:1px;margin-bottom:8px">KEEP GOING</div>
-        <p class="muted" style="font-size:13.5px;margin-bottom:14px;line-height:1.5">
-          You left the warrior path. No features are unlocked yet.<br>
-          When you are ready to rise and not quit — come back.
-        </p>
-        <button class="btn" onclick="unlockReturn()">I want to come back</button>
-      </div>
-    `;
-    // hide main hero content optional - keep visible under banner
-  } else {
-    box.classList.add("hidden");
-    box.innerHTML = "";
-  }
-}
-
-async function unlockReturn() {
-  data.access_locked = false;
-  data.survey_done = false; // re-run survey from warrior/interests flow
-  // reset only the refused branch so they redo warrior + interests
-  surveyState.warrior = "";
-  surveyState.interests = [];
-  surveyState.refused = false;
-  await saveUserData();
-  $("surveyTitle").textContent = "Warrior check";
-  $("surveyLead").textContent = "You came back. Answer again.";
-  // if under 18 and no parents, go warrior; else interests
-  if (isUnder18() && data.survey?.family === "no") {
-    surveyState.age = data.survey.age || surveyState.age;
-    surveyState.family = "no";
-    showSurvey();
-    showStep("stepWarrior");
-  } else {
-    surveyState.age = data.survey?.age || surveyState.age;
-    surveyState.family = data.survey?.family || surveyState.family;
-    showSurvey();
-    showStep("stepInterests");
-  }
+function renderOwnerNotice() {
+  const el = $("ownerNoticeBanner");
+  if (!el) return;
+  if (data.owner_note) { el.classList.remove("hidden"); el.textContent = "Admin notice: " + data.owner_note; }
+  else el.classList.add("hidden");
 }
 
 function renderPaths() {
-  const html = PATHS.map(p => `
-    <div class="path-card" onclick="openPath('${p.id}')">
-      <div class="kicker">${p.status === "soon" ? "Coming" : (p.hasLesson ? "Lesson" : "Path")}</div>
-      <h4>${esc(p.title)}${p.hasLesson ? ' <span class="pro-badge">PRO</span>' : ""}</h4>
-      <p>${esc(p.desc)}</p>
-      <span class="soon">${p.status === "soon" ? "Coming soon" : (p.hasLesson ? (hasActivePro() ? "Open lesson" : "PRO unlock") : "Structure ready")}</span>
-    </div>
-  `).join("");
-  if ($("pathsGrid")) $("pathsGrid").innerHTML = html;
-  if ($("homePathPreview")) $("homePathPreview").innerHTML = PATHS.slice(0, 4).map(p => `
-    <div class="path-card" onclick="page('paths')">
-      <div class="kicker">Path</div>
-      <h4>${esc(p.title)}</h4>
-      <p>${esc(p.desc)}</p>
-    </div>
-  `).join("");
-  if ($("homePathCount")) $("homePathCount").textContent = String(PATHS.filter(p => p.status !== "soon").length);
-  if ($("homeSerious")) {
-    if (data.access_locked) $("homeSerious").textContent = "Locked";
-    else if (data.survey?.warrior === "yes") $("homeSerious").textContent = "Warrior";
-    else if (data.survey?.interests?.length) $("homeSerious").textContent = "Active";
-    else $("homeSerious").textContent = "—";
+  if ($("pathsGrid")) {
+    $("pathsGrid").innerHTML = PATHS.map(p => `
+      <div class="path-card" onclick="openPath('${p.id}')">
+        <div class="kicker">${p.hasLesson ? "Lesson" : "Path"}</div>
+        <h4>${esc(p.title)}${p.hasLesson ? '<span class="pro-badge">PRO</span>' : ""}</h4>
+        <p>${esc(p.desc)}</p>
+        <span class="soon">${p.hasLesson ? (hasActivePro() ? "Open lesson" : "PRO unlock") : "Structure ready"}</span>
+      </div>`).join("");
   }
-}
-
-function readLocalMedia() {
-  try { return JSON.parse(localStorage.getItem(MEDIA_KEY) || "[]"); } catch { return []; }
-}
-function writeLocalMedia(list) {
-  localStorage.setItem(MEDIA_KEY, JSON.stringify(list || []));
-}
-function starsHtml(n) {
-  const v = Math.max(0, Math.min(5, Number(n) || 0));
-  let out = "";
-  for (let i = 1; i <= 5; i++) out += `<span class="${i <= v ? "" : "dim"}">★</span>`;
-  return `<span class="stars">${out}</span>`;
-}
-function renderMedia() {
-  if (data.access_locked) {
-    if ($("mediaList")) $("mediaList").innerHTML = `<div class="empty">Locked. Press KEEP GOING on Home first.</div>`;
-    return;
+  if ($("homePathPreview")) {
+    $("homePathPreview").innerHTML = PATHS.slice(0, 4).map(p => `
+      <div class="path-card" onclick="page('paths')"><div class="kicker">Path</div><h4>${esc(p.title)}</h4><p>${esc(p.desc)}</p></div>`).join("");
   }
-  const list = readLocalMedia();
-  if ($("mediaCount")) $("mediaCount").textContent = list.length + " items";
-  if (!$("mediaList")) return;
-  if (!list.length) {
-    $("mediaList").innerHTML = `<div class="empty">No media yet. Publish the first resource above.</div>`;
-    return;
-  }
-  $("mediaList").innerHTML = list.map((item, idx) => `
-    <div class="media-card">
-      <h4>${esc(item.title)} ${item.is_course ? '<span class="pro-badge">COURSE</span>' : ""}</h4>
-      <div class="media-meta">Tag: <b>${esc(item.category_label || item.category || "General")}</b> · ${esc(item.author || "Member")} · ${esc(item.price || "Free")}</div>
-      ${item.summary ? `<p class="muted" style="font-size:12.5px;margin:0">${esc(item.summary)}</p>` : ""}
-      <div>${starsHtml(item.rating || 5)} <span class="muted" style="font-size:12px">(${item.buys || 0} opens)</span></div>
-      <div style="display:flex;gap:8px;margin-top:4px">
-        <button class="btn" style="margin:0" onclick="openMedia(${idx})">Open</button>
-        ${item.author_id === user?.id ? `<button class="btn secondary" style="margin:0" onclick="deleteMedia(${idx})">Delete</button>` : ""}
-      </div>
-    </div>
-  `).join("");
-}
-const ALLOWED_COURSE_TAGS = ["trading", "dropshipping", "shopify", "fiverr", "resell", "content"];
-const TAG_LABELS = {
-  trading: "Trading",
-  dropshipping: "Dropshipping",
-  shopify: "Shopify",
-  fiverr: "Fiverr / Freelance",
-  resell: "Buy & Resell",
-  content: "Content → Offers"
-};
-
-function publishMedia() {
-  if (data.access_locked) { alert("Locked."); return; }
-  if (!hasCreatorPro()) {
-    $("mediaPublishMsg").textContent = "Creator PRO ($10/month) required to publish courses.";
-    alert("Creator PRO $10/month is required to upload courses to Media.");
-    page("premium");
-    return;
-  }
-  const title = ($("mediaTitle")?.value || "").trim();
-  const category = ($("mediaCategory")?.value || "").trim().toLowerCase();
-  const link = ($("mediaLink")?.value || "").trim();
-  const priceRaw = ($("mediaPrice")?.value || "").trim() || "Free";
-  const summary = ($("mediaSummary")?.value || "").trim();
-  if (!title || !link) {
-    $("mediaPublishMsg").textContent = "Title and course link are required.";
-    return;
-  }
-  if (!category || !ALLOWED_COURSE_TAGS.includes(category)) {
-    $("mediaPublishMsg").textContent = "You must choose a valid topic tag.";
-    return;
-  }
-  // Tag must match topic intent in title/summary (simple keyword check)
-  const blob = (title + " " + summary).toLowerCase();
-  const keywordMap = {
-    trading: ["trad", "forex", "chart", "risk", "lever", "candle", "long", "short"],
-    dropshipping: ["dropship", "supplier", "order", "product", "ads"],
-    shopify: ["shopify", "store", "storefront", "checkout"],
-    fiverr: ["fiverr", "freelance", "gig", "service", "client"],
-    resell: ["resell", "flip", "buy", "sell", "source"],
-    content: ["content", "video", "tiktok", "audience", "offer"]
-  };
-  const keys = keywordMap[category] || [];
-  const matched = keys.some(k => blob.includes(k));
-  if (summary && !matched) {
-    $("mediaPublishMsg").textContent = "Tag/topic mismatch. Your text must match the selected tag (e.g. Trading tag → trading content only).";
-    alert("Wrong tag / wrong topic. Content must match the tag.");
-    return;
-  }
-  if (!summary) {
-    $("mediaPublishMsg").textContent = "Add a short summary of what the course teaches (must match the tag).";
-    return;
-  }
-  const price = /^free$/i.test(priceRaw) ? "Free" : priceRaw;
-  const list = readLocalMedia();
-  list.unshift({
-    id: "m_" + Date.now(),
-    title,
-    category,
-    category_label: TAG_LABELS[category] || category,
-    link,
-    price,
-    summary,
-    is_course: true,
-    rating: 5,
-    buys: 0,
-    author: data.name || user?.email?.split("@")[0] || "Member",
-    author_id: user?.id || null,
-    created_at: new Date().toISOString()
-  });
-  writeLocalMedia(list);
-  $("mediaTitle").value = "";
-  if ($("mediaCategory")) $("mediaCategory").value = "";
-  $("mediaLink").value = "";
-  $("mediaPrice").value = "";
-  if ($("mediaSummary")) $("mediaSummary").value = "";
-  $("mediaPublishMsg").textContent = "Course published with tag: " + (TAG_LABELS[category] || category);
-  renderMedia();
-}
-function openMedia(idx) {
-  if (data.access_locked) return;
-  const list = readLocalMedia();
-  const item = list[idx];
-  if (!item) return;
-  item.buys = (item.buys || 0) + 1;
-  writeLocalMedia(list);
-  renderMedia();
-  window.open(item.link, "_blank", "noopener");
-}
-function deleteMedia(idx) {
-  const list = readLocalMedia();
-  list.splice(idx, 1);
-  writeLocalMedia(list);
-  renderMedia();
+  if ($("homePathCount")) $("homePathCount").textContent = String(PATHS.length);
+  if ($("homeSerious")) $("homeSerious").textContent = data.access_locked ? "Locked" : (hasActivePro() ? "PRO" : "Active");
 }
 
-
-function renderProfilePreview() {
-  const box = $("profileLivePreviewCard");
-  if (!box) return;
-  const name = ($("displayName")?.value ?? data.name) || user?.email?.split("@")[0] || "Member";
-  const status = ($("customStatusInput")?.value ?? data.custom_status) || "Ready to build";
-  const bio = ($("bio")?.value ?? data.bio) || "Serious about making money online.";
-  const avatar = data.avatar_data || data.avatar_url || "";
-  const banner = data.banner_data || data.banner_url || "";
-  const bannerType = data.banner_type || "image";
-  const interests = (data.survey && data.survey.interests) || [];
-  const letter = (name[0] || "M").toUpperCase();
-
-  let bannerHtml = "";
-  if (banner) {
-    if (bannerType === "video") bannerHtml = `<video src="${esc(banner)}" autoplay muted loop playsinline></video>`;
-    else bannerHtml = `<img src="${esc(banner)}" alt="Banner">`;
-  }
-
-  const avatarHtml = avatar
-    ? `<img class="profile-avatar" src="${esc(avatar)}" alt="Avatar">`
-    : `<div class="profile-avatar placeholder">${esc(letter)}</div>`;
-
-  const pills = interests.length
-    ? interests.map(i => `<span>${esc(i)}</span>`).join("")
-    : `<span>No paths selected</span>`;
-
-  const access = data.access_locked ? "Locked" : (data.survey?.warrior === "yes" ? "Warrior" : "Member");
-
-  box.innerHTML = `
-    <div class="profile-showcase-card">
-      <div class="profile-banner-box">${bannerHtml}</div>
-      <div class="profile-card-body">
-        <div class="profile-card-top-row">
-          ${avatarHtml}
-          <span class="profile-status-pill">${esc(status)}</span>
-        </div>
-        <div class="profile-name-row">
-          <h3>${esc(name)}</h3>
-          <span class="rank-chip">${esc(access)}</span>
-        </div>
-        <p class="profile-bio">${esc(bio)}</p>
-        <div class="interest-pills">${pills}</div>
-      </div>
-    </div>
-  `;
-}
-
-function onAvatarPicked() {
-  const f = $("avatarFile")?.files?.[0];
-  if ($("avatarFileName")) $("avatarFileName").textContent = f ? f.name : "No file chosen";
-  if (!f) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    data.avatar_data = reader.result;
-    data.avatar_url = reader.result;
-    renderProfilePreview();
-  };
-  reader.readAsDataURL(f);
-}
-
-function onBannerPicked() {
-  const f = $("bannerFile")?.files?.[0];
-  if ($("bannerFileName")) $("bannerFileName").textContent = f ? f.name : "No file chosen";
-  if (!f) return;
-  const isVid = f.type.startsWith("video/");
-  if (isVid && !hasActivePro()) {
-    alert("Video banner requires PRO ($1). Free accounts can use photo banners only.");
-    $("bannerFile").value = "";
-    if ($("bannerFileName")) $("bannerFileName").textContent = "No file chosen";
-    page("premium");
-    return;
-  }
-  const reader = new FileReader();
-  reader.onload = () => {
-    data.banner_data = reader.result;
-    data.banner_url = reader.result;
-    data.banner_type = isVid ? "video" : "image";
-    renderProfilePreview();
-  };
-  reader.readAsDataURL(f);
-}
-
-function syncFileName(inputId, labelId) {
-  const f = $(inputId)?.files?.[0];
-  if ($(labelId)) $(labelId).textContent = f ? f.name : "No file";
-}
-
-function isUserUnder18() {
-  const a = data.survey?.age || "";
-  return a === "under16" || a === "16-17";
-}
-
-function hasActivePro() {
-  // learner OR creator both unlock lessons + video banner
-  if (!isProUnexpired()) return false;
-  return data.pro_active || data.creator_pro;
-}
 function isProUnexpired() {
-  if (data.pro_until) {
-    try {
-      if (new Date(data.pro_until).getTime() < Date.now()) {
-        data.pro_active = false;
-        data.creator_pro = false;
-        return false;
-      }
-    } catch {}
+  if (data.pro_until && new Date(data.pro_until).getTime() < Date.now()) {
+    data.pro_active = false; data.creator_pro = false; return false;
   }
   return !!(data.pro_active || data.creator_pro);
 }
-function hasCreatorPro() {
-  if (!isProUnexpired()) return false;
-  return !!data.creator_pro;
-}
+const hasActivePro = () => isProUnexpired();
+const hasCreatorPro = () => isProUnexpired() && !!data.creator_pro;
 
 function renderPremiumBox() {
-  const under = isUserUnder18();
   const box = $("premiumPriceBox");
   if (box) {
-    box.innerHTML = under
-      ? `<h4>Your plan options</h4><p class="muted" style="font-size:13.5px;line-height:1.55">Under 18 Learner PRO: <b>$1 / year</b><br>Creator PRO (publish courses): <b>$10 / month</b></p>`
-      : `<h4>Your plan options</h4><p class="muted" style="font-size:13.5px;line-height:1.55">Learner PRO: <b>$1 / year</b><br>Creator PRO (publish courses): <b>$10 / month</b></p>`;
+    box.innerHTML = isUserUnder18()
+      ? `<h4>Under-18 special</h4><p class="muted" style="font-size:13.5px">Learner PRO: <b>$1 / year</b> · Creator PRO: <b>$10 / month</b></p>`
+      : `<h4>Your options</h4><p class="muted" style="font-size:13.5px">Learner PRO: <b>$1 / year</b> · Creator PRO: <b>$10 / month</b></p>`;
   }
-  const parts = [];
-  if (data.pro_active) parts.push("Learner PRO");
-  if (data.creator_pro) parts.push("Creator PRO $10/mo");
-  if ($("premiumMsg")) {
-    $("premiumMsg").textContent = parts.length
-      ? (parts.join(" + ") + (data.pro_until ? (" · until " + new Date(data.pro_until).toLocaleDateString()) : ""))
-      : "You are on Free.";
-  }
+  const active = isProUnexpired();
   if ($("premiumBuyBtn")) {
-    $("premiumBuyBtn").disabled = !!data.pro_active && isProUnexpired();
-    $("premiumBuyBtn").textContent = data.pro_active && isProUnexpired() ? "Learner PRO Active" : "Get Learner PRO — $1 / year";
+    $("premiumBuyBtn").disabled = active && !!data.pro_active;
+    $("premiumBuyBtn").textContent = active && data.pro_active ? "Learner PRO Active" : "Get Learner PRO — $1 / year";
   }
   if ($("premiumCreatorBtn")) {
-    $("premiumCreatorBtn").disabled = !!data.creator_pro && isProUnexpired();
-    $("premiumCreatorBtn").textContent = data.creator_pro && isProUnexpired() ? "Creator PRO Active" : "Get Creator PRO — $10 / month";
+    $("premiumCreatorBtn").disabled = active && !!data.creator_pro;
+    $("premiumCreatorBtn").textContent = active && data.creator_pro ? "Creator PRO Active" : "Get Creator PRO — $10 / month";
+  }
+  if ($("premiumMsg")) {
+    const plans = [data.pro_active ? "Learner PRO" : "", data.creator_pro ? "Creator PRO $10/mo" : ""].filter(Boolean);
+    $("premiumMsg").textContent = plans.length
+      ? `${plans.join(" + ")}${data.pro_until ? " · until " + new Date(data.pro_until).toLocaleDateString() : ""}`
+      : "You are on Free.";
   }
 }
 
@@ -1621,460 +726,325 @@ async function activatePremiumDemo(plan) {
   const until = new Date();
   if (plan === "creator") {
     until.setMonth(until.getMonth() + 1);
-    data.creator_pro = true;
-    data.pro_active = true; // creator also gets learner perks
-    data.pro_until = until.toISOString();
-    data.pro_plan = "creator_10_mo";
-    await saveUserData();
-    renderPremiumBox();
-    if ($("premiumMsg")) $("premiumMsg").textContent = "Creator PRO active for 1 month. You can publish tagged courses.";
-    alert("Creator PRO ($10/mo) activated. Publish courses in Media with correct tags.");
-    return;
+    data.creator_pro = true; data.pro_active = true; data.pro_plan = "creator_10_mo";
+  } else {
+    until.setFullYear(until.getFullYear() + 1);
+    data.pro_active = true; data.pro_plan = isUserUnder18() ? "under18_1y" : "learner_1y";
   }
-  // learner
-  until.setFullYear(until.getFullYear() + 1);
-  data.pro_active = true;
   data.pro_until = until.toISOString();
-  data.pro_plan = isUserUnder18() ? "under18_1y" : "learner_1y";
   await saveUserData();
+  await syncSubscriptionToSupabase();
   renderPremiumBox();
-  if ($("premiumMsg")) $("premiumMsg").textContent = "Learner PRO unlocked for 1 year.";
-  alert("Learner PRO activated for 1 year. Lessons + video banner unlocked.");
+}
+
+async function syncSubscriptionToSupabase() {
+  if (!user) return;
+  try {
+    await db.from("pro_subscriptions").upsert({
+      user_id: user.id,
+      email: user.email,
+      plan: data.pro_plan || "free",
+      status: isProUnexpired() ? "active" : "cancelled",
+      under_18: isUserUnder18(),
+      starred: !!data.starred_under18,
+      expires_at: data.pro_until,
+      updated_at: new Date().toISOString()
+    }, { onConflict: "user_id" });
+  } catch (e) { console.warn(e); }
 }
 
 function openPath(pathId) {
-  if (data.access_locked) {
-    alert("Locked. Press KEEP GOING on Home first.");
-    return;
-  }
   const p = PATHS.find(x => x.id === pathId);
   if (!p) return;
-  if ($("pathDetailTitle")) $("pathDetailTitle").textContent = p.title;
-  const body = $("pathDetailBody");
-  if (!body) return;
-
+  $("pathDetailTitle").textContent = p.title;
   if (!p.hasLesson) {
-    body.innerHTML = `<div class="panel"><p class="muted">Structure ready. Full lesson content will be added later by admin.</p></div>`;
-    page("pathDetail");
-    return;
-  }
-
-  if (!hasActivePro()) {
-    body.innerHTML = `
-      <div class="panel lock-overlay">
-        <h3 style="margin-bottom:8px">PRO lesson</h3>
-        <p class="muted" style="margin-bottom:14px;line-height:1.55">Unlock this path’s full lesson for <b>$1 / year</b>${isUserUnder18() ? " (under-18 plan)" : ""}.</p>
-        <button class="btn" onclick="page('premium')">Get PRO</button>
-      </div>`;
-    page("pathDetail");
-    return;
-  }
-
-  if (pathId === "trading") {
-    body.innerHTML = renderTradingLesson();
+    $("pathDetailBody").innerHTML = `<div class="panel"><p class="muted">Structure ready. Full lesson coming soon.</p></div>`;
+  } else if (!hasActivePro()) {
+    $("pathDetailBody").innerHTML = `<div class="panel" style="text-align:center"><h3>PRO lesson</h3><p class="muted" style="margin:8px 0 14px">Unlock Trading with Learner PRO ($1/year).</p><button class="btn" onclick="page('premium')">Get PRO</button></div>`;
   } else {
-    body.innerHTML = `<div class="panel"><p class="muted">Lesson coming soon.</p></div>`;
+    $("pathDetailBody").innerHTML = `
+      <div class="panel"><h3>Trading — short, clear, real</h3><p class="muted">Survive first, profit second.</p></div>
+      <div class="lesson-block"><h4>1. Leverage (liều)</h4><p class="muted">10x leverage means a 10% move against you can wipe your position.</p><div class="lesson-illus">$100 × 10x = $1,000 exposure · −10% = −$100</div></div>
+      <div class="lesson-block"><h4>2. Anti-loss rules</h4><p class="muted">• Risk 0.5–1% per trade<br>• Always set stop loss before entry<br>• Never revenge-trade after losses</p><div class="lesson-illus">STOP LOSS FIRST · JOURNAL EVERY TRADE</div></div>`;
   }
   page("pathDetail");
 }
 
-function renderTradingLesson() {
-  return `
-    <div class="panel">
-      <h3>Trading — short, clear, real</h3>
-      <p class="muted" style="font-size:13.5px;line-height:1.55;margin-bottom:12px">
-        Goal: understand risk before chasing profit. This is education, not financial advice.
-      </p>
-    </div>
-    <div class="lesson-block">
-      <h4>1. What trading actually is</h4>
-      <p class="muted" style="font-size:13.5px;line-height:1.55">
-        You buy or sell an asset hoping price moves in your direction. You only win long-term if your edge + risk control beat fees and emotions.
-      </p>
-      <div class="lesson-illus">CHART → ENTRY → EXIT · RISK FIRST</div>
-    </div>
-    <div class="lesson-block">
-      <h4>2. Leverage (liều) — power and danger</h4>
-      <p class="muted" style="font-size:13.5px;line-height:1.55">
-        Leverage multiplies both gains and losses. 10x means a 10% move against you can wipe the position. High leverage is how beginners blow accounts.
-      </p>
-      <div class="lesson-illus">$100 × 10x = $1,000 exposure · −10% = −$100</div>
-    </div>
-    <div class="lesson-block">
-      <h4>3. How to avoid blowing up</h4>
-      <p class="muted" style="font-size:13.5px;line-height:1.55">
-        • Risk only a small % per trade (many use 0.5–1%)<br>
-        • Always set a stop loss before entry<br>
-        • Never revenge-trade after a loss<br>
-        • If you don’t understand the setup, skip it<br>
-        • Demo / tiny size until your process is stable
-      </p>
-      <div class="lesson-illus">RULE: SURVIVE FIRST · PROFIT SECOND</div>
-    </div>
-    <div class="lesson-block">
-      <h4>4. Simple starter framework</h4>
-      <p class="muted" style="font-size:13.5px;line-height:1.55">
-        1) Pick one market · 2) One setup only · 3) Written rules · 4) Journal every trade · 5) Review weekly.
-        More advanced modules can be added later.
-      </p>
-    </div>
-  `;
+function readLocalMedia() { try { return JSON.parse(localStorage.getItem(MEDIA_KEY) || "[]"); } catch { return []; } }
+function writeLocalMedia(v) { localStorage.setItem(MEDIA_KEY, JSON.stringify(v || [])); }
+function renderMedia() {
+  const list = readLocalMedia();
+  if ($("mediaCount")) $("mediaCount").textContent = list.length + " items";
+  if (!$("mediaList")) return;
+  $("mediaList").innerHTML = list.length ? list.map((item, idx) => `
+    <div class="media-card">
+      <h4>${esc(item.title)} <span class="pro-badge">COURSE</span></h4>
+      <div class="media-meta">Tag: <b>${esc(item.category_label)}</b> · ${esc(item.author)} · ${esc(item.price)}</div>
+      <p class="muted" style="font-size:12.5px;margin:6px 0">${esc(item.summary || "")}</p>
+      <div style="display:flex;gap:8px">
+        <button class="btn" style="margin:0" onclick="window.open('${esc(item.link)}','_blank','noopener')">Open</button>
+        ${item.author_id === user?.id ? `<button class="btn secondary" style="margin:0" onclick="deleteMedia(${idx})">Delete</button>` : ""}
+      </div>
+    </div>`).join("") : `<div class="empty">No courses yet.</div>`;
 }
+function publishMedia() {
+  if (!hasCreatorPro()) { alert("Creator PRO ($10/month) required to publish courses."); return page("premium"); }
+  const title = ($("mediaTitle")?.value || "").trim();
+  const category = ($("mediaCategory")?.value || "").trim().toLowerCase();
+  const link = ($("mediaLink")?.value || "").trim();
+  const price = ($("mediaPrice")?.value || "").trim() || "Free";
+  const summary = ($("mediaSummary")?.value || "").trim();
+  if (!title || !link || !ALLOWED_COURSE_TAGS.includes(category) || !summary) {
+    return ($("mediaPublishMsg").textContent = "Fill title, valid tag, link, and summary.");
+  }
+  const keywordMap = {
+    trading: ["trad", "forex", "chart", "risk", "lever", "candle"],
+    dropshipping: ["dropship", "supplier", "order", "product", "ads"],
+    shopify: ["shopify", "store", "checkout"],
+    fiverr: ["fiverr", "freelance", "gig", "client"],
+    resell: ["resell", "flip", "buy", "sell", "source"],
+    content: ["content", "video", "tiktok", "audience", "offer"]
+  };
+  const blob = (title + " " + summary).toLowerCase();
+  if (!keywordMap[category].some(k => blob.includes(k))) {
+    return ($("mediaPublishMsg").textContent = "Tag mismatch: content must match " + TAG_LABELS[category]);
+  }
+  const list = readLocalMedia();
+  list.unshift({ id: "m_" + Date.now(), title, category, category_label: TAG_LABELS[category], link, price, summary, author: data.name || user?.email?.split("@")[0] || "Member", author_id: user?.id || null });
+  writeLocalMedia(list);
+  $("mediaTitle").value = $("mediaLink").value = $("mediaPrice").value = $("mediaSummary").value = "";
+  $("mediaCategory").value = "";
+  $("mediaPublishMsg").textContent = "Published under " + TAG_LABELS[category];
+  renderMedia();
+}
+function deleteMedia(idx) { const list = readLocalMedia(); list.splice(idx, 1); writeLocalMedia(list); renderMedia(); }
 
-/* Friends + 24h chat */
 function readFriends() {
-  try { return JSON.parse(localStorage.getItem(FRIENDS_KEY + "_" + (user?.id || "x")) || "[]"); } catch { return []; }
+  try {
+    const raw = JSON.parse(localStorage.getItem(FRIENDS_KEY + "_" + (user?.id || "x")) || "[]");
+    return raw.filter(f => (f.email || "").toLowerCase() !== "alex@demo.com");
+  } catch { return []; }
 }
-function writeFriends(list) {
-  localStorage.setItem(FRIENDS_KEY + "_" + (user?.id || "x"), JSON.stringify(list || []));
-}
-function readChats() {
-  try { return JSON.parse(localStorage.getItem(CHATS_KEY + "_" + (user?.id || "x")) || "{}"); } catch { return {}; }
-}
-function writeChats(obj) {
-  localStorage.setItem(CHATS_KEY + "_" + (user?.id || "x"), JSON.stringify(obj || {}));
-}
-function purgeExpiredMedia(messages) {
-  const now = Date.now();
-  return (messages || []).map(m => {
-    if (m.media && m.media_expires && new Date(m.media_expires).getTime() < now) {
-      return { ...m, media: null, media_type: null, media_expired: true };
-    }
-    return m;
-  });
-}
+const writeFriends = v => localStorage.setItem(FRIENDS_KEY + "_" + (user?.id || "x"), JSON.stringify(v || []));
+const readBlocked = () => { try { return JSON.parse(localStorage.getItem(BLOCKED_KEY + "_" + (user?.id || "x")) || "[]"); } catch { return []; } };
+const writeBlocked = v => localStorage.setItem(BLOCKED_KEY + "_" + (user?.id || "x"), JSON.stringify(v || []));
+const readChats = () => { try { return JSON.parse(localStorage.getItem(CHATS_KEY + "_" + (user?.id || "x")) || "{}"); } catch { return {}; } };
+const writeChats = v => localStorage.setItem(CHATS_KEY + "_" + (user?.id || "x"), JSON.stringify(v || {}));
+
 function renderFriendSearch() {
   const q = ($("friendSearchInput")?.value || "").trim().toLowerCase();
   const box = $("friendSearchResults");
   if (!box) return;
-  const friends = readFriends();
-  // Directory = only people already on this device as friends + optional manual add by email
-  if (!q) {
-    box.innerHTML = `<p class="muted" style="font-size:13px;line-height:1.55">Type a name or email, then Add. Demo users removed — only real members you add.</p>`;
-    return;
-  }
-  // Manual add by typing email/name (local until full user directory is connected)
-  const exists = friends.some(f => (f.email || "").toLowerCase() === q || (f.name || "").toLowerCase() === q);
-  box.innerHTML = `
-    <div class="friend-row">
-      <div>
-        <b>${esc(q)}</b>
-        <div class="muted" style="font-size:12px">Add as friend contact</div>
-      </div>
-      ${exists
-        ? `<span class="muted">Already added</span>`
-        : `<button class="btn" style="width:auto;margin:0;padding:8px 12px" onclick="addFriend('u_'+Date.now(),'${esc(q)}','${esc(q.includes('@')?q:'')}')">Add</button>`}
-    </div>`;
+  if (!q) return (box.innerHTML = `<p class="muted" style="font-size:13px">Search by name or email to add real friends.</p>`);
+  const exists = readFriends().some(f => (f.email || "").toLowerCase() === q || (f.name || "").toLowerCase() === q);
+  box.innerHTML = `<div class="friend-row"><div><b>${esc(q)}</b></div>${exists ? `<span class="muted">Added</span>` : `<button class="btn" style="width:auto;margin:0;padding:8px 12px" onclick="addFriend('u_'+Date.now(),'${esc(q)}','${esc(q.includes('@')?q:'')}')">Add</button>`}</div>`;
 }
 function addFriend(id, name, email) {
   const list = readFriends();
-  if (list.some(f => f.id === id)) return;
-  list.push({ id, name, email });
-  writeFriends(list);
+  if (!list.some(f => f.id === id)) { list.push({ id, name, email }); writeFriends(list); }
   renderFriendsPage();
+}
+function toggleFriendMenu(id) {
+  const el = $("fmenu_" + id);
+  document.querySelectorAll(".friend-menu").forEach(m => { if (m !== el) m.classList.add("hidden"); });
+  el?.classList.toggle("hidden");
+}
+function unfriend(id) { writeFriends(readFriends().filter(f => f.id !== id)); renderFriendsPage(); }
+function toggleBlock(id) {
+  let b = readBlocked();
+  b = b.includes(id) ? b.filter(x => x !== id) : [...b, id];
+  writeBlocked(b); renderFriendsPage();
 }
 function renderFriendsPage() {
   renderFriendSearch();
-  const list = readFriends();
-  const box = $("friendsList");
-  if (box) {
-    box.innerHTML = list.length ? list.map(f => `
-      <div class="friend-row">
-        <div><b>${esc(f.name)}</b><div class="muted" style="font-size:12px">${esc(f.email || "")}</div></div>
-        <button class="btn secondary" style="width:auto;margin:0;padding:8px 12px" onclick="openChatWith('${esc(f.id)}')">Chat</button>
-      </div>
-    `).join("") : `<p class="muted">No friends yet. Search and add someone.</p>`;
+  const list = readFriends(), blocked = readBlocked();
+  if ($("friendsList")) {
+    $("friendsList").innerHTML = list.length ? list.map(f => {
+      const isB = blocked.includes(f.id);
+      return `<div class="friend-row">
+        <div><b>${esc(f.name)} ${isB ? '<span class="pro-badge">BLOCKED</span>' : ""}</b><div class="muted" style="font-size:12px">${esc(f.email || "")}</div></div>
+        <div style="display:flex;gap:6px">
+          <button class="btn secondary" style="width:auto;margin:0;padding:8px 12px" ${isB ? "disabled" : ""} onclick="openChatWith('${esc(f.id)}')">Chat</button>
+          <button class="btn secondary" style="width:auto;margin:0;padding:8px 10px" onclick="toggleFriendMenu('${esc(f.id)}')">...</button>
+        </div>
+        <div id="fmenu_${esc(f.id)}" class="friend-menu hidden">
+          <button class="btn secondary" style="margin:0;padding:6px 10px;font-size:12px" onclick="unfriend('${esc(f.id)}')">Unfriend</button>
+          <button class="btn secondary" style="margin:0;padding:6px 10px;font-size:12px" onclick="toggleBlock('${esc(f.id)}')">${isB ? "Unblock" : "Block"}</button>
+        </div>
+      </div>`;
+    }).join("") : `<p class="muted">No friends yet.</p>`;
   }
   const sel = $("chatFriendSelect");
   if (sel) {
-    sel.innerHTML = list.map(f => `<option value="${esc(f.id)}">${esc(f.name)}</option>`).join("") || `<option value="">No friends</option>`;
+    const avail = list.filter(f => !blocked.includes(f.id));
+    sel.innerHTML = avail.map(f => `<option value="${esc(f.id)}">${esc(f.name)}</option>`).join("") || `<option value="">No available friends</option>`;
   }
   renderChatThread();
 }
-function openChatWith(id) {
-  const sel = $("chatFriendSelect");
-  if (sel) sel.value = id;
-  page("friends");
-  renderChatThread();
+function openChatWith(id) { $("chatFriendSelect").value = id; page("friends"); renderChatThread(); }
+function purgeExpiredMedia(msgs) {
+  const now = Date.now();
+  return (msgs || []).map(m => (m.media && m.media_expires && new Date(m.media_expires).getTime() < now)
+    ? { ...m, media: null, media_type: null, media_expired: true } : m);
 }
 function renderChatThread() {
-  const fid = $("chatFriendSelect")?.value;
-  const box = $("chatThread");
+  const fid = $("chatFriendSelect")?.value, box = $("chatThread");
   if (!box) return;
-  if (!fid) { box.innerHTML = `<p class="muted">Select a friend</p>`; return; }
+  if (!fid) return (box.innerHTML = `<p class="muted">Select a friend</p>`);
   const chats = readChats();
-  let msgs = purgeExpiredMedia(chats[fid] || []);
-  chats[fid] = msgs;
-  writeChats(chats);
+  const msgs = purgeExpiredMedia(chats[fid] || []);
+  chats[fid] = msgs; writeChats(chats);
   box.innerHTML = msgs.length ? msgs.map(m => `
     <div class="chat-msg ${m.mine ? "mine" : ""}">
       <div class="meta">${m.mine ? "You" : "Friend"} · ${new Date(m.at).toLocaleString()}</div>
       <div>${esc(m.text || "")}</div>
-      ${m.media && !m.media_expired ? (m.media_type === "video"
-        ? `<video src="${m.media}" controls playsinline></video>`
-        : `<img src="${m.media}" alt="media">`) : ""}
+      ${m.media && !m.media_expired ? (m.media_type === "video" ? `<video src="${m.media}" controls playsinline></video>` : `<img src="${m.media}" alt="media">`) : ""}
       ${m.media_expired ? `<div class="ephemeral">Media expired (24h)</div>` : (m.media ? `<div class="ephemeral">Expires ${new Date(m.media_expires).toLocaleString()}</div>` : "")}
-    </div>
-  `).join("") : `<p class="muted">No messages yet</p>`;
+    </div>`).join("") : `<p class="muted">No messages yet</p>`;
   box.scrollTop = box.scrollHeight;
 }
 function sendChat() {
   const fid = $("chatFriendSelect")?.value;
-  if (!fid) { alert("Select a friend first"); return; }
+  if (!fid || readBlocked().includes(fid)) return;
   const textMsg = ($("chatText")?.value || "").trim();
   const file = $("chatMediaFile")?.files?.[0];
   if (!textMsg && !file) return;
-
-  const pushMsg = (mediaData, mediaType) => {
+  const push = (media, mediaType) => {
     const chats = readChats();
-    if (!chats[fid]) chats[fid] = [];
-    const msg = {
-      mine: true,
-      text: textMsg,
-      at: new Date().toISOString(),
-      media: mediaData || null,
-      media_type: mediaType || null,
-      media_expires: mediaData ? new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString() : null
-    };
-    chats[fid].push(msg);
+    chats[fid] = chats[fid] || [];
+    chats[fid].push({
+      mine: true, text: textMsg, at: new Date().toISOString(),
+      media: media || null, media_type: mediaType || null,
+      media_expires: media ? new Date(Date.now() + 86400000).toISOString() : null
+    });
     writeChats(chats);
-    if ($("chatText")) $("chatText").value = "";
-    if ($("chatMediaFile")) $("chatMediaFile").value = "";
-    if ($("chatMediaName")) $("chatMediaName").textContent = "No file";
+    $("chatText").value = ""; $("chatMediaFile").value = ""; $("chatMediaName").textContent = "No file";
     renderChatThread();
   };
-
   if (file) {
-    const isVid = file.type.startsWith("video/");
-    const reader = new FileReader();
-    reader.onload = () => pushMsg(reader.result, isVid ? "video" : "image");
-    reader.readAsDataURL(file);
-  } else {
-    pushMsg(null, null);
-  }
+    const r = new FileReader();
+    r.onload = () => push(r.result, file.type.startsWith("video/") ? "video" : "image");
+    r.readAsDataURL(file);
+  } else push(null, null);
 }
 
-
+function syncFileName(i, l) { const f = $(i)?.files?.[0]; if ($(l)) $(l).textContent = f ? f.name : "No file"; }
+function onAvatarPicked() {
+  const f = $("avatarFile")?.files?.[0]; $("avatarFileName").textContent = f ? f.name : "No file chosen";
+  if (!f) return;
+  const r = new FileReader(); r.onload = () => { data.avatar_data = r.result; renderProfilePreview(); }; r.readAsDataURL(f);
+}
+function onBannerPicked() {
+  const f = $("bannerFile")?.files?.[0]; $("bannerFileName").textContent = f ? f.name : "No file chosen";
+  if (!f) return;
+  const isVid = f.type.startsWith("video/");
+  if (isVid && !hasActivePro()) { alert("Video banner requires PRO ($1)."); $("bannerFile").value = ""; return page("premium"); }
+  const r = new FileReader(); r.onload = () => { data.banner_data = r.result; data.banner_type = isVid ? "video" : "image"; renderProfilePreview(); }; r.readAsDataURL(f);
+}
+function renderProfilePreview() {
+  const box = $("profileLivePreviewCard"); if (!box) return;
+  const name = ($("displayName")?.value ?? data.name) || user?.email?.split("@")[0] || "Member";
+  const status = ($("customStatusInput")?.value ?? data.custom_status) || "Ready to build";
+  const bio = ($("bio")?.value ?? data.bio) || "Serious about making money online.";
+  const banner = data.banner_type === "video" ? `<video src="${data.banner_data}" autoplay muted loop playsinline></video>` : (data.banner_data ? `<img src="${data.banner_data}" alt="Banner">` : "");
+  const avatar = data.avatar_data ? `<img class="profile-avatar" src="${data.avatar_data}" alt="Avatar">` : `<div class="profile-avatar placeholder">${esc((name[0]||"M").toUpperCase())}</div>`;
+  const interests = (data.survey?.interests || []).map(i => `<span>${esc(i)}</span>`).join("");
+  box.innerHTML = `<div class="profile-showcase-card"><div class="profile-banner-box">${banner}</div><div class="profile-card-body"><div class="profile-card-top-row">${avatar}<span class="profile-status-pill">${esc(status)}</span></div><h3>${esc(name)} <span class="rank-chip">${hasActivePro() ? "PRO" : "Member"}</span></h3><p class="muted" style="margin-top:6px">${esc(bio)}</p><div class="interest-pills">${interests}</div></div></div>`;
+}
 function renderProfile() {
   if ($("displayName")) $("displayName").value = data.name || "";
   if ($("customStatusInput")) $("customStatusInput").value = data.custom_status || "";
   if ($("bio")) $("bio").value = data.bio || "";
   const s = data.survey || {};
-  if ($("profileSurveyBox")) {
-    $("profileSurveyBox").innerHTML = data.survey_done ? `
-      Age: <b>${esc(s.age || "—")}</b><br>
-      Family support: <b>${esc(s.family || "—")}</b><br>
-      Warrior: <b>${esc(s.warrior || "—")}</b><br>
-      Interests: <b>${esc((s.interests || []).join(", ") || "—")}</b><br>
-      Access: <b>${data.access_locked ? "LOCKED" : "Open"}</b>
-    ` : "Survey not completed.";
-  }
+  if ($("profileSurveyBox")) $("profileSurveyBox").innerHTML = `Age: <b>${esc(s.age||"—")}</b> · Interests: <b>${esc((s.interests||[]).join(", ")||"—")}</b>`;
   renderProfilePreview();
 }
-
 async function saveProfile() {
   data.name = ($("displayName")?.value || "").trim();
   data.custom_status = ($("customStatusInput")?.value || "").trim();
   data.bio = ($("bio")?.value || "").trim();
-  await saveUserData();
-  if ($("settingsName")) $("settingsName").value = data.name;
-  if ($("settingsBio")) $("settingsBio").value = data.bio;
-  renderProfilePreview();
+  await saveUserData(); renderProfilePreview();
   if ($("profileMsg")) $("profileMsg").textContent = "Profile saved.";
-  if ($("avatarFile")) $("avatarFile").value = "";
-  if ($("bannerFile")) $("bannerFile").value = "";
-  if ($("avatarFileName")) $("avatarFileName").textContent = "No file chosen";
-  if ($("bannerFileName")) $("bannerFileName").textContent = "No file chosen";
 }
 
-async function saveUserData() {
-  if (!user) return;
-  try {
-    await db.from("user_data").upsert({
-      user_id: user.id,
-      email: user.email,
-      data: data,
-      updated_at: new Date().toISOString()
-    });
-  } catch (e) { console.warn(e); }
-  try { localStorage.setItem("mg_user_data_" + user.id, JSON.stringify(data)); } catch {}
+const readWins = () => { try { return JSON.parse(localStorage.getItem(WINS_KEY) || "[]"); } catch { return []; } };
+const writeWins = v => localStorage.setItem(WINS_KEY, JSON.stringify(v || []));
+const readHelp = () => { try { return JSON.parse(localStorage.getItem(HELP_KEY) || "[]"); } catch { return []; } };
+const writeHelp = v => localStorage.setItem(HELP_KEY, JSON.stringify(v || []));
+function postWin() {
+  const t = ($("winText")?.value || "").trim(); if (!t) return;
+  const list = readWins(); list.unshift({ text: t, author: data.name || user?.email?.split("@")[0] || "Member", at: new Date().toISOString() });
+  writeWins(list); $("winText").value = ""; renderWins();
 }
-async function loadUserData() {
-  if (!user) return;
-  try {
-    const local = localStorage.getItem("mg_user_data_" + user.id);
-    if (local) data = { ...data, ...JSON.parse(local) };
-  } catch {}
-  try {
-    const { data: row } = await db.from("user_data").select("data").eq("user_id", user.id).maybeSingle();
-    if (row && row.data && typeof row.data === "object") data = { ...data, ...row.data };
-  } catch (e) { console.warn(e); }
+function renderWins() {
+  const box = $("winsList"); if (!box) return;
+  const list = readWins();
+  box.innerHTML = list.length ? list.map(w => `<div class="friend-row" style="flex-direction:column;align-items:flex-start"><b>${esc(w.author)}</b><div style="margin-top:4px">${esc(w.text)}</div></div>`).join("") : `<p class="muted">No wins yet.</p>`;
 }
-
-const WINS_KEY = "mg_wins_v1";
-const HELP_KEY = "mg_help_v1";
-function readWins(){ try{return JSON.parse(localStorage.getItem(WINS_KEY)||"[]");}catch{return[];} }
-function writeWins(a){ localStorage.setItem(WINS_KEY, JSON.stringify(a||[])); }
-function readHelp(){ try{return JSON.parse(localStorage.getItem(HELP_KEY)||"[]");}catch{return[];} }
-function writeHelp(a){ localStorage.setItem(HELP_KEY, JSON.stringify(a||[])); }
-function postWin(){
-  const t=($("winText")?.value||"").trim();
-  if(!t){ if($("winMsg"))$("winMsg").textContent="Write your win first."; return; }
-  const list=readWins();
-  list.unshift({ id:"w_"+Date.now(), text:t, author:data.name||user?.email?.split("@")[0]||"Member", at:new Date().toISOString() });
-  writeWins(list);
-  if($("winText"))$("winText").value="";
-  if($("winMsg"))$("winMsg").textContent="Posted.";
-  renderWins();
+function postHelp() {
+  const t = ($("helpText")?.value || "").trim(); const tag = $("helpTag")?.value || "other"; if (!t) return;
+  const list = readHelp(); list.unshift({ text: t, tag, author: data.name || user?.email?.split("@")[0] || "Member", at: new Date().toISOString() });
+  writeHelp(list); $("helpText").value = ""; renderHelp();
 }
-function renderWins(){
-  const box=$("winsList"); if(!box) return;
-  const list=readWins();
-  box.innerHTML = list.length ? list.map(w=>`
-    <div class="friend-row" style="flex-direction:column;align-items:flex-start">
-      <div style="width:100%;display:flex;justify-content:space-between;gap:8px">
-        <b>${esc(w.author)}</b>
-        <span class="muted" style="font-size:11px">${new Date(w.at).toLocaleString()}</span>
-      </div>
-      <div style="margin-top:6px;line-height:1.5">${esc(w.text)}</div>
-    </div>`).join("") : `<p class="muted">No wins yet. Be the first.</p>`;
-}
-function postHelp(){
-  const t=($("helpText")?.value||"").trim();
-  const tag=$("helpTag")?.value||"other";
-  if(!t){ if($("helpMsg"))$("helpMsg").textContent="Write your question."; return; }
-  const list=readHelp();
-  list.unshift({ id:"h_"+Date.now(), text:t, tag, author:data.name||user?.email?.split("@")[0]||"Member", at:new Date().toISOString() });
-  writeHelp(list);
-  if($("helpText"))$("helpText").value="";
-  if($("helpMsg"))$("helpMsg").textContent="Question posted.";
-  renderHelp();
-}
-function renderHelp(){
-  const box=$("helpList"); if(!box) return;
-  const list=readHelp();
-  box.innerHTML = list.length ? list.map(h=>`
-    <div class="friend-row" style="flex-direction:column;align-items:flex-start">
-      <div style="width:100%;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
-        <span class="rank-chip">${esc(h.tag)}</span>
-        <span class="muted" style="font-size:11px">${esc(h.author)} · ${new Date(h.at).toLocaleString()}</span>
-      </div>
-      <div style="margin-top:8px;line-height:1.55">${esc(h.text)}</div>
-    </div>`).join("") : `<p class="muted">No questions yet.</p>`;
-}
-
-function showAuth() {
-  $("auth").classList.remove("hidden");
-  $("survey").classList.add("hidden");
-  $("app").classList.add("hidden");
-}
-function showSurvey() {
-  $("auth").classList.add("hidden");
-  $("survey").classList.remove("hidden");
-  $("app").classList.add("hidden");
-  $("surveyTitle").textContent = "Entry Survey";
-  $("surveyLead").textContent = "Answer honestly. Required to unlock the platform.";
-  showStep("stepAge");
-}
-function showApp() {
-  $("auth").classList.add("hidden");
-  $("survey").classList.add("hidden");
-  $("app").classList.remove("hidden");
-  applyUiPrefs();
-  renderPaths();
-  renderMedia();
-  renderProfile();
-  renderHomeLockState();
-}
-function showAppLocked() {
-  data.access_locked = true;
-  showApp();
-  page("home");
+function renderHelp() {
+  const box = $("helpList"); if (!box) return;
+  const list = readHelp();
+  box.innerHTML = list.length ? list.map(h => `<div class="friend-row" style="flex-direction:column;align-items:flex-start"><span class="rank-chip">${esc(h.tag)}</span><div style="margin-top:6px">${esc(h.text)}</div></div>`).join("") : `<p class="muted">No questions yet.</p>`;
 }
 
 function setTheme(name) {
-  const t = name || "platinum";
-  document.documentElement.setAttribute("data-theme", t);
-  data.ui_theme = t;
-  document.querySelectorAll(".theme-btn").forEach(b => {
-    b.classList.toggle("active", b.getAttribute("data-theme") === t);
-  });
-  try { localStorage.setItem("mg_ui_theme", t); } catch {}
-  if (user) saveUserData();
+  document.documentElement.setAttribute("data-theme", name || "gold");
+  data.ui_theme = name || "gold";
+  document.querySelectorAll(".theme-btn").forEach(b => b.classList.toggle("active", b.dataset.theme === data.ui_theme));
+  localStorage.setItem("mg_ui_theme", data.ui_theme);
 }
 function setFontSize(size) {
-  const s = size || "md";
-  document.documentElement.setAttribute("data-fs", s);
-  data.ui_fs = s;
-  document.querySelectorAll(".fs-btn").forEach(b => {
-    b.classList.toggle("active", b.getAttribute("data-fs") === s);
-  });
-  try { localStorage.setItem("mg_ui_fs", s); } catch {}
-  if (user) saveUserData();
+  document.documentElement.setAttribute("data-fs", size || "md");
+  data.ui_fs = size || "md";
+  document.querySelectorAll(".fs-btn").forEach(b => b.classList.toggle("active", b.dataset.fs === data.ui_fs));
+  localStorage.setItem("mg_ui_fs", data.ui_fs);
 }
-function applyUiPrefs() {
-  const t = data.ui_theme || localStorage.getItem("mg_ui_theme") || "platinum";
-  const s = data.ui_fs || localStorage.getItem("mg_ui_fs") || "md";
-  setTheme(t);
-  setFontSize(s);
+function renderSettings() { setTheme(data.ui_theme); setFontSize(data.ui_fs); }
+
+async function saveUserData() {
+  if (!user) return;
+  try { localStorage.setItem("mg_user_data_" + user.id, JSON.stringify(data)); } catch {}
+  try { await db.from("user_data").upsert({ user_id: user.id, email: user.email, data, updated_at: new Date().toISOString() }); } catch (e) { console.warn(e); }
 }
-function renderSettings() {
-  if ($("settingsName")) $("settingsName").value = data.name || "";
-  if ($("settingsBio")) $("settingsBio").value = data.bio || "";
-  applyUiPrefs();
-}
-async function saveSettingsProfile() {
-  data.name = ($("settingsName")?.value || "").trim();
-  data.bio = ($("settingsBio")?.value || "").trim();
-  if ($("displayName")) $("displayName").value = data.name;
-  if ($("bio")) $("bio").value = data.bio;
-  await saveUserData();
-  if ($("settingsProfileMsg")) $("settingsProfileMsg").textContent = "Profile saved.";
+async function loadUserData() {
+  if (!user) return;
+  try { const local = localStorage.getItem("mg_user_data_" + user.id); if (local) data = { ...data, ...JSON.parse(local) }; } catch {}
+  try {
+    const { data: row } = await db.from("user_data").select("data").eq("user_id", user.id).maybeSingle();
+    if (row?.data) data = { ...data, ...row.data };
+  } catch (e) { console.warn(e); }
 }
 
-async function afterLogin() {
-  await loadUserData();
-  if (!data.survey_done) showSurvey();
-  else showApp();
+function showAuth() { $("auth").classList.remove("hidden"); $("survey").classList.add("hidden"); $("app").classList.add("hidden"); }
+function showSurvey() { $("auth").classList.add("hidden"); $("survey").classList.remove("hidden"); $("app").classList.add("hidden"); showStep("stepAge"); }
+function showApp() {
+  $("auth").classList.add("hidden"); $("survey").classList.add("hidden"); $("app").classList.remove("hidden");
+  setTheme(data.ui_theme || localStorage.getItem("mg_ui_theme") || "gold");
+  setFontSize(data.ui_fs || localStorage.getItem("mg_ui_fs") || "md");
+  renderOwnerNotice(); renderPaths(); renderMedia(); renderProfile(); renderPremiumBox();
 }
+function showAppLocked() { data.access_locked = true; showApp(); page("home"); }
 
+async function afterLogin() { await loadUserData(); if (!data.survey_done) showSurvey(); else showApp(); }
 async function signUp() {
-  const email = $('email').value.trim();
-  const password = $('password').value;
-  const { error } = await db.auth.signUp({ email, password });
-  $('authMsg').textContent = error ? error.message : 'Account created. You can log in now.';
+  const { error } = await db.auth.signUp({ email: $("email").value.trim(), password: $("password").value });
+  $("authMsg").textContent = error ? error.message : "Account created. Log in now.";
 }
 async function signIn() {
-  const email = $('email').value.trim();
-  const password = $('password').value;
-  const { data: res, error } = await db.auth.signInWithPassword({ email, password });
-  if (error) { $('authMsg').textContent = error.message; return; }
-  user = res.user;
-  $('authMsg').textContent = '';
-  await afterLogin();
+  const { data: res, error } = await db.auth.signInWithPassword({ email: $("email").value.trim(), password: $("password").value });
+  if (error) return ($("authMsg").textContent = error.message);
+  user = res.user; await afterLogin();
 }
-async function signOut() {
-  await db.auth.signOut();
-  user = null;
-  data = { name: '', bio: '', survey: null, survey_done: false, access_locked: false };
-  showAuth();
-}
-db.auth.onAuthStateChange(async (_e, session) => {
-  if (session?.user) {
-    user = session.user;
-    await afterLogin();
-  } else {
-    user = null;
-    showAuth();
-  }
-});
-try { applyUiPrefs(); } catch(e) {}
+async function signOut() { await db.auth.signOut(); user = null; showAuth(); }
+
 (async function init() {
   const { data: { session } } = await db.auth.getSession();
-  if (session?.user) {
-    user = session.user;
-    await afterLogin();
-  } else showAuth();
+  if (session?.user) { user = session.user; await afterLogin(); } else showAuth();
 })();
 </script>
 </body>
