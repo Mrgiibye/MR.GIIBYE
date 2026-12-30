@@ -685,6 +685,7 @@ let data = {
   avatar_data: "", banner_url: "", banner_data: "", banner_type: "image", last_seen: null
 };
 
+let remoteMediaCache = [];
 let supaFriends = [];
 let supaBlockedIds = new Set();
 let chatPollTimer = null;
@@ -879,20 +880,73 @@ function syncMediaPublishGate() {
   $("creatorLockPanel")?.classList.toggle("hidden", canPublish);
 }
 
-function renderMedia() {
-  syncMediaPublishGate();
-  const list = readLocalMedia(); if ($("mediaCount")) $("mediaCount").textContent = list.length + " items"; if (!$("mediaList")) return;
-  $("mediaList").innerHTML = list.length ? list.map((item, idx) => `<div class="media-card"><h4>${esc(item.title)} <span class="pro-badge">COURSE</span></h4><div class="media-meta">Tag: <b>${esc(item.category_label)}</b> · ${esc(item.author)} · ${esc(item.price)}</div><p class="muted" style="font-size:12.5px;margin:6px 0">${esc(item.summary || "")}</p><div style="display:flex;gap:8px"><button class="btn" style="margin:0" onclick="window.open('${esc(item.link)}','_blank','noopener')">Open</button>${item.author_id === user?.id ? `<button class="btn secondary" style="margin:0" onclick="deleteMedia(${idx})">Delete</button>` : ""}</div></div>`).join("") : `<div class="empty">No courses yet.</div>`;
+async function fetchMediaCourses() {
+  const localList = readLocalMedia();
+  try {
+    const { data: rows, error } = await db
+      .from("media_courses")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .limit(100);
+    if (error) {
+      console.warn("fetchMediaCourses error:", error.message);
+      remoteMediaCache = localList;
+      return localList;
+    }
+    remoteMediaCache = rows || [];
+    writeLocalMedia(remoteMediaCache);
+    return remoteMediaCache;
+  } catch (e) {
+    console.warn("fetchMediaCourses exception:", e);
+    remoteMediaCache = localList;
+    return localList;
+  }
 }
-function publishMedia() {
+
+async function renderMedia() {
+  syncMediaPublishGate();
+  const list = await fetchMediaCourses();
+  if ($("mediaCount")) $("mediaCount").textContent = list.length + " items";
+  if (!$("mediaList")) return;
+  $("mediaList").innerHTML = list.length
+    ? list.map((item) => `
+        <div class="media-card">
+          <h4>${esc(item.title)} <span class="pro-badge">COURSE</span></h4>
+          <div class="media-meta">Tag: <b>${esc(item.category_label)}</b> · ${esc(item.author)} · ${esc(item.price)}</div>
+          <p class="muted" style="font-size:12.5px;margin:6px 0">${esc(item.summary || "")}</p>
+          <div style="display:flex;gap:8px">
+            <button class="btn" style="margin:0" onclick="window.open('${esc(item.link)}','_blank','noopener')">Open</button>
+            ${item.author_id === user?.id ? `<button class="btn secondary" style="margin:0" onclick="deleteMedia('${esc(item.id)}')">Delete</button>` : ""}
+          </div>
+        </div>
+      `).join("")
+    : `<div class="empty">No courses yet.</div>`;
+}
+
+async function publishMedia() {
   if (!hasCreatorPro()) { alert("Creator PRO ($10/month) required to publish courses."); return page("premium"); }
   const title = ($("mediaTitle")?.value || "").trim(), category = ($("mediaCategory")?.value || "").trim().toLowerCase(), link = ($("mediaLink")?.value || "").trim(), price = ($("mediaPrice")?.value || "").trim() || "Free", summary = ($("mediaSummary")?.value || "").trim();
   if (!title || !link || !ALLOWED_COURSE_TAGS.includes(category) || !summary) return ($("mediaPublishMsg").textContent = "Fill title, valid tag, link, and summary.");
-  const list = readLocalMedia(); list.unshift({ id: "m_" + Date.now(), title, category, category_label: TAG_LABELS[category], link, price, summary, author: data.name || user?.email?.split("@")[0] || "Member", author_id: user?.id || null });
-  writeLocalMedia(list); $("mediaTitle").value = $("mediaLink").value = $("mediaPrice").value = $("mediaSummary").value = ""; $("mediaCategory").value = "";
-  $("mediaPublishMsg").textContent = "Published under " + TAG_LABELS[category]; renderMedia(); refreshNotifications();
+  const item = { id: "m_" + Date.now(), title, category, category_label: TAG_LABELS[category], link, price, summary, author: data.name || user?.email?.split("@")[0] || "Member", author_id: user?.id || null };
+  const { error } = await db.from("media_courses").insert(item);
+  if (error) {
+    const localList = readLocalMedia();
+    localList.unshift(item);
+    writeLocalMedia(localList);
+    $("mediaPublishMsg").textContent = "Saved locally (DB error: " + error.message + ")";
+  } else {
+    $("mediaPublishMsg").textContent = "Published under " + TAG_LABELS[category];
+  }
+  $("mediaTitle").value = $("mediaLink").value = $("mediaPrice").value = $("mediaSummary").value = ""; $("mediaCategory").value = "";
+  await renderMedia(); refreshNotifications();
 }
-function deleteMedia(idx) { const list = readLocalMedia(); list.splice(idx, 1); writeLocalMedia(list); renderMedia(); }
+
+async function deleteMedia(id) {
+  await db.from("media_courses").delete().eq("id", id).eq("author_id", user?.id);
+  const next = readLocalMedia().filter(x => String(x.id) !== String(id));
+  writeLocalMedia(next);
+  await renderMedia();
+}
 
 function getFriendshipPair(row) {
   const a = row.requester_id ?? row.user_one ?? null;
@@ -1329,7 +1383,8 @@ async function refreshNotifications() {
   }
   readHelp().slice(0, 15).forEach((h, i) => { if (isMoneyPostRelatedToUser(h.text || "", h.tag || "")) { const id = `help_${h.at || i}_${(h.text || "").slice(0, 16)}`; items.push({ id, type: "money", targetPage: "help", title: `Help (${h.tag || "money"}): ${(h.text || "").slice(0, 75)}`, meta: h.author || "Member", unread: !readIds.has(id) }); } });
   readWins().slice(0, 15).forEach((w, i) => { if (isMoneyPostRelatedToUser(w.text || "", "win")) { const id = `win_${w.at || i}_${(w.text || "").slice(0, 16)}`; items.push({ id, type: "money", targetPage: "wins", title: `Win: ${(w.text || "").slice(0, 75)}`, meta: w.author || "Member", unread: !readIds.has(id) }); } });
-  readLocalMedia().slice(0, 15).forEach(m => { if (isMoneyPostRelatedToUser(`${m.title || ""} ${m.summary || ""}`, m.category || "")) { const id = `media_${m.id}`; items.push({ id, type: "money", targetPage: "media", title: `Course (${m.category_label || m.category}): ${m.title || ""}`, meta: m.author || "Creator", unread: !readIds.has(id) }); } });
+  const mediaSource = remoteMediaCache.length ? remoteMediaCache : readLocalMedia();
+  mediaSource.slice(0, 15).forEach(m => { if (isMoneyPostRelatedToUser(`${m.title || ""} ${m.summary || ""}`, m.category || "")) { const id = `media_${m.id}`; items.push({ id, type: "money", targetPage: "media", title: `Course (${m.category_label || m.category}): ${m.title || ""}`, meta: m.author || "Creator", unread: !readIds.has(id) }); } });
   notifItems = items; renderNotifBell();
 }
 function renderNotifBell() {
