@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="gold" data-fs="md">
+<html lang="en" data-theme="gold" data-fs="md" data-chat-theme="gold">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -19,13 +19,28 @@
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --font: "Instrument Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --display: "Plus Jakarta Sans", "Instrument Sans", sans-serif; --fs: 15px;
+
+  --chat-bg: #eef2f6;
+  --chat-mine-bg: #d9effc;
+  --chat-mine-text: #0f172a;
+  --chat-mine-meta: #475569;
+  --chat-other-bg: #ffffff;
+  --chat-other-text: #0f172a;
+  --chat-other-meta: #64748b;
+  --chat-border: #cbd5e1;
 }
 html[data-theme="gold"] { --accent: #d4af37; --accent-2: #f5e6a8; --glow: rgba(212, 175, 55, 0.36); }
 html[data-theme="platinum"] { --accent: #e8e8ea; --accent-2: #ffffff; --glow: rgba(255,255,255,0.22); --line: #3a3a42; }
 html[data-theme="emerald"] { --accent: #34d399; --accent-2: #a7f3d0; --glow: rgba(52, 211, 153, 0.32); }
 html[data-theme="crimson"] { --accent: #fb7185; --accent-2: #fecdd3; --glow: rgba(251, 113, 133, 0.28); }
-html[data-theme="cyber"] { --accent: #22d3ee; --accent-2: #a5f3fc; --glow: rgba(34, 211, 153, 0.32); }
+html[data-theme="cyber"] { --accent: #22d3ee; --accent-2: #a5f3fc; --glow: rgba(34, 211, 238, 0.32); }
 html[data-fs="sm"] { --fs: 14px; } html[data-fs="md"] { --fs: 15px; } html[data-fs="lg"] { --fs: 17px; } html[data-fs="xl"] { --fs: 19px; }
+
+html[data-chat-theme="sky"] { --chat-bg: #e9f2fb; --chat-mine-bg: #cfe9fc; --chat-mine-text: #0c192c; --chat-mine-meta: #4b6584; --chat-other-bg: #ffffff; --chat-other-text: #0f172a; --chat-other-meta: #64748b; --chat-border: #bdd7f1; }
+html[data-chat-theme="gold"] { --chat-bg: #12100a; --chat-mine-bg: #2b230d; --chat-mine-text: #fff7dc; --chat-mine-meta: #d4af37; --chat-other-bg: #1a1a20; --chat-other-text: #f4f4f6; --chat-other-meta: #a1a1aa; --chat-border: #4b3d17; }
+html[data-chat-theme="emerald"] { --chat-bg: #0a1410; --chat-mine-bg: #123628; --chat-mine-text: #ecfdf5; --chat-mine-meta: #6ee7b7; --chat-other-bg: #141b18; --chat-other-text: #f1f5f9; --chat-other-meta: #94a3b8; --chat-border: #1f5c43; }
+html[data-chat-theme="crimson"] { --chat-bg: #170d11; --chat-mine-bg: #3b1522; --chat-mine-text: #fff1f2; --chat-mine-meta: #fda4af; --chat-other-bg: #1c1619; --chat-other-text: #f4f4f5; --chat-other-meta: #a1a1aa; --chat-border: #6b243b; }
+html[data-chat-theme="platinum"] { --chat-bg: #111215; --chat-mine-bg: #2a2c33; --chat-mine-text: #ffffff; --chat-mine-meta: #cbd5e1; --chat-other-bg: #191a1f; --chat-other-text: #e4e4e7; --chat-other-meta: #94a3b8; --chat-border: #3f434f; }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; }
@@ -156,30 +171,59 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .file-name-text { font-size: 12px; color: var(--muted); }
 
 .chat-list, .friend-list { display: flex; flex-direction: column; gap: 8px; width: 100%; }
-.friend-row, .chat-msg { background: #0b0b0e; border: 1px solid #282830; border-radius: 13px; padding: 11px 12px; width: 100%; }
-.friend-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; position: relative; }
+.friend-row { background: #0b0b0e; border: 1px solid #282830; border-radius: 13px; padding: 11px 12px; width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; position: relative; }
+.friend-avatar-wrap { position: relative; width: 38px; height: 38px; flex-shrink: 0; }
+.friend-avatar { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--line); background: #141419; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; color: var(--accent-2); }
+.online-dot { position: absolute; right: -1px; bottom: -1px; width: 11px; height: 11px; border-radius: 50%; border: 2px solid #0b0b0e; background: #64748b; }
+.online-dot.is-online { background: #22c55e; }
+.friend-meta-line { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--muted); }
+.status-pill-inline { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; }
+.status-pill-inline.online { color: #22c55e; }
+.status-pill-inline.offline { color: var(--muted); }
+
 .friend-menu { position: absolute; right: 10px; top: 50px; background: #141419; border: 1px solid var(--accent); border-radius: 11px; padding: 6px; z-index: 25; display: flex; flex-direction: column; gap: 4px; min-width: 126px; box-shadow: 0 12px 30px rgba(0,0,0,0.55); }
+
+.chat-header-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+.chat-peer-info { display: flex; align-items: center; gap: 9px; }
+.chat-color-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.chat-color-dot { width: 22px; height: 22px; border-radius: 999px; border: 2px solid transparent; cursor: pointer; }
+.chat-color-dot.active { border-color: #ffffff; transform: scale(1.1); }
+
 .chat-thread {
-  height: clamp(340px, 54dvh, 620px);
-  max-height: none;
+  height: clamp(360px, 56dvh, 640px);
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
   margin-bottom: 10px;
-  padding: 6px;
+  padding: 12px;
   width: 100%;
-  border: 1px solid #22222a;
-  border-radius: 13px;
-  background: #07070a;
+  border: 1px solid var(--chat-border);
+  border-radius: 15px;
+  background: var(--chat-bg);
 }
+.msg-row { display: flex; align-items: flex-end; gap: 8px; width: 100%; }
+.msg-row.mine { justify-content: flex-end; }
+.msg-row.other { justify-content: flex-start; }
+.msg-avatar { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; flex-shrink: 0; border: 1px solid var(--chat-border); background: #18181f; color: #f8fafc; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+.chat-bubble {
+  max-width: min(76%, 540px);
+  border-radius: 18px;
+  padding: 9px 13px;
+  border: 1px solid var(--chat-border);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+.msg-row.mine .chat-bubble { background: var(--chat-mine-bg); color: var(--chat-mine-text); border-bottom-right-radius: 5px; }
+.msg-row.other .chat-bubble { background: var(--chat-other-bg); color: var(--chat-other-text); border-bottom-left-radius: 5px; }
+.chat-bubble .body-text { font-size: 14.5px; line-height: 1.45; word-break: break-word; }
+.chat-bubble .time-meta { font-size: 11px; margin-top: 4px; text-align: right; }
+.msg-row.mine .time-meta { color: var(--chat-mine-meta); }
+.msg-row.other .time-meta { color: var(--chat-other-meta); }
+.chat-bubble img, .chat-bubble video { max-width: 100%; border-radius: 11px; margin-top: 6px; max-height: 240px; object-fit: cover; display: block; }
+.chat-bubble .ephemeral { font-size: 11px; margin-top: 4px; opacity: 0.85; }
+
 #chatText { min-height: 64px; max-height: 160px; resize: vertical; scroll-margin-bottom: 140px; }
-.typing-indicator { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--accent-2); min-height: 24px; margin: 0 0 8px; font-style: italic; }
-.typing-video { width: 58px; height: 34px; border-radius: 7px; object-fit: cover; border: 1px solid var(--accent); background: #09090d; flex-shrink: 0; }
-.chat-msg.mine { border-color: var(--accent); background: #14120d; }
-.chat-msg .meta { font-size: 11px; color: var(--muted); margin-bottom: 3px; }
-.chat-msg img, .chat-msg video { max-width: 100%; border-radius: 10px; margin-top: 6px; max-height: 220px; object-fit: cover; }
-.chat-msg .ephemeral { font-size: 11px; color: var(--accent-2); margin-top: 5px; }
+.typing-indicator { font-size: 12px; color: var(--accent-2); min-height: 20px; margin: 0 0 8px; font-style: italic; }
 
 .lesson-block { background: #0b0b0e; border: 1px solid #282830; border-radius: 14px; padding: 18px; margin-bottom: 12px; }
 .lesson-block h4 { font-family: var(--display); font-size: 15.5px; font-weight: 800; margin-bottom: 8px; color: var(--accent-2); }
@@ -195,7 +239,28 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .theme-btn.active, .fs-btn.active { border-color: var(--accent); background: #16140e; }
 .theme-swatch { width: 100%; height: 22px; border-radius: 7px; margin-bottom: 6px; background: linear-gradient(135deg, var(--a2), var(--a1)); }
 .shine-line { height: 1px; background: linear-gradient(90deg, transparent, var(--accent), transparent); margin: 12px 0; opacity: 0.7; }
-.notice-banner { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; border: 1px solid var(--accent); background: rgba(212,175,55,0.08); border-radius: 13px; padding: 11px 13px; margin-bottom: 12px; font-size: 13px; color: var(--accent-2); }
+
+.notice-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  border: 1.5px solid var(--accent);
+  background: linear-gradient(135deg, rgba(212,175,55,0.16), rgba(14,14,17,0.96));
+  border-radius: 15px;
+  padding: 15px 18px;
+  margin-bottom: 14px;
+  color: var(--accent-2);
+}
+.admin-notice-text {
+  font-family: var(--display);
+  font-size: clamp(19px, 3.2vw, 28px);
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  flex: 1 1 260px;
+}
 </style>
 </head>
 <body>
@@ -318,7 +383,10 @@ button, input, select, textarea { font: inherit; color: inherit; }
         <span>Your account is locked after answering No. Changed your mind?</span>
         <button class="btn" style="width:auto;margin:0;padding:7px 13px;font-size:12.5px" onclick="comeBackToSurvey()">Come back to survey</button>
       </div>
-      <div id="ownerNoticeBanner" class="notice-banner hidden"></div>
+      <div id="ownerNoticeBanner" class="notice-banner hidden">
+        <div id="ownerNoticeText" class="admin-notice-text"></div>
+        <button class="btn secondary" style="width:auto;margin:0;padding:8px 14px;font-size:13px" onclick="dismissOwnerNotice()">Xóa</button>
+      </div>
       <div class="hero">
         <h2>Learn real ways to make money online.</h2>
         <p>Every path is taught like a real mentor curriculum: mechanics, math examples, scripts, 7-day drills, and fatal mistakes — unlocked with Learner PRO $1.</p>
@@ -427,12 +495,27 @@ button, input, select, textarea { font: inherit; color: inherit; }
           </div>
         </div>
         <div class="panel">
-          <h3>Chat</h3>
+          <div class="chat-header-bar">
+            <div class="chat-peer-info">
+              <div id="chatPeerAvatar" class="msg-avatar">?</div>
+              <div>
+                <h3 style="margin:0">Chat</h3>
+                <div id="chatPeerStatus" class="status-pill-inline offline">● Offline</div>
+              </div>
+            </div>
+            <div class="chat-color-row" title="Màu giao diện khung chat">
+              <button type="button" class="chat-color-dot" data-ct="sky" style="background:#7dd3fc" onclick="setChatTheme('sky')" aria-label="Sky"></button>
+              <button type="button" class="chat-color-dot" data-ct="gold" style="background:#d4af37" onclick="setChatTheme('gold')" aria-label="Gold"></button>
+              <button type="button" class="chat-color-dot" data-ct="emerald" style="background:#34d399" onclick="setChatTheme('emerald')" aria-label="Emerald"></button>
+              <button type="button" class="chat-color-dot" data-ct="crimson" style="background:#fb7185" onclick="setChatTheme('crimson')" aria-label="Crimson"></button>
+              <button type="button" class="chat-color-dot" data-ct="platinum" style="background:#e2e8f0" onclick="setChatTheme('platinum')" aria-label="Platinum"></button>
+            </div>
+          </div>
           <p class="muted" style="font-size:12.5px;margin-bottom:8px">Photos &amp; videos auto-expire after <b>24 hours</b>.</p>
-          <select id="chatFriendSelect" onchange="renderChatThread()"></select>
+          <select id="chatFriendSelect" onchange="onChatPeerChanged()"></select>
           <div class="chat-thread" id="chatThread"></div>
           <div id="chatTypingIndicator" class="typing-indicator"></div>
-          <textarea id="chatText" maxlength="500" placeholder="Message..." oninput="handleChatTyping()"></textarea>
+          <textarea id="chatText" maxlength="500" placeholder="Tin nhắn..." oninput="handleChatTyping()"></textarea>
           <input id="chatMediaFile" class="file-input-hidden" type="file" accept="image/*,video/mp4,video/webm" onchange="syncFileName('chatMediaFile','chatMediaName')">
           <div class="file-picker">
             <label for="chatMediaFile" class="file-choose-btn">Photo / Video (24h)</label>
@@ -461,7 +544,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
             <h4>$10 / month — Creator PRO</h4>
             <p class="muted" style="font-size:13.5px">
               • Publish tagged courses in Media (Free or paid)<br>
-              • Custom <b>typing animation video (≤ 5s)</b> in chat<br>
               • Strict tag validation &amp; all Learner PRO perks
             </p>
           </div>
@@ -491,15 +573,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
             <label for="bannerFile" class="file-choose-btn">Choose Banner</label>
             <span id="bannerFileName" class="file-name-text">No file chosen</span>
           </div>
-          <div class="shine-line"></div>
-          <h3>Typing Animation Video (Creator PRO $10/mo)</h3>
-          <p class="muted" style="font-size:12.5px;margin-bottom:6px">Max <b>5 seconds</b>. Shown to friends when you are typing.</p>
-          <input id="typingVideoFile" class="file-input-hidden" type="file" accept="video/mp4,video/webm,video/quicktime" onchange="onTypingVideoPicked()">
-          <div class="file-picker">
-            <label for="typingVideoFile" class="file-choose-btn">Upload Typing Video (≤ 5s)</label>
-            <span id="typingVideoName" class="file-name-text">No video</span>
-          </div>
-          <p id="typingVideoMsg" class="muted" style="font-size:12.5px"></p>
         </div>
         <div class="panel">
           <h3>Identity</h3>
@@ -527,6 +600,17 @@ button, input, select, textarea { font: inherit; color: inherit; }
           <button type="button" class="theme-btn" data-theme="platinum" onclick="setTheme('platinum')"><div class="theme-swatch" style="--a1:#c0c0c8;--a2:#ffffff"></div>Platinum</button>
           <button type="button" class="theme-btn" data-theme="emerald" onclick="setTheme('emerald')"><div class="theme-swatch" style="--a1:#34d399;--a2:#a7f3d0"></div>Emerald</button>
           <button type="button" class="theme-btn" data-theme="crimson" onclick="setTheme('crimson')"><div class="theme-swatch" style="--a1:#fb7185;--a2:#fecdd3"></div>Crimson</button>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>Chat bubble color</h3>
+        <div class="shine-line"></div>
+        <div class="theme-grid">
+          <button type="button" class="theme-btn" data-ct-btn="sky" onclick="setChatTheme('sky')">Sky Blue</button>
+          <button type="button" class="theme-btn" data-ct-btn="gold" onclick="setChatTheme('gold')">Gold Dark</button>
+          <button type="button" class="theme-btn" data-ct-btn="emerald" onclick="setChatTheme('emerald')">Emerald</button>
+          <button type="button" class="theme-btn" data-ct-btn="crimson" onclick="setChatTheme('crimson')">Crimson</button>
+          <button type="button" class="theme-btn" data-ct-btn="platinum" onclick="setChatTheme('platinum')">Platinum</button>
         </div>
       </div>
       <div class="panel">
@@ -574,14 +658,24 @@ const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const MEDIA_KEY = "mg_media_items_v1", WINS_KEY = "mg_wins_v1", HELP_KEY = "mg_help_v1", NOTIF_READ_KEY = "mg_notif_read_v1_";
 
 let user = null;
-let data = { name: "", bio: "", custom_status: "", survey: null, survey_done: false, access_locked: false, ui_theme: "gold", ui_fs: "md", pro_active: false, creator_pro: false, pro_until: null, pro_plan: null, owner_note: "", starred_under18: false, avatar_data: "", banner_data: "", banner_type: "image", typing_video_data: "" };
+let data = {
+  name: "", bio: "", custom_status: "", survey: null, survey_done: false, access_locked: false,
+  ui_theme: "gold", ui_fs: "md", chat_theme: "gold",
+  pro_active: false, creator_pro: false, pro_until: null, pro_plan: null,
+  owner_note: "", dismissed_owner_note: "", starred_under18: false,
+  avatar_data: "", banner_data: "", banner_type: "image", last_seen: null
+};
 
 let supaFriends = [];
 let supaBlockedIds = new Set();
 let chatPollTimer = null;
 let notifItems = [];
 let notifPollTimer = null;
+let presenceTimer = null;
 let dmSupportsRecipientCol = null;
+
+let presenceChannel = null;
+let onlineUserIds = new Set();
 
 let typingChannel = null;
 let typingRoomId = null;
@@ -590,72 +684,16 @@ let pendingTypingPayload = null;
 let typingClearTimer = null;
 let typingFallbackTimer = null;
 let lastTypingSentAt = 0;
-let lastDbTypingWriteAt = 0;
-let friendTypingVideoCache = new Map();
 
 const MONEY_KEYWORDS = ["money", "income", "profit", "revenue", "client", "gig", "order", "sale", "sales", "offer", "payout", "earn", "roi", "trade", "trading", "kiếm tiền", "chốt đơn", "lãi", "doanh thu", "khách"];
 
 const PATHS = [
-  {
-    id: "fiverr", title: "Fiverr / Freelance", desc: "Sell one measurable skill. Fastest path to your first online dollar with $0 ad spend.",
-    mentorIntro: "Class 1 — Why beginners fail at freelancing: they sell 'video editing' instead of '3 retention-cut TikToks in 24h'. Buyers pay for speed, certainty, and reduced risk.",
-    mechanics: "Open Seller account -> Gigs -> Create a New Gig. Set one clear deliverable, turnaround time, and revision limit. Escrow holds funds until delivery is approved, then clears to your payout method.",
-    tools: ["CapCut Desktop or DaVinci Resolve (short-form cuts), Canva/Figma (thumbnails), or Whisper/CapCut auto-captions", "3 before/after samples stored in a clean Google Drive folder (no watermarks)", "A 1-page delivery checklist so every order ships on time"],
-    mathExample: "Math Example: Base Gig = $25. Platform fee (~20%) = $5 -> Net = $20. Add a $15 '24h Express' extra -> $35 gross (~$28 net). 3 orders/week = ~$84/week with zero ad budget.",
-    script: "Outreach DM / Buyer Brief Reply:\n\"Saw your channel has strong hooks but pacing drops after second 6. I cut a free 15s test from your last clip below. If you like the retention, my 5-clip pack is $35 delivered in 24h.\"",
-    drill7Days: ["Day 1–2: Pick 1 niche (shorts editing, YouTube thumbnails, Notion templates, or ad copy) and build 3 samples.", "Day 3–4: Publish 1 focused Gig with 3 price tiers (Starter / Standard / Bulk) and clear FAQ.", "Day 5–7: Send 10 tailored sample pitches/day to creators; log response rate and refine your hook."],
-    mistakes: ["Publishing 6 unrelated gigs on day one and diluting trust.", "Unlimited revisions — always cap to 1–2 scoped revisions."]
-  },
-  {
-    id: "dropshipping", title: "Dropshipping", desc: "Validate demand with short-form traffic before buying inventory.",
-    mentorIntro: "Class 1 — Dropshipping is a distribution and cash-flow game, not a 'get rich overnight' store. Your real job is matching a painful problem to a fast-shipping supplier.",
-    mechanics: "Customer pays your checkout -> You verify fraud/address -> You place the supplier order (e.g. CJdropshipping / vetted agents) -> Tracking uploads -> Profit = Revenue - COGS - Shipping - Ad Spend - Refunds.",
-    tools: ["Supplier portal with 5–10 day shipping lanes and QC photos", "Ad library research (TikTok Creative Center / Meta Ad Library) to study winning angles", "Spreadsheet tracking COGS, landed shipping, CPA, chargebacks, and net ROAS"],
-    mathExample: "Math Example: Sell price $34. Supplier product + shipping = $11. Payment fee (~3%) = $1.02. Break-even CPA = $34 - $11 - $1.02 = $21.98. If CPA is $14, net profit = $7.98/order.",
-    script: "3-Second Video Hook Formula:\n\"Stop buying [common mistake] if [pain point]. Watch what happens when you test [product] for 10 seconds — link in bio for the exact batch.\"",
-    drill7Days: ["Day 1–2: Shortlist 5 problem-solving items; reject anything fragile, heavy, or >14 days shipping.", "Day 3–5: Cut 9 native UGC-style hooks (3 hooks x 3 angles) and test organic views first.", "Day 6–7: Kill any creative with <20% 3-second hold; keep only the angle with saves/comments."],
-    mistakes: ["Scaling ad spend before confirming tracking reliability and refund rate.", "Confusing gross revenue with cash in the bank after ad spend."]
-  },
-  {
-    id: "shopify", title: "Shopify Store", desc: "Own the storefront, conversion rate, average order value, and repeat buyers.",
-    mentorIntro: "Class 1 — Marketplaces rent you customers; your own store lets you engineer conversion. Small improvements in checkout clarity often beat doubling ad spend.",
-    mechanics: "Online Store -> Themes -> Customize -> Products -> Checkout. Traffic lands on a focused product page or bundle -> Adds to cart -> Upsell raises AOV -> Email/SMS recovers abandoned checkouts.",
-    tools: ["Custom domain (.com), clean mobile-first theme, fast compressed WebP media", "Trust stack: real shipping timeline, return policy, FAQ, payment badges", "Post-purchase upsell + 2-step abandoned cart recovery flow"],
-    mathExample: "Math Example: 1,000 visitors at 2.0% conversion = 20 orders. At $30 AOV = $600. Raise AOV to $42 with a 2-pack bundle = $840 (+40% revenue from the exact same traffic).",
-    script: "Above-the-Fold Offer Structure:\nHeadline: Exact outcome in 1 line.\nSubhead: Who it's for + shipping speed.\nBullets: 3 proof-backed benefits.\nCTA: Clear price + guarantee right above the fold.",
-    drill7Days: ["Day 1–2: Build 1 high-clarity product page on mobile first; remove distracting popups.", "Day 3–4: Add quantity breaks / bundle discount and verify Apple Pay / Shop Pay checkout.", "Day 5–7: Run 20 real mobile checkout tests; fix every friction point and enable recovery emails."],
-    mistakes: ["Designing for desktop monitors while 80%+ of buyers shop on phones.", "Hiding shipping times until after the customer clicks checkout."]
-  },
-  {
-    id: "trading", title: "Trading", desc: "Trade probabilities with strict position sizing, stop losses, and journaled rules.",
-    mentorIntro: "Class 1 — Your first enemy in trading is not the market; it is oversized leverage. A strategy with 45% winrate prints money if R:R is 1:2.5 and risk per trade is capped.",
-    mechanics: "Higher-timeframe bias (H4/D1) -> Key liquidity/structure zone -> Wait for confirmation -> Calculate lot size from Stop Loss distance -> Execute -> Record screenshot in journal.",
-    tools: ["Charting platform (TradingView) + economic calendar (avoiding blind news spikes)", "Position size calculator: Risk Amount = Account x Risk% (0.5%–1%)", "Trade journal with entry reason, emotions, R-multiple, and weekly review"],
-    mathExample: "Math Example: $1,000 account, 1% risk = $10/trade. 10 trades: 4 wins at +2.5R (+$100), 6 losses at -1R (-$60) -> Net = +$40 (+4%) without ever risking ruin.",
-    script: "Pre-Trade Checklist (Say No If Any Fails):\n1. HTF bias aligned?\n2. Exact invalidation (SL) placed before entry?\n3. Position size <= 1% account?\n4. Not revenge-trading a prior loss?",
-    drill7Days: ["Day 1–2: Mark 20 historical setups on demo; measure MAE/MFE before touching live size.", "Day 3–5: Execute only 1 session window and 1 setup; hard stop after 2 losses/day.", "Day 6–7: Tag every winner and loser by mistake type; delete your #1 recurring error."],
-    mistakes: ["Moving stop losses wider to 'give the trade room'.", "Sizing up after a winning streak and giving back a month in one afternoon."]
-  },
-  {
-    id: "resell", title: "Buy & Resell", desc: "Arbitrage mispriced local or niche inventory with fast cash turnover.",
-    mentorIntro: "Class 1 — Reselling teaches pricing psychology faster than any textbook. Profit is locked in when you buy, not when you list.",
-    mechanics: "Source underpriced items (clearances, estate sales, bundle liquidations) -> Test, clean, photograph -> Cross-list where buyers pay top dollar -> Reinvest cash velocity.",
-    tools: ["Sold-comps check (filter by completed/sold listings, never asking prices)", "Microfiber cloths, isopropyl/safe cleaners, shipping boxes, scale, thermal labels", "Photo setup: bright neutral background, 6 angles, serial/defect transparency"],
-    mathExample: "Math Example: Buy 3 audio/tech units for $90 total ($30 each). Sell at $65 each = $195 gross. After fees/shipping (~$25) -> Net = $80 profit (~89% ROI on cash cycle).",
-    script: "Listing Description Template:\n\"Tested & working. [Condition grade]. Includes [exact items]. No hidden faults — happy to show quick video test before pickup/ship. Firm/fair pricing.\"",
-    drill7Days: ["Day 1–2: Track 25 sold comps in 1 narrow category (keyboards, audio, cameras, tools).", "Day 3–4: Buy 2–3 low-risk items at <=50% of verified sold value; inspect thoroughly.", "Day 5–7: Photograph, list within 2 hours of sourcing, reply in <15m, and track days-to-sell."],
-    mistakes: ["Buying untested electronics with dead batteries or locked accounts.", "Hoarding slow 'someday' inventory that starves working capital."]
-  },
-  {
-    id: "content", title: "Content → Offers", desc: "Turn attention and trust into recurring sales without waiting for ad-sense pennies.",
-    mentorIntro: "Class 1 — Views are a vanity metric; qualified DMs and email/offer clicks pay bills. One clear transformation beats 100 viral jokes.",
-    mechanics: "Hook (0–3s) -> Proof/Mechanism -> Specific Takeaway -> Single CTA -> DM/Landing Page -> Low-ticket offer, service, or affiliate commission.",
-    tools: ["Topic bank organized by Pain, Myth-Busting, Tear-Downs, and Case Studies", "Clean link-in-bio or 1-page offer with clear deliverables", "DM qualification tracker (problem, budget, next step)"],
-    mathExample: "Math Example: 30 short videos/month -> 150,000 total views -> 0.5% CTA click = 750 clicks -> 2% close on a $49 digital system/audit = 15 sales = $735.",
-    script: "Comment-to-DM Conversion:\n\"Reply 'PLAN' if you want the 3-step checklist I used to audit this — I'll send the exact breakdown and ask 2 quick questions to see if it fits.\"",
-    drill7Days: ["Day 1–2: Define 1 avatar and 3 core problems you can solve in under 15 minutes.", "Day 3–6: Publish 1 short post/day; write 3 hooks per post and keep the strongest.", "Day 7: Audit retention graphs; double down on the exact sentence where viewers stopped swiping."],
-    mistakes: ["Changing niches every week before any audience pattern forms.", "Ending every video with 'like & follow' instead of a concrete next step."]
-  }
+  { id: "fiverr", title: "Fiverr / Freelance", desc: "Sell one measurable skill. Fastest path to your first online dollar with $0 ad spend.", mentorIntro: "Class 1 — Why beginners fail at freelancing: they sell 'video editing' instead of '3 retention-cut TikToks in 24h'.", mechanics: "Open Seller account -> Gigs -> Create a New Gig.", tools: ["CapCut / DaVinci Resolve", "Google Drive samples", "Delivery checklist"], mathExample: "Base Gig $25 -> Net ~$20.", script: "Outreach DM template.", drill7Days: ["Day 1–2: Pick niche.", "Day 3–4: Publish Gig.", "Day 5–7: Send pitches."], mistakes: ["Too many gigs."] },
+  { id: "dropshipping", title: "Dropshipping", desc: "Validate demand with short-form traffic before buying inventory.", mentorIntro: "Class 1 — Distribution and cash-flow game.", mechanics: "Order -> Supplier -> Tracking -> Net profit.", tools: ["Supplier portal", "Ad library", "Sheet"], mathExample: "Sell $34 - COGS $11 = $23 gross.", script: "3s hook script.", drill7Days: ["Day 1–2: Shortlist.", "Day 3–5: Test hooks.", "Day 6–7: Cut losers."], mistakes: ["Scaling too early."] },
+  { id: "shopify", title: "Shopify Store", desc: "Own the storefront, conversion rate, AOV, and repeat buyers.", mentorIntro: "Class 1 — Own checkout and bundles.", mechanics: "Theme -> Product -> Upsell -> Recovery.", tools: ["Custom domain", "Bundle app", "Email flow"], mathExample: "1,000 visits @ 2% = 20 orders.", script: "Above-the-fold offer.", drill7Days: ["Day 1–2: Mobile page.", "Day 3–4: Bundles.", "Day 5–7: QA."], mistakes: ["Desktop-only design."] },
+  { id: "trading", title: "Trading", desc: "Trade probabilities with strict position sizing and journaled rules.", mentorIntro: "Class 1 — Cap risk per trade.", mechanics: "HTF bias -> Zone -> SL -> Journal.", tools: ["TradingView", "Risk calc", "Journal"], mathExample: "$1,000 @ 1% = $10/trade.", script: "Pre-trade checklist.", drill7Days: ["Day 1–2: Backtest.", "Day 3–5: 1 setup.", "Day 6–7: Review."], mistakes: ["Moving SL."] },
+  { id: "resell", title: "Buy & Resell", desc: "Arbitrage mispriced local or niche inventory.", mentorIntro: "Class 1 — Profit is locked when you buy.", mechanics: "Source -> Clean/Test -> Cross-list.", tools: ["Sold comps", "Supplies", "Labels"], mathExample: "Buy $90 -> Sell $195.", script: "Listing template.", drill7Days: ["Day 1–2: Comps.", "Day 3–4: Source.", "Day 5–7: List fast."], mistakes: ["Untested gear."] },
+  { id: "content", title: "Content → Offers", desc: "Turn attention and trust into recurring sales.", mentorIntro: "Class 1 — Qualified DMs beat vanity views.", mechanics: "Hook -> Proof -> CTA -> Offer.", tools: ["Topic bank", "Landing page", "Tracker"], mathExample: "150k views -> 15 sales @ $49.", script: "Comment-to-DM.", drill7Days: ["Day 1–2: Avatar.", "Day 3–6: Daily clips.", "Day 7: Retention audit."], mistakes: ["Weak CTAs."] }
 ];
 
 const ALLOWED_COURSE_TAGS = ["trading", "dropshipping", "shopify", "fiverr", "resell", "content"];
@@ -663,6 +701,7 @@ const TAG_LABELS = { trading: "Trading", dropshipping: "Dropshipping", shopify: 
 const surveyState = { age: "", family: "", warrior: "", interests: [], refused: false };
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const initials = name => (String(name || "M").trim()[0] || "M").toUpperCase();
 
 const isSurveyUnder18 = () => surveyState.age === "under16" || surveyState.age === "16-17";
 const isUserUnder18 = () => ["under16", "16-17"].includes(data.survey?.age || "");
@@ -699,7 +738,27 @@ function page(id) {
 }
 
 function renderLockControls() { const locked = !!data.access_locked; $("lockedNoticeBanner")?.classList.toggle("hidden", !locked); $("sideComeBackBtn")?.classList.toggle("hidden", !locked); $("moreComeBackBtn")?.classList.toggle("hidden", !locked); }
-function renderOwnerNotice() { const el = $("ownerNoticeBanner"); if (!el) return; if (data.owner_note) { el.classList.remove("hidden"); el.textContent = "Admin notice: " + data.owner_note; } else el.classList.add("hidden"); }
+
+function renderOwnerNotice() {
+  const el = $("ownerNoticeBanner");
+  const txt = $("ownerNoticeText");
+  if (!el || !txt) return;
+  const note = String(data.owner_note || "").trim();
+  const dismissed = String(data.dismissed_owner_note || "").trim();
+  if (note && note !== dismissed) {
+    txt.textContent = "Admin notice: " + note;
+    el.classList.remove("hidden");
+  } else {
+    el.classList.add("hidden");
+  }
+}
+
+async function dismissOwnerNotice() {
+  data.dismissed_owner_note = String(data.owner_note || "").trim();
+  renderOwnerNotice();
+  await saveUserData();
+}
+
 function isProUnexpired() { if (data.pro_until && new Date(data.pro_until).getTime() < Date.now()) { data.pro_active = false; data.creator_pro = false; return false; } return !!(data.pro_active || data.creator_pro); }
 const hasActivePro = () => isProUnexpired();
 const hasCreatorPro = () => isProUnexpired() && !!data.creator_pro;
@@ -719,16 +778,16 @@ function openPath(pathId) {
   $("pathDetailTitle").textContent = p.title;
   if (!hasActivePro()) {
     const rate = getsUnder18NoSupportYearly() ? "$1 / year (under 18, no parent support)" : "$1 / month";
-    $("pathDetailBody").innerHTML = `<div class="panel" style="text-align:center;padding:28px 18px"><span class="rank-chip" style="margin-bottom:10px">LOCKED · LEARNER PRO</span><h3 style="font-size:20px;margin:8px 0">${esc(p.title)}</h3><p class="muted" style="max-width:560px;margin:0 auto 14px">Requires <b>Learner PRO (${rate})</b> to unlock the full mentor lecture, unit-economics math, outreach/offer script, 7-day drill, and risk checklist.</p><button class="btn" style="max-width:300px" onclick="page('premium')">Unlock all 6 paths — ${getsUnder18NoSupportYearly() ? "$1/year" : "$1/month"}</button></div>`;
+    $("pathDetailBody").innerHTML = `<div class="panel" style="text-align:center;padding:28px 18px"><span class="rank-chip" style="margin-bottom:10px">LOCKED · LEARNER PRO</span><h3 style="font-size:20px;margin:8px 0">${esc(p.title)}</h3><p class="muted" style="max-width:560px;margin:0 auto 14px">Requires <b>Learner PRO (${rate})</b> to unlock the full mentor lecture.</p><button class="btn" style="max-width:300px" onclick="page('premium')">Unlock all 6 paths</button></div>`;
   } else {
-    $("pathDetailBody").innerHTML = `<div class="panel"><h3>Mentor Lecture — ${esc(p.title)}</h3><p style="margin-bottom:10px">${esc(p.mentorIntro)}</p><div class="lesson-block" style="margin:0"><h4>How the Mechanics Actually Work</h4><p>${esc(p.mechanics)}</p><div class="example-box">${esc(p.mathExample)}</div><div class="script-box">${esc(p.script)}</div></div></div><div class="grid cols-2"><div class="lesson-block" style="margin:0"><h4>Required Tools &amp; Setup</h4><ul>${p.tools.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div><div class="lesson-block" style="margin:0"><h4>7-Day Execution Drill</h4><ol>${p.drill7Days.map(d => `<li>${esc(d)}</li>`).join("")}</ol></div></div><div class="panel" style="margin-top:12px"><h3>Common Mistakes That Blow Accounts</h3><ul>${p.mistakes.map(m => `<li class="muted" style="margin-left:18px;font-size:13.5px">${esc(m)}</li>`).join("")}</ul></div>`;
+    $("pathDetailBody").innerHTML = `<div class="panel"><h3>Mentor Lecture — ${esc(p.title)}</h3><p style="margin-bottom:10px">${esc(p.mentorIntro)}</p><div class="lesson-block" style="margin:0"><h4>Mechanics</h4><p>${esc(p.mechanics)}</p><div class="example-box">${esc(p.mathExample)}</div><div class="script-box">${esc(p.script)}</div></div></div>`;
   }
   page("pathDetail");
 }
 
 function renderPremiumBox() {
   const yearlyEligible = getsUnder18NoSupportYearly(), box = $("premiumPriceBox");
-  if (box) box.innerHTML = yearlyEligible ? `<h4>Your eligible rate</h4><p class="muted" style="font-size:13.5px">Under 18 without parent support: <b>$1 / year</b> (Learner PRO) · Creator PRO: <b>$10 / month</b></p>` : `<h4>Your eligible rate</h4><p class="muted" style="font-size:13.5px">Standard Learner PRO: <b>$1 / month</b> · Creator PRO: <b>$10 / month</b><br><span style="font-size:12px">($1 / year is strictly for under-18 members without parent support.)</span></p>`;
+  if (box) box.innerHTML = yearlyEligible ? `<h4>Your eligible rate</h4><p class="muted" style="font-size:13.5px">Under 18 without parent support: <b>$1 / year</b> (Learner PRO) · Creator PRO: <b>$10 / month</b></p>` : `<h4>Your eligible rate</h4><p class="muted" style="font-size:13.5px">Standard Learner PRO: <b>$1 / month</b> · Creator PRO: <b>$10 / month</b></p>`;
   const active = isProUnexpired();
   if ($("premiumBuyBtn")) { $("premiumBuyBtn").disabled = active && !!data.pro_active; $("premiumBuyBtn").textContent = active && data.pro_active ? "Learner PRO Active" : (yearlyEligible ? "Get Learner PRO — $1 / year" : "Get Learner PRO — $1 / month"); }
   if ($("premiumCreatorBtn")) { $("premiumCreatorBtn").disabled = active && !!data.creator_pro; $("premiumCreatorBtn").textContent = active && data.creator_pro ? "Creator PRO Active" : "Get Creator PRO — $10 / month"; }
@@ -758,8 +817,6 @@ function publishMedia() {
   if (!hasCreatorPro()) { alert("Creator PRO ($10/month) required to publish courses."); return page("premium"); }
   const title = ($("mediaTitle")?.value || "").trim(), category = ($("mediaCategory")?.value || "").trim().toLowerCase(), link = ($("mediaLink")?.value || "").trim(), price = ($("mediaPrice")?.value || "").trim() || "Free", summary = ($("mediaSummary")?.value || "").trim();
   if (!title || !link || !ALLOWED_COURSE_TAGS.includes(category) || !summary) return ($("mediaPublishMsg").textContent = "Fill title, valid tag, link, and summary.");
-  const keywordMap = { trading: ["trad", "forex", "chart", "risk", "lever", "candle"], dropshipping: ["dropship", "supplier", "order", "product", "ads"], shopify: ["shopify", "store", "checkout"], fiverr: ["fiverr", "freelance", "gig", "client"], resell: ["resell", "flip", "buy", "sell", "source"], content: ["content", "video", "tiktok", "audience", "offer"] };
-  if (!keywordMap[category].some(k => (title + " " + summary).toLowerCase().includes(k))) return ($("mediaPublishMsg").textContent = "Tag mismatch: content must match " + TAG_LABELS[category]);
   const list = readLocalMedia(); list.unshift({ id: "m_" + Date.now(), title, category, category_label: TAG_LABELS[category], link, price, summary, author: data.name || user?.email?.split("@")[0] || "Member", author_id: user?.id || null });
   writeLocalMedia(list); $("mediaTitle").value = $("mediaLink").value = $("mediaPrice").value = $("mediaSummary").value = ""; $("mediaCategory").value = "";
   $("mediaPublishMsg").textContent = "Published under " + TAG_LABELS[category]; renderMedia(); refreshNotifications();
@@ -770,6 +827,35 @@ function getFriendshipPair(row) {
   const a = row.requester_id ?? row.user_one ?? null;
   const b = row.addressee_id ?? row.user_two ?? null;
   return { a: a ? String(a) : null, b: b ? String(b) : null };
+}
+
+function isFriendOnline(friend) {
+  if (!friend) return false;
+  if (onlineUserIds.has(String(friend.id))) return true;
+  if (!friend.last_seen) return false;
+  return (Date.now() - new Date(friend.last_seen).getTime()) < 90000;
+}
+
+async function setupPresenceChannel() {
+  if (!user || presenceChannel) return;
+  presenceChannel = db.channel("mg_online_presence", { config: { presence: { key: String(user.id) } } });
+  const syncState = () => {
+    const state = presenceChannel.presenceState();
+    onlineUserIds = new Set(Object.keys(state || {}).map(String));
+    onlineUserIds.add(String(user.id));
+    updateChatPeerHeader();
+    if ($("friends")?.classList.contains("active")) renderFriendsListOnly();
+  };
+  presenceChannel
+    .on("presence", { event: "sync" }, syncState)
+    .on("presence", { event: "join" }, syncState)
+    .on("presence", { event: "leave" }, syncState)
+    .subscribe(async (status) => {
+      if (status === "SUBSCRIBED") {
+        await presenceChannel.track({ user_id: String(user.id), online_at: new Date().toISOString() });
+        syncState();
+      }
+    });
 }
 
 async function searchUsersByQuery(q) {
@@ -805,7 +891,7 @@ async function loadFriendsFromSupabase() {
   const otherIds = [...new Set(mineRows.map(x => x.id))];
   const profileMap = new Map();
   if (otherIds.length) {
-    const { data: users } = await db.from("user_data").select("user_id, email, data").in("user_id", otherIds);
+    const { data: users } = await db.from("user_data").select("user_id, email, data, updated_at").in("user_id", otherIds);
     (users || []).forEach(u => profileMap.set(String(u.user_id), u));
   }
 
@@ -813,8 +899,14 @@ async function loadFriendsFromSupabase() {
   supaFriends = mineRows.map(x => {
     if (x.status === "blocked" && x.requester_id === myId) supaBlockedIds.add(x.id);
     const prof = profileMap.get(x.id);
-    if (prof?.data?.typing_video_data) friendTypingVideoCache.set(x.id, prof.data.typing_video_data);
-    return { ...x, email: prof?.email || "", name: prof?.data?.name || (prof?.email ? prof.email.split("@")[0] : x.id.slice(0, 8)) };
+    const d = prof?.data || {};
+    return {
+      ...x,
+      email: prof?.email || "",
+      name: d.name || (prof?.email ? prof.email.split("@")[0] : x.id.slice(0, 8)),
+      avatar_data: d.avatar_data || "",
+      last_seen: d.last_seen || prof?.updated_at || null
+    };
   });
 }
 
@@ -861,68 +953,88 @@ function toggleFriendMenu(id) { const el = $("fmenu_" + id); document.querySelec
 async function unfriend(targetId) { const rel = supaFriends.find(f => f.id === targetId); if (!rel) return; await db.from("friendships").delete().eq("id", rel.friendship_id); await loadFriendsFromSupabase(); renderFriendsPage(); }
 async function toggleBlock(targetId) { const rel = supaFriends.find(f => f.id === targetId); if (!rel) return; await db.from("friendships").update({ status: rel.status === "blocked" ? "accepted" : "blocked" }).eq("id", rel.friendship_id); await loadFriendsFromSupabase(); renderFriendsPage(); }
 
-async function renderFriendsPage() {
-  await loadFriendsFromSupabase(); await renderFriendSearch();
+function renderAvatarHtml(avatarData, name, cls = "msg-avatar") {
+  if (avatarData) return `<img class="${cls}" src="${esc(avatarData)}" alt="${esc(name)}">`;
+  return `<div class="${cls}">${esc(initials(name))}</div>`;
+}
+
+function renderFriendsListOnly() {
+  if (!user || !$("friendsList")) return;
   const myId = String(user.id);
   const accepted = supaFriends.filter(f => f.status === "accepted" || f.status === "blocked");
   const incoming = supaFriends.filter(f => f.status === "pending" && String(f.requester_id) !== myId);
-  if ($("friendsList")) {
-    const incomingHtml = incoming.map(f => `<div class="friend-row"><div><b>${esc(f.name)} <span class="pro-badge">REQUEST</span></b><div class="muted" style="font-size:12px">${esc(f.email)}</div></div><button class="btn" style="width:auto;margin:0;padding:7px 11px;font-size:12.5px" onclick="acceptFriendRequest('${esc(f.friendship_id)}')">Accept</button></div>`).join("");
-    const rowsHtml = accepted.map(f => { const isB = f.status === "blocked"; return `<div class="friend-row"><div><b>${esc(f.name)} ${isB ? '<span class="pro-badge">BLOCKED</span>' : ""}</b><div class="muted" style="font-size:12px">${esc(f.email)}</div></div><div style="display:flex;gap:6px"><button class="btn secondary" style="width:auto;margin:0;padding:7px 11px;font-size:12.5px" ${isB ? "disabled" : ""} onclick="openChatWith('${esc(f.id)}')">Chat</button><button class="btn secondary" style="width:auto;margin:0;padding:7px 10px;font-size:12.5px" onclick="toggleFriendMenu('${esc(f.id)}')">...</button></div><div id="fmenu_${esc(f.id)}" class="friend-menu hidden"><button class="btn secondary" style="margin:0;padding:6px 10px;font-size:12px" onclick="unfriend('${esc(f.id)}')">Unfriend</button><button class="btn secondary" style="margin:0;padding:6px 10px;font-size:12px" onclick="toggleBlock('${esc(f.id)}')">${isB ? "Unblock" : "Block"}</button></div></div>`; }).join("");
-    $("friendsList").innerHTML = (incomingHtml + rowsHtml) || `<p class="muted">No friends yet.</p>`;
+  const incomingHtml = incoming.map(f => `<div class="friend-row"><div style="display:flex;align-items:center;gap:9px">${renderAvatarHtml(f.avatar_data, f.name, "friend-avatar")}<div><b>${esc(f.name)} <span class="pro-badge">REQUEST</span></b><div class="muted" style="font-size:12px">${esc(f.email)}</div></div></div><button class="btn" style="width:auto;margin:0;padding:7px 11px;font-size:12.5px" onclick="acceptFriendRequest('${esc(f.friendship_id)}')">Accept</button></div>`).join("");
+  const rowsHtml = accepted.map(f => {
+    const isB = f.status === "blocked";
+    const online = isFriendOnline(f);
+    return `<div class="friend-row"><div style="display:flex;align-items:center;gap:9px"><div class="friend-avatar-wrap">${renderAvatarHtml(f.avatar_data, f.name, "friend-avatar")}<span class="online-dot ${online ? "is-online" : ""}"></span></div><div><b>${esc(f.name)} ${isB ? '<span class="pro-badge">BLOCKED</span>' : ""}</b><div class="friend-meta-line"><span class="status-pill-inline ${online ? "online" : "offline"}">${online ? "● Online" : "○ Offline"}</span><span>· ${esc(f.email)}</span></div></div></div><div style="display:flex;gap:6px"><button class="btn secondary" style="width:auto;margin:0;padding:7px 11px;font-size:12.5px" ${isB ? "disabled" : ""} onclick="openChatWith('${esc(f.id)}')">Chat</button><button class="btn secondary" style="width:auto;margin:0;padding:7px 10px;font-size:12.5px" onclick="toggleFriendMenu('${esc(f.id)}')">...</button></div><div id="fmenu_${esc(f.id)}" class="friend-menu hidden"><button class="btn secondary" style="margin:0;padding:6px 10px;font-size:12px" onclick="unfriend('${esc(f.id)}')">Unfriend</button><button class="btn secondary" style="margin:0;padding:6px 10px;font-size:12px" onclick="toggleBlock('${esc(f.id)}')">${isB ? "Unblock" : "Block"}</button></div></div>`;
+  }).join("");
+  $("friendsList").innerHTML = (incomingHtml + rowsHtml) || `<p class="muted">No friends yet.</p>`;
+}
+
+function updateChatPeerHeader() {
+  const fid = $("chatFriendSelect")?.value;
+  const peer = supaFriends.find(f => String(f.id) === String(fid));
+  const av = $("chatPeerAvatar");
+  const st = $("chatPeerStatus");
+  if (av) {
+    if (peer?.avatar_data) {
+      av.outerHTML = `<img id="chatPeerAvatar" class="msg-avatar" src="${esc(peer.avatar_data)}" alt="${esc(peer.name)}">`;
+    } else {
+      av.outerHTML = `<div id="chatPeerAvatar" class="msg-avatar">${esc(initials(peer?.name || "?"))}</div>`;
+    }
   }
+  if (st) {
+    const online = isFriendOnline(peer);
+    st.className = `status-pill-inline ${online ? "online" : "offline"}`;
+    st.textContent = peer ? (online ? "● Online" : "○ Offline") : "○ Offline";
+  }
+}
+
+function onChatPeerChanged() {
+  updateChatPeerHeader();
+  renderChatThread();
+}
+
+async function renderFriendsPage() {
+  await setupPresenceChannel();
+  await loadFriendsFromSupabase();
+  await renderFriendSearch();
+  renderFriendsListOnly();
+
   const sel = $("chatFriendSelect");
-  if (sel) { const prev = sel.value; const avail = supaFriends.filter(f => f.status === "accepted"); sel.innerHTML = avail.map(f => `<option value="${esc(f.id)}">${esc(f.name)}</option>`).join("") || `<option value="">No available friends</option>`; if (prev && avail.some(f => f.id === prev)) sel.value = prev; }
+  if (sel) {
+    const prev = sel.value;
+    const avail = supaFriends.filter(f => f.status === "accepted");
+    sel.innerHTML = avail.map(f => `<option value="${esc(f.id)}">${esc(f.name)}</option>`).join("") || `<option value="">No available friends</option>`;
+    if (prev && avail.some(f => f.id === prev)) sel.value = prev;
+  }
+  updateChatPeerHeader();
   await renderChatThread();
   clearInterval(chatPollTimer);
-  chatPollTimer = setInterval(() => { if ($("friends")?.classList.contains("active")) renderChatThread(); }, 2500);
+  chatPollTimer = setInterval(() => { if ($("friends")?.classList.contains("active")) renderChatThread(); }, 3000);
 }
 
-function openChatWith(id) { $("chatFriendSelect").value = id; page("friends"); renderChatThread(); }
+function openChatWith(id) { $("chatFriendSelect").value = id; page("friends"); onChatPeerChanged(); }
 
-function getDmRoomId(a, b) {
-  return "dm_typing_" + [String(a), String(b)].sort().join("_");
-}
-
-function setTypingText(text, videoUrl = "") {
-  const el = $("chatTypingIndicator");
-  if (!el) return;
-  if (!text) return (el.innerHTML = "");
-  const vidHtml = videoUrl
-    ? `<video class="typing-video" src="${esc(videoUrl)}" autoplay muted loop playsinline></video>`
-    : "";
-  el.innerHTML = `${vidHtml}<span>${esc(text)}</span>`;
-}
+function getDmRoomId(a, b) { return "dm_typing_" + [String(a), String(b)].sort().join("_"); }
+function setTypingText(text) { const el = $("chatTypingIndicator"); if (el) el.textContent = text || ""; }
 
 async function setupTypingChannel(fid) {
   const roomId = fid && user ? getDmRoomId(user.id, fid) : null;
   if (typingRoomId === roomId && typingChannel) return;
-
-  if (typingChannel) {
-    try { await db.removeChannel(typingChannel); } catch {}
-    typingChannel = null;
-    typingRoomId = null;
-    typingReady = false;
-  }
+  if (typingChannel) { try { await db.removeChannel(typingChannel); } catch {} typingChannel = null; typingRoomId = null; typingReady = false; }
   setTypingText("");
   if (!roomId) return;
-
   typingRoomId = roomId;
   typingChannel = db
     .channel(roomId, { config: { broadcast: { self: false, ack: false } } })
     .on("broadcast", { event: "typing" }, ({ payload }) => {
-      if (!payload || !user) return;
-      if (String(payload.user_id) === String(user.id)) return;
+      if (!payload || !user || String(payload.user_id) === String(user.id)) return;
       if (payload.to_id && String(payload.to_id) !== String(user.id)) return;
-
-      const who = payload.name || "Friend";
-      const vid = payload.is_typing ? (friendTypingVideoCache.get(String(payload.user_id)) || "") : "";
-      setTypingText(payload.is_typing ? `${who} is typing...` : "", vid);
-
+      setTypingText(payload.is_typing ? `${payload.name || "Friend"} is typing...` : "");
       clearTimeout(typingClearTimer);
-      if (payload.is_typing) {
-        typingClearTimer = setTimeout(() => setTypingText(""), 3000);
-      }
+      if (payload.is_typing) typingClearTimer = setTimeout(() => setTypingText(""), 3000);
     })
     .subscribe((status) => {
       typingReady = status === "SUBSCRIBED";
@@ -933,79 +1045,33 @@ async function setupTypingChannel(fid) {
     });
 }
 
-async function syncDbTypingHeartbeat(fid, isTyping) {
-  if (!user || !fid) return;
-  const now = Date.now();
-  if (isTyping && now - lastDbTypingWriteAt < 1800) return;
-  lastDbTypingWriteAt = now;
-  const nextTyping = {
-    to: String(fid),
-    until: isTyping ? new Date(now + 4500).toISOString() : null
-  };
-  try {
-    const merged = { ...data, typing_state: nextTyping };
-    await db.from("user_data").upsert({ user_id: user.id, email: user.email, data: merged, updated_at: new Date().toISOString() });
-  } catch {}
-}
-
 function sendTypingBroadcast(isTyping) {
-  const fid = $("chatFriendSelect")?.value;
-  if (!user || !fid) return;
-
+  const fid = $("chatFriendSelect")?.value; if (!user || !fid) return;
   const now = Date.now();
   if (isTyping && now - lastTypingSentAt < 500) return;
   lastTypingSentAt = now;
-
-  const payload = {
-    user_id: user.id,
-    to_id: fid,
-    name: data.name || user.email?.split("@")[0] || "Member",
-    is_typing: !!isTyping
-  };
-
-  if (!typingChannel || typingRoomId !== getDmRoomId(user.id, fid)) {
-    pendingTypingPayload = payload;
-    setupTypingChannel(fid);
-  } else if (typingReady) {
-    typingChannel.send({ type: "broadcast", event: "typing", payload });
-  } else {
-    pendingTypingPayload = payload;
-  }
-
-  syncDbTypingHeartbeat(fid, isTyping);
+  const payload = { user_id: user.id, to_id: fid, name: data.name || user.email?.split("@")[0] || "Member", is_typing: !!isTyping };
+  if (!typingChannel || typingRoomId !== getDmRoomId(user.id, fid)) { pendingTypingPayload = payload; setupTypingChannel(fid); }
+  else if (typingReady) typingChannel.send({ type: "broadcast", event: "typing", payload });
+  else pendingTypingPayload = payload;
 }
 
 function handleChatTyping() {
   const val = ($("chatText")?.value || "").trim();
   sendTypingBroadcast(!!val);
   clearTimeout(typingFallbackTimer);
-  if (val) {
-    typingFallbackTimer = setTimeout(() => sendTypingBroadcast(false), 2200);
-  }
+  if (val) typingFallbackTimer = setTimeout(() => sendTypingBroadcast(false), 2200);
 }
 
-async function pollFriendTypingFallback(fid) {
-  if (!user || !fid) return;
-  try {
-    const { data: row } = await db.from("user_data").select("data").eq("user_id", fid).maybeSingle();
-    const d = row?.data || {};
-    if (d.typing_video_data) friendTypingVideoCache.set(String(fid), d.typing_video_data);
-    const ts = d.typing_state;
-    const active = ts && String(ts.to) === String(user.id) && ts.until && new Date(ts.until).getTime() > Date.now();
-    if (active) {
-      const who = d.name || "Friend";
-      setTypingText(`${who} is typing...`, d.typing_video_data || "");
-      clearTimeout(typingClearTimer);
-      typingClearTimer = setTimeout(() => setTypingText(""), 3200);
-    }
-  } catch {}
+function formatShortTime(iso) {
+  try { return new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }); } catch { return ""; }
 }
 
 async function renderChatThread() {
   const fid = $("chatFriendSelect")?.value, box = $("chatThread"); if (!box || !user) return;
   await setupTypingChannel(fid);
   if (!fid) return (box.innerHTML = `<p class="muted">Select a friend</p>`);
-  pollFriendTypingFallback(fid);
+  const peer = supaFriends.find(f => String(f.id) === String(fid));
   const myId = String(user.id), targetId = String(fid);
   const { data: rows, error } = await db.from("direct_messages").select("*").order("created_at", { ascending: true }).limit(200);
   if (error) return (box.innerHTML = `<p class="muted">Chat error: ${esc(error.message)}</p>`);
@@ -1018,7 +1084,8 @@ async function renderChatThread() {
   box.innerHTML = filtered.length ? filtered.map(m => {
     const mine = String(m.sender_id) === myId;
     const expired = m.media_url && m.media_expires_at && new Date(m.media_expires_at).getTime() < now;
-    return `<div class="chat-msg ${mine ? "mine" : ""}"><div class="meta">${mine ? "You" : "Friend"} · ${new Date(m.created_at).toLocaleString()}</div><div>${esc(m.body || "")}</div>${m.media_url && !expired ? (m.media_type === "video" ? `<video src="${esc(m.media_url)}" controls playsinline></video>` : `<img src="${esc(m.media_url)}" alt="media">`) : ""}${expired ? `<div class="ephemeral">Media expired (24h)</div>` : (m.media_url && m.media_expires_at ? `<div class="ephemeral">Expires ${new Date(m.media_expires_at).toLocaleString()}</div>` : "")}</div>`;
+    const avatarHtml = mine ? "" : renderAvatarHtml(peer?.avatar_data, peer?.name || "Friend", "msg-avatar");
+    return `<div class="msg-row ${mine ? "mine" : "other"}">${avatarHtml}<div class="chat-bubble">${m.body ? `<div class="body-text">${esc(m.body)}</div>` : ""}${m.media_url && !expired ? (m.media_type === "video" ? `<video src="${esc(m.media_url)}" controls playsinline></video>` : `<img src="${esc(m.media_url)}" alt="media">`) : ""}${expired ? `<div class="ephemeral">Media expired (24h)</div>` : ""}<div class="time-meta">${esc(formatShortTime(m.created_at))}</div></div></div>`;
   }).join("") : `<p class="muted">No messages yet</p>`;
   box.scrollTop = box.scrollHeight;
 }
@@ -1037,16 +1104,10 @@ async function sendChat() {
   let res = dmSupportsRecipientCol === false
     ? await db.from("direct_messages").insert(basePayload)
     : await db.from("direct_messages").insert({ ...basePayload, recipient_id: fid });
-  if (res.error && /recipient_id/i.test(res.error.message)) {
-    dmSupportsRecipientCol = false;
-    res = await db.from("direct_messages").insert(basePayload);
-  }
+  if (res.error && /recipient_id/i.test(res.error.message)) { dmSupportsRecipientCol = false; res = await db.from("direct_messages").insert(basePayload); }
   if (res.error) return alert("Send failed: " + res.error.message);
   $("chatText").value = ""; $("chatMediaFile").value = ""; $("chatMediaName").textContent = "No file";
-  clearTimeout(typingFallbackTimer);
-  lastDbTypingWriteAt = 0;
-  sendTypingBroadcast(false);
-  setTypingText("");
+  clearTimeout(typingFallbackTimer); sendTypingBroadcast(false); setTypingText("");
   await renderChatThread();
 }
 
@@ -1055,22 +1116,16 @@ function saveReadNotifIds(set) { localStorage.setItem(NOTIF_READ_KEY + (user?.id
 function isMoneyPostRelatedToUser(text, tag = "") { const interests = (data.survey?.interests || []).map(x => String(x).toLowerCase()); const hay = `${tag} ${text}`.toLowerCase(); return interests.some(t => t && hay.includes(t)) || MONEY_KEYWORDS.some(k => hay.includes(k)); }
 async function refreshNotifications() {
   if (!user) return;
-  const myId = String(user.id);
-  const readIds = getReadNotifIds(), items = [];
+  const myId = String(user.id), readIds = getReadNotifIds(), items = [];
   const { data: reqs } = await db.from("friendships").select("*").eq("status", "pending").order("created_at", { ascending: false }).limit(30);
-  const incomingReqs = (reqs || []).filter(r => {
-    const { a, b } = getFriendshipPair(r);
-    return a && b && a !== b && b === myId && a !== myId;
-  }).slice(0, 15);
+  const incomingReqs = (reqs || []).filter(r => { const { a, b } = getFriendshipPair(r); return a && b && a !== b && b === myId && a !== myId; }).slice(0, 15);
   if (incomingReqs.length) {
     const ids = [...new Set(incomingReqs.map(r => getFriendshipPair(r).a).filter(Boolean))];
     const { data: users } = await db.from("user_data").select("user_id, email, data").in("user_id", ids);
     const map = new Map((users || []).map(u => [String(u.user_id), u]));
     incomingReqs.forEach(r => {
-      const senderId = getFriendshipPair(r).a;
-      const prof = map.get(senderId);
-      const who = prof?.data?.name || prof?.email || senderId.slice(0, 8);
-      const id = "fr_" + r.id;
+      const senderId = getFriendshipPair(r).a, prof = map.get(senderId);
+      const who = prof?.data?.name || prof?.email || senderId.slice(0, 8), id = "fr_" + r.id;
       items.push({ id, type: "friend", friendshipId: r.id, title: `${who} sent you a friend request`, meta: new Date(r.created_at).toLocaleString(), unread: !readIds.has(id) });
     });
   }
@@ -1096,105 +1151,17 @@ function syncFileName(i, l) { const f = $(i)?.files?.[0]; if ($(l)) $(l).textCon
 function onAvatarPicked() { const f = $("avatarFile")?.files?.[0]; $("avatarFileName").textContent = f ? f.name : "No file chosen"; if (!f) return; const r = new FileReader(); r.onload = () => { data.avatar_data = r.result; renderProfilePreview(); }; r.readAsDataURL(f); }
 function onBannerPicked() { const f = $("bannerFile")?.files?.[0]; $("bannerFileName").textContent = f ? f.name : "No file chosen"; if (!f) return; const isVid = f.type.startsWith("video/"); if (isVid && !hasActivePro()) { alert("Video banner requires PRO."); $("bannerFile").value = ""; return page("premium"); } const r = new FileReader(); r.onload = () => { data.banner_data = r.result; data.banner_type = isVid ? "video" : "image"; renderProfilePreview(); }; r.readAsDataURL(f); }
 
-function validateVideoDuration(file, maxSec = 5) {
-  return new Promise((resolve, reject) => {
-    if (!file || !file.size) return reject(new Error("Empty file."));
-    const mime = (file.type || "").toLowerCase();
-    const extOk = /\.(mp4|webm|mov|m4v|mkv|3gp)$/i.test(file.name || "");
-    if (!mime.startsWith("video/") && !extOk) {
-      return reject(new Error("Unsupported format. Use MP4 or WebM (≤ 5s)."));
-    }
-
-    const url = URL.createObjectURL(file);
-    const vid = document.createElement("video");
-    vid.preload = "metadata";
-    vid.muted = true;
-    vid.playsInline = true;
-    let settled = false;
-
-    const cleanup = () => {
-      vid.removeAttribute("src");
-      vid.load();
-      URL.revokeObjectURL(url);
-    };
-
-    const done = (err, val) => {
-      if (settled) return;
-      settled = true;
-      clearTimeout(timer);
-      cleanup();
-      err ? reject(err) : resolve(val);
-    };
-
-    const timer = setTimeout(() => {
-      done(null, { duration: null, fallback: true });
-    }, 3500);
-
-    vid.onloadedmetadata = () => {
-      const dur = vid.duration;
-      if (Number.isFinite(dur) && dur > maxSec) {
-        return done(new Error(`Video must be ${maxSec}s or shorter (got ${dur.toFixed(1)}s).`));
-      }
-      done(null, { duration: Number.isFinite(dur) && dur > 0 ? dur : null, fallback: false });
-    };
-
-    vid.onerror = () => {
-      done(null, { duration: null, fallback: true });
-    };
-
-    vid.src = url;
-  });
-}
-
-async function onTypingVideoPicked() {
-  const file = $("typingVideoFile")?.files?.[0];
-  const msg = $("typingVideoMsg");
-  if (!file) return;
-  if (!hasCreatorPro()) {
-    $("typingVideoFile").value = "";
-    if (msg) msg.textContent = "Creator PRO ($10/month) is required.";
-    return page("premium");
-  }
-  if (file.size > 2 * 1024 * 1024) {
-    $("typingVideoFile").value = "";
-    if (msg) msg.textContent = "Video too large (max 2MB).";
-    return;
-  }
-  try {
-    const info = await validateVideoDuration(file, 5);
-    const dataUrl = await new Promise((resolve, reject) => {
-      const r = new FileReader();
-      r.onload = () => resolve(r.result);
-      r.onerror = reject;
-      r.readAsDataURL(file);
-    });
-    data.typing_video_data = dataUrl;
-    $("typingVideoName").textContent = info.duration
-      ? `${file.name} (${info.duration.toFixed(1)}s)`
-      : `${file.name} (unchecked codec)`;
-    if (msg) {
-      msg.textContent = info.fallback
-        ? "Uploaded with codec warning (may not play on all devices). Tap Save Profile."
-        : "Ready — tap Save Profile to sync.";
-    }
-  } catch (err) {
-    $("typingVideoFile").value = "";
-    if (msg) msg.textContent = err.message;
-  }
-}
-
 function renderProfilePreview() {
   const box = $("profileLivePreviewCard"); if (!box) return;
   const name = ($("displayName")?.value ?? data.name) || user?.email?.split("@")[0] || "Member", status = ($("customStatusInput")?.value ?? data.custom_status) || "Ready to build", bio = ($("bio")?.value ?? data.bio) || "Serious about making money online.";
   const banner = data.banner_type === "video" ? `<video src="${data.banner_data}" autoplay muted loop playsinline></video>` : (data.banner_data ? `<img src="${data.banner_data}" alt="Banner">` : "");
-  const avatar = data.avatar_data ? `<img class="profile-avatar" src="${data.avatar_data}" alt="Avatar">` : `<div class="profile-avatar placeholder">${esc((name[0]||"M").toUpperCase())}</div>`;
+  const avatar = data.avatar_data ? `<img class="profile-avatar" src="${data.avatar_data}" alt="Avatar">` : `<div class="profile-avatar placeholder">${esc(initials(name))}</div>`;
   box.innerHTML = `<div class="profile-showcase-card"><div class="profile-banner-box">${banner}</div><div class="profile-card-body"><div class="profile-card-top-row">${avatar}<span class="profile-status-pill">${esc(status)}</span></div><h3>${esc(name)} <span class="rank-chip">${hasCreatorPro() ? "CREATOR PRO" : (hasActivePro() ? "PRO" : "Member")}</span></h3><p class="muted" style="margin-top:6px">${esc(bio)}</p><div class="interest-pills">${(data.survey?.interests || []).map(i => `<span>${esc(i)}</span>`).join("")}</div></div></div>`;
 }
 function renderProfile() {
   if ($("displayName")) $("displayName").value = data.name || "";
   if ($("customStatusInput")) $("customStatusInput").value = data.custom_status || "";
   if ($("bio")) $("bio").value = data.bio || "";
-  if ($("typingVideoName")) $("typingVideoName").textContent = data.typing_video_data ? "Custom typing video set (≤ 5s)" : "No video";
   const s = data.survey || {};
   if ($("profileSurveyBox")) $("profileSurveyBox").innerHTML = `Age: <b>${esc(s.age||"—")}</b> · Parent support: <b>${esc(s.family||"—")}</b> · Rate: <b>${getsUnder18NoSupportYearly() ? "$1/year" : "$1/month"}</b> · Interests: <b>${esc((s.interests||[]).join(", ")||"—")}</b>`;
   renderProfilePreview();
@@ -1210,25 +1177,57 @@ function renderWins() { const box = $("winsList"); if (!box) return; const list 
 function postHelp() { const t = ($("helpText")?.value || "").trim(); const tag = $("helpTag")?.value || "other"; if (!t) return; const list = readHelp(); list.unshift({ text: t, tag, author: data.name || user?.email?.split("@")[0] || "Member", at: new Date().toISOString() }); writeHelp(list); $("helpText").value = ""; renderHelp(); refreshNotifications(); }
 function renderHelp() { const box = $("helpList"); if (!box) return; const list = readHelp(); box.innerHTML = list.length ? list.map(h => `<div class="friend-row" style="flex-direction:column;align-items:flex-start"><span class="rank-chip">${esc(h.tag)}</span><div style="margin-top:6px">${esc(h.text)}</div></div>`).join("") : `<p class="muted">No questions yet.</p>`; }
 
-function setTheme(name) { document.documentElement.setAttribute("data-theme", name || "gold"); data.ui_theme = name || "gold"; document.querySelectorAll(".theme-btn").forEach(b => b.classList.toggle("active", b.dataset.theme === data.ui_theme)); localStorage.setItem("mg_ui_theme", data.ui_theme); }
+function setTheme(name) { document.documentElement.setAttribute("data-theme", name || "gold"); data.ui_theme = name || "gold"; document.querySelectorAll(".theme-btn[data-theme]").forEach(b => b.classList.toggle("active", b.dataset.theme === data.ui_theme)); localStorage.setItem("mg_ui_theme", data.ui_theme); }
+function setChatTheme(name) {
+  const ct = name || "gold";
+  document.documentElement.setAttribute("data-chat-theme", ct);
+  data.chat_theme = ct;
+  document.querySelectorAll(".chat-color-dot").forEach(b => b.classList.toggle("active", b.dataset.ct === ct));
+  document.querySelectorAll(".theme-btn[data-ct-btn]").forEach(b => b.classList.toggle("active", b.dataset.ctBtn === ct));
+  localStorage.setItem("mg_chat_theme", ct);
+  if (user) saveUserData();
+}
 function setFontSize(size) { document.documentElement.setAttribute("data-fs", size || "md"); data.ui_fs = size || "md"; document.querySelectorAll(".fs-btn").forEach(b => b.classList.toggle("active", b.dataset.fs === data.ui_fs)); localStorage.setItem("mg_ui_fs", data.ui_fs); }
-function renderSettings() { setTheme(data.ui_theme); setFontSize(data.ui_fs); }
+function renderSettings() { setTheme(data.ui_theme); setChatTheme(data.chat_theme); setFontSize(data.ui_fs); }
 
-async function saveUserData() { if (!user) return; try { localStorage.setItem("mg_user_data_" + user.id, JSON.stringify(data)); } catch {} try { await db.from("user_data").upsert({ user_id: user.id, email: user.email, data, updated_at: new Date().toISOString() }); } catch (e) { console.warn(e); } }
-async function loadUserData() { if (!user) return; try { const local = localStorage.getItem("mg_user_data_" + user.id); if (local) data = { ...data, ...JSON.parse(local) }; } catch {} try { const { data: row } = await db.from("user_data").select("data").eq("user_id", user.id).maybeSingle(); if (row?.data) data = { ...data, ...row.data }; } catch (e) { console.warn(e); } }
+async function saveUserData() {
+  if (!user) return;
+  data.last_seen = new Date().toISOString();
+  try { localStorage.setItem("mg_user_data_" + user.id, JSON.stringify(data)); } catch {}
+  try { await db.from("user_data").upsert({ user_id: user.id, email: user.email, data, updated_at: new Date().toISOString() }); } catch (e) { console.warn(e); }
+}
+async function loadUserData() {
+  if (!user) return;
+  try { const local = localStorage.getItem("mg_user_data_" + user.id); if (local) data = { ...data, ...JSON.parse(local) }; } catch {}
+  try { const { data: row } = await db.from("user_data").select("data").eq("user_id", user.id).maybeSingle(); if (row?.data) data = { ...data, ...row.data }; } catch (e) { console.warn(e); }
+}
+
+function startHeartbeat() {
+  saveUserData();
+  clearInterval(presenceTimer);
+  presenceTimer = setInterval(() => { if (user) saveUserData(); }, 45000);
+}
 
 function showAuth() { $("auth").classList.remove("hidden"); $("survey").classList.add("hidden"); $("app").classList.add("hidden"); }
 function showSurvey() { $("auth").classList.add("hidden"); $("survey").classList.remove("hidden"); $("app").classList.add("hidden"); resetSurveyUI(); }
-function showApp() { $("auth").classList.add("hidden"); $("survey").classList.add("hidden"); $("app").classList.remove("hidden"); setTheme(data.ui_theme || localStorage.getItem("mg_ui_theme") || "gold"); setFontSize(data.ui_fs || localStorage.getItem("mg_ui_fs") || "md"); renderLockControls(); renderOwnerNotice(); renderPaths(); renderMedia(); renderProfile(); renderPremiumBox(); startNotifWatcher(); }
+function showApp() {
+  $("auth").classList.add("hidden"); $("survey").classList.add("hidden"); $("app").classList.remove("hidden");
+  setTheme(data.ui_theme || localStorage.getItem("mg_ui_theme") || "gold");
+  setChatTheme(data.chat_theme || localStorage.getItem("mg_chat_theme") || "gold");
+  setFontSize(data.ui_fs || localStorage.getItem("mg_ui_fs") || "md");
+  renderLockControls(); renderOwnerNotice(); renderPaths(); renderMedia(); renderProfile(); renderPremiumBox();
+  setupPresenceChannel(); startHeartbeat(); startNotifWatcher();
+}
 function showAppLocked() { data.access_locked = true; showApp(); page("home"); }
 
 async function afterLogin() { await loadUserData(); if (!data.survey_done) showSurvey(); else showApp(); }
 async function signUp() { const { error } = await db.auth.signUp({ email: $("email").value.trim(), password: $("password").value }); $("authMsg").textContent = error ? error.message : "Account created. Log in now."; }
 async function signIn() { const { data: res, error } = await db.auth.signInWithPassword({ email: $("email").value.trim(), password: $("password").value }); if (error) return ($("authMsg").textContent = error.message); user = res.user; await afterLogin(); }
 async function signOut() {
-  clearInterval(chatPollTimer); clearInterval(notifPollTimer);
+  clearInterval(chatPollTimer); clearInterval(notifPollTimer); clearInterval(presenceTimer);
   clearTimeout(typingFallbackTimer); clearTimeout(typingClearTimer);
   if (typingChannel) { try { await db.removeChannel(typingChannel); } catch {} typingChannel = null; typingRoomId = null; typingReady = false; }
+  if (presenceChannel) { try { await db.removeChannel(presenceChannel); } catch {} presenceChannel = null; onlineUserIds.clear(); }
   await db.auth.signOut(); user = null; showAuth();
 }
 
