@@ -737,13 +737,19 @@ async function searchUsersByQuery(q) {
 }
 async function loadFriendsFromSupabase() {
   if (!user) return;
-  const { data: rows, error } = await db.from("friendships").select("id, requester_id, addressee_id, status").or(`requester_id.eq.${user.id},addressee_id.eq.${user.id}`);
+  const { data: rows, error } = await db.from("friendships").select("*").or(`requester_id.eq.${user.id},addressee_id.eq.${user.id},user_one.eq.${user.id},user_two.eq.${user.id}`);
   if (error) return console.warn("loadFriends error:", error.message);
-  const otherIds = [...new Set((rows || []).map(r => r.requester_id === user.id ? r.addressee_id : r.requester_id))];
+  const norm = (rows || []).map(r => ({
+    id: r.id,
+    requester_id: r.requester_id || r.user_one,
+    addressee_id: r.addressee_id || r.user_two,
+    status: r.status || "pending"
+  }));
+  const otherIds = [...new Set(norm.map(r => r.requester_id === user.id ? r.addressee_id : r.requester_id).filter(Boolean))];
   const profileMap = new Map();
   if (otherIds.length) { const { data: users } = await db.from("user_data").select("user_id, email, data").in("user_id", otherIds); (users || []).forEach(u => profileMap.set(u.user_id, u)); }
   supaBlockedIds = new Set();
-  supaFriends = (rows || []).map(r => {
+  supaFriends = norm.map(r => {
     const otherId = r.requester_id === user.id ? r.addressee_id : r.requester_id;
     if (r.status === "blocked" && r.requester_id === user.id) supaBlockedIds.add(otherId);
     const prof = profileMap.get(otherId);
@@ -765,8 +771,25 @@ async function renderFriendSearch() {
     return `<div class="friend-row"><div><b>${esc(m.name)}</b><div class="muted" style="font-size:12px">${esc(m.email)}</div></div>${action}</div>`;
   }).join("");
 }
-async function sendFriendRequest(targetId) { if (!user || !targetId || targetId === user.id) return; const { error } = await db.from("friendships").insert({ requester_id: user.id, addressee_id: targetId, status: "pending" }); if (error) return alert("Cannot send request: " + error.message); await loadFriendsFromSupabase(); renderFriendsPage(); }
-async function acceptFriendRequest(friendshipId) { const { error } = await db.from("friendships").update({ status: "accepted" }).eq("id", friendshipId).eq("addressee_id", user.id); if (error) return alert("Cannot accept: " + error.message); await loadFriendsFromSupabase(); renderFriendsPage(); refreshNotifications(); }
+async function sendFriendRequest(targetId) {
+  if (!user || !targetId || targetId === user.id) return;
+  await loadFriendsFromSupabase();
+  const existing = supaFriends.find(f => f.id === targetId);
+  if (existing) {
+    if (existing.status === "accepted") return alert("You are already friends.");
+    if (existing.status === "blocked") return alert("Cannot send request (blocked).");
+    if (existing.status === "pending") {
+      return existing.addressee_id === user.id ? acceptFriendRequest(existing.friendship_id) : alert("Friend request is already pending.");
+    }
+    const { error: updErr } = await db.from("friendships").update({ status: "pending" }).eq("id", existing.friendship_id);
+    if (updErr) return alert("Cannot resend request: " + updErr.message);
+  } else {
+    const { error } = await db.from("friendships").insert({ requester_id: user.id, addressee_id: targetId, user_one: user.id, user_two: targetId, status: "pending" });
+    if (error) return alert("Cannot send request: " + error.message);
+  }
+  await loadFriendsFromSupabase(); renderFriendsPage(); refreshNotifications();
+}
+async function acceptFriendRequest(friendshipId) { const { error } = await db.from("friendships").update({ status: "accepted" }).eq("id", friendshipId); if (error) return alert("Cannot accept: " + error.message); await loadFriendsFromSupabase(); renderFriendsPage(); refreshNotifications(); }
 function toggleFriendMenu(id) { const el = $("fmenu_" + id); document.querySelectorAll(".friend-menu").forEach(m => { if (m !== el) m.classList.add("hidden"); }); el?.classList.toggle("hidden"); }
 async function unfriend(targetId) { const rel = supaFriends.find(f => f.id === targetId); if (!rel) return; await db.from("friendships").delete().eq("id", rel.friendship_id); await loadFriendsFromSupabase(); renderFriendsPage(); }
 async function toggleBlock(targetId) { const rel = supaFriends.find(f => f.id === targetId); if (!rel) return; await db.from("friendships").update({ status: rel.status === "blocked" ? "accepted" : "blocked" }).eq("id", rel.friendship_id); await loadFriendsFromSupabase(); renderFriendsPage(); }
@@ -789,7 +812,7 @@ function openChatWith(id) { $("chatFriendSelect").value = id; page("friends"); r
 async function renderChatThread() {
   const fid = $("chatFriendSelect")?.value, box = $("chatThread"); if (!box || !user) return;
   if (!fid) return (box.innerHTML = `<p class="muted">Select a friend</p>`);
-  const { data: rows, error } = await db.from("direct_messages").select("id, sender_id, receiver_id, recipient_id, body, media_url, media_type, media_expires_at, created_at").or(`and(sender_id.eq.${user.id},receiver_id.eq.${fid}),and(sender_id.eq.${fid},receiver_id.eq.${user.id}),and(sender_id.eq.${user.id},recipient_id.eq.${fid}),and(sender_id.eq.${fid},recipient_id.eq.${user.id})`).order("created_at", { ascending: true }).limit(100);
+  const { data: rows, error } = await db.from("direct_messages").select("*").or(`and(sender_id.eq.${user.id},receiver_id.eq.${fid}),and(sender_id.eq.${fid},receiver_id.eq.${user.id}),and(sender_id.eq.${user.id},recipient_id.eq.${fid}),and(sender_id.eq.${fid},recipient_id.eq.${user.id})`).order("created_at", { ascending: true }).limit(100);
   if (error) return (box.innerHTML = `<p class="muted">Chat error: ${esc(error.message)}</p>`);
   const now = Date.now();
   box.innerHTML = (rows || []).length ? rows.map(m => { const mine = m.sender_id === user.id; const expired = m.media_url && m.media_expires_at && new Date(m.media_expires_at).getTime() < now; return `<div class="chat-msg ${mine ? "mine" : ""}"><div class="meta">${mine ? "You" : "Friend"} · ${new Date(m.created_at).toLocaleString()}</div><div>${esc(m.body || "")}</div>${m.media_url && !expired ? (m.media_type === "video" ? `<video src="${esc(m.media_url)}" controls playsinline></video>` : `<img src="${esc(m.media_url)}" alt="media">`) : ""}${expired ? `<div class="ephemeral">Media expired (24h)</div>` : (m.media_url && m.media_expires_at ? `<div class="ephemeral">Expires ${new Date(m.media_expires_at).toLocaleString()}</div>` : "")}</div>`; }).join("") : `<p class="muted">No messages yet</p>`;
@@ -816,12 +839,13 @@ function isMoneyPostRelatedToUser(text, tag = "") { const interests = (data.surv
 async function refreshNotifications() {
   if (!user) return;
   const readIds = getReadNotifIds(), items = [];
-  const { data: reqs } = await db.from("friendships").select("id, requester_id, created_at").eq("addressee_id", user.id).eq("status", "pending").order("created_at", { ascending: false }).limit(15);
-  if (reqs?.length) {
-    const ids = [...new Set(reqs.map(r => r.requester_id))];
+  const { data: reqs } = await db.from("friendships").select("*").eq("status", "pending").order("created_at", { ascending: false }).limit(30);
+  const incomingReqs = (reqs || []).filter(r => (r.addressee_id || r.user_two) === user.id && (r.requester_id || r.user_one) !== user.id).slice(0, 15);
+  if (incomingReqs.length) {
+    const ids = [...new Set(incomingReqs.map(r => r.requester_id || r.user_one))];
     const { data: users } = await db.from("user_data").select("user_id, email, data").in("user_id", ids);
     const map = new Map((users || []).map(u => [u.user_id, u]));
-    reqs.forEach(r => { const prof = map.get(r.requester_id); const who = prof?.data?.name || prof?.email || r.requester_id.slice(0, 8); const id = "fr_" + r.id; items.push({ id, type: "friend", friendshipId: r.id, title: `${who} sent you a friend request`, meta: new Date(r.created_at).toLocaleString(), unread: !readIds.has(id) }); });
+    incomingReqs.forEach(r => { const senderId = r.requester_id || r.user_one; const prof = map.get(senderId); const who = prof?.data?.name || prof?.email || senderId.slice(0, 8); const id = "fr_" + r.id; items.push({ id, type: "friend", friendshipId: r.id, title: `${who} sent you a friend request`, meta: new Date(r.created_at).toLocaleString(), unread: !readIds.has(id) }); });
   }
   readHelp().slice(0, 15).forEach((h, i) => { if (isMoneyPostRelatedToUser(h.text || "", h.tag || "")) { const id = `help_${h.at || i}_${(h.text || "").slice(0, 16)}`; items.push({ id, type: "money", targetPage: "help", title: `Help (${h.tag || "money"}): ${(h.text || "").slice(0, 75)}`, meta: h.author || "Member", unread: !readIds.has(id) }); } });
   readWins().slice(0, 15).forEach((w, i) => { if (isMoneyPostRelatedToUser(w.text || "", "win")) { const id = `win_${w.at || i}_${(w.text || "").slice(0, 16)}`; items.push({ id, type: "money", targetPage: "wins", title: `Win: ${(w.text || "").slice(0, 75)}`, meta: w.author || "Member", unread: !readIds.has(id) }); } });
