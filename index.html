@@ -171,47 +171,55 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .file-name-text { font-size: 12px; color: var(--muted); }
 
 .chat-list, .friend-list { display: flex; flex-direction: column; gap: 8px; width: 100%; }
-.friend-row { background: #0b0b0e; border: 1px solid #282830; border-radius: 13px; padding: 11px 12px; width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; position: relative; }
+.friend-row {
+  background: #0b0b0e; border: 1px solid #282830; border-radius: 14px; padding: 12px;
+  width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  position: relative; overflow: visible;
+}
+.friend-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+.friend-info { min-width: 0; flex: 1; }
+.friend-name { font-weight: 800; font-size: 14.5px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .friend-avatar-wrap { position: relative; width: 38px; height: 38px; flex-shrink: 0; }
 .friend-avatar { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--line); background: #141419; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; color: var(--accent-2); }
 .online-dot { position: absolute; right: -1px; bottom: -1px; width: 11px; height: 11px; border-radius: 50%; border: 2px solid #0b0b0e; background: #64748b; }
 .online-dot.is-online { background: #22c55e; }
-.friend-meta-line { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--muted); }
-.status-pill-inline { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; }
+.friend-meta-line { display: flex; align-items: center; flex-wrap: nowrap; gap: 6px; font-size: 11.5px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; }
+.friend-email { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.friend-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.friend-actions .btn { width: auto; margin: 0; padding: 7px 11px; font-size: 12.5px; white-space: nowrap; }
+.friend-actions .btn-more { padding: 7px 9px; }
+.status-pill-inline { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; flex-shrink: 0; }
 .status-pill-inline.online { color: #22c55e; }
 .status-pill-inline.offline { color: var(--muted); }
 
-.friend-menu { position: absolute; right: 10px; top: 50px; background: #141419; border: 1px solid var(--accent); border-radius: 11px; padding: 6px; z-index: 25; display: flex; flex-direction: column; gap: 4px; min-width: 126px; box-shadow: 0 12px 30px rgba(0,0,0,0.55); }
+.friend-menu { position: absolute; right: 10px; top: 52px; background: #141419; border: 1px solid var(--accent); border-radius: 11px; padding: 6px; z-index: 25; display: flex; flex-direction: column; gap: 4px; min-width: 126px; box-shadow: 0 12px 30px rgba(0,0,0,0.55); }
 
-.chat-header-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
-.chat-peer-info { display: flex; align-items: center; gap: 9px; }
+.chat-header-bar { display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px; }
+.chat-peer-card { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #0b0b0e; border: 1px solid #282830; border-radius: 14px; padding: 10px 12px; }
+.chat-peer-info { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+.chat-peer-avatar-wrap { position: relative; width: 44px; height: 44px; flex-shrink: 0; }
+.chat-peer-avatar { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--accent); background: #141419; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 15px; color: var(--accent-2); }
+.chat-peer-text { min-width: 0; flex: 1; }
+.chat-peer-name { font-family: var(--display); font-weight: 800; font-size: 15px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chat-peer-sub { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chat-toolbar-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .chat-color-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .chat-color-dot { width: 22px; height: 22px; border-radius: 999px; border: 2px solid transparent; cursor: pointer; }
 .chat-color-dot.active { border-color: #ffffff; transform: scale(1.1); }
 
 .chat-thread {
   height: clamp(360px, 56dvh, 640px);
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin-bottom: 10px;
-  padding: 12px;
-  width: 100%;
-  border: 1px solid var(--chat-border);
-  border-radius: 15px;
-  background: var(--chat-bg);
+  overflow-y: auto; display: flex; flex-direction: column; gap: 10px;
+  margin-bottom: 10px; padding: 12px; width: 100%;
+  border: 1px solid var(--chat-border); border-radius: 15px; background: var(--chat-bg);
 }
 .msg-row { display: flex; align-items: flex-end; gap: 8px; width: 100%; }
 .msg-row.mine { justify-content: flex-end; }
 .msg-row.other { justify-content: flex-start; }
 .msg-avatar { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; flex-shrink: 0; border: 1px solid var(--chat-border); background: #18181f; color: #f8fafc; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
 .chat-bubble {
-  max-width: min(76%, 540px);
-  border-radius: 18px;
-  padding: 9px 13px;
-  border: 1px solid var(--chat-border);
-  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  max-width: min(76%, 540px); border-radius: 18px; padding: 9px 13px;
+  border: 1px solid var(--chat-border); box-shadow: 0 2px 8px rgba(0,0,0,0.08);
 }
 .msg-row.mine .chat-bubble { background: var(--chat-mine-bg); color: var(--chat-mine-text); border-bottom-right-radius: 5px; }
 .msg-row.other .chat-bubble { background: var(--chat-other-bg); color: var(--chat-other-text); border-bottom-left-radius: 5px; }
@@ -228,8 +236,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .lesson-block { background: #0b0b0e; border: 1px solid #282830; border-radius: 14px; padding: 18px; margin-bottom: 12px; }
 .lesson-block h4 { font-family: var(--display); font-size: 15.5px; font-weight: 800; margin-bottom: 8px; color: var(--accent-2); }
 .lesson-block p, .lesson-block li { font-size: 13.8px; color: #dcdce4; line-height: 1.7; }
-.lesson-block ul, .lesson-block ol { padding-left: 20px; margin-top: 6px; }
-.lesson-block li { margin-bottom: 6px; }
 .example-box { background: #14120c; border-left: 3px solid var(--accent); border-radius: 10px; padding: 13px 15px; margin-top: 12px; font-size: 13.5px; color: #f5eed5; }
 .script-box { background: #09090d; border: 1px dashed rgba(212,175,55,0.45); border-radius: 10px; padding: 12px 14px; margin-top: 10px; font-size: 13px; color: var(--accent-2); white-space: pre-line; }
 
@@ -241,26 +247,11 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .shine-line { height: 1px; background: linear-gradient(90deg, transparent, var(--accent), transparent); margin: 12px 0; opacity: 0.7; }
 
 .notice-banner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  flex-wrap: wrap;
-  border: 1.5px solid var(--accent);
-  background: linear-gradient(135deg, rgba(212,175,55,0.16), rgba(14,14,17,0.96));
-  border-radius: 15px;
-  padding: 15px 18px;
-  margin-bottom: 14px;
-  color: var(--accent-2);
+  display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+  border: 1.5px solid var(--accent); background: linear-gradient(135deg, rgba(212,175,55,0.16), rgba(14,14,17,0.96));
+  border-radius: 15px; padding: 15px 18px; margin-bottom: 14px; color: var(--accent-2);
 }
-.admin-notice-text {
-  font-family: var(--display);
-  font-size: clamp(19px, 3.2vw, 28px);
-  font-weight: 800;
-  line-height: 1.25;
-  letter-spacing: -0.01em;
-  flex: 1 1 260px;
-}
+.admin-notice-text { font-family: var(--display); font-size: clamp(19px, 3.2vw, 28px); font-weight: 800; line-height: 1.25; letter-spacing: -0.01em; flex: 1 1 260px; }
 </style>
 </head>
 <body>
@@ -496,22 +487,29 @@ button, input, select, textarea { font: inherit; color: inherit; }
         </div>
         <div class="panel">
           <div class="chat-header-bar">
-            <div class="chat-peer-info">
-              <div id="chatPeerAvatar" class="msg-avatar">?</div>
-              <div>
-                <h3 style="margin:0">Chat</h3>
-                <div id="chatPeerStatus" class="status-pill-inline offline">● Offline</div>
+            <div class="chat-peer-card" id="chatPeerCard">
+              <div class="chat-peer-info">
+                <div class="chat-peer-avatar-wrap">
+                  <div id="chatPeerAvatar" class="chat-peer-avatar">?</div>
+                  <span id="chatPeerDot" class="online-dot"></span>
+                </div>
+                <div class="chat-peer-text">
+                  <div id="chatPeerName" class="chat-peer-name">Select a friend</div>
+                  <div id="chatPeerSub" class="chat-peer-sub">○ Offline</div>
+                </div>
               </div>
             </div>
-            <div class="chat-color-row" title="Màu giao diện khung chat">
-              <button type="button" class="chat-color-dot" data-ct="sky" style="background:#7dd3fc" onclick="setChatTheme('sky')" aria-label="Sky"></button>
-              <button type="button" class="chat-color-dot" data-ct="gold" style="background:#d4af37" onclick="setChatTheme('gold')" aria-label="Gold"></button>
-              <button type="button" class="chat-color-dot" data-ct="emerald" style="background:#34d399" onclick="setChatTheme('emerald')" aria-label="Emerald"></button>
-              <button type="button" class="chat-color-dot" data-ct="crimson" style="background:#fb7185" onclick="setChatTheme('crimson')" aria-label="Crimson"></button>
-              <button type="button" class="chat-color-dot" data-ct="platinum" style="background:#e2e8f0" onclick="setChatTheme('platinum')" aria-label="Platinum"></button>
+            <div class="chat-toolbar-row">
+              <span class="muted" style="font-size:12px">Photos &amp; videos auto-expire after <b>24h</b></span>
+              <div class="chat-color-row" title="Màu giao diện khung chat">
+                <button type="button" class="chat-color-dot" data-ct="sky" style="background:#7dd3fc" onclick="setChatTheme('sky')" aria-label="Sky"></button>
+                <button type="button" class="chat-color-dot" data-ct="gold" style="background:#d4af37" onclick="setChatTheme('gold')" aria-label="Gold"></button>
+                <button type="button" class="chat-color-dot" data-ct="emerald" style="background:#34d399" onclick="setChatTheme('emerald')" aria-label="Emerald"></button>
+                <button type="button" class="chat-color-dot" data-ct="crimson" style="background:#fb7185" onclick="setChatTheme('crimson')" aria-label="Crimson"></button>
+                <button type="button" class="chat-color-dot" data-ct="platinum" style="background:#e2e8f0" onclick="setChatTheme('platinum')" aria-label="Platinum"></button>
+              </div>
             </div>
           </div>
-          <p class="muted" style="font-size:12.5px;margin-bottom:8px">Photos &amp; videos auto-expire after <b>24 hours</b>.</p>
           <select id="chatFriendSelect" onchange="onChatPeerChanged()"></select>
           <div class="chat-thread" id="chatThread"></div>
           <div id="chatTypingIndicator" class="typing-indicator"></div>
@@ -709,12 +707,8 @@ const isSurveyUnder18 = () => surveyState.age === "under16" || surveyState.age =
 const isUserUnder18 = () => ["under16", "16-17"].includes(data.survey?.age || "");
 const getsUnder18NoSupportYearly = () => isUserUnder18() && data.survey?.family === "no";
 
-function readFriendProfileCache() {
-  try { return JSON.parse(localStorage.getItem(FRIEND_PROFILES_KEY) || "{}"); } catch { return {}; }
-}
-function writeFriendProfileCache(cache) {
-  try { localStorage.setItem(FRIEND_PROFILES_KEY, JSON.stringify(cache || {})); } catch {}
-}
+function readFriendProfileCache() { try { return JSON.parse(localStorage.getItem(FRIEND_PROFILES_KEY) || "{}"); } catch { return {}; } }
+function writeFriendProfileCache(cache) { try { localStorage.setItem(FRIEND_PROFILES_KEY, JSON.stringify(cache || {})); } catch {} }
 
 function resetSurveyUI() { surveyState.age = ""; surveyState.family = ""; surveyState.warrior = ""; surveyState.interests = []; surveyState.refused = false; document.querySelectorAll("#survey .chip").forEach(c => c.classList.remove("active")); showStep("stepAge"); }
 function comeBackToSurvey() { resetSurveyUI(); $("auth").classList.add("hidden"); $("app").classList.add("hidden"); $("survey").classList.remove("hidden"); }
@@ -842,7 +836,7 @@ async function activatePremiumDemo(plan) {
 
 async function syncSubscriptionToSupabase() {
   if (!user) return;
-  try { await db.from("pro_subscriptions").upsert({ user_id: user.id, email: user.email, plan: data.pro_plan || "free", status: isProUnexpired() ? "active" : "free", under_18: isUserUnder18(), starred: !!data.starred_under18, expires_at: data.pro_until, updated_at: new Date().toISOString() }, { onConflict: "user_id" }); } catch (e) { console.warn(e); }
+  try { await db.from("pro_subscriptions").upsert({ user_id: user.id, plan: data.pro_plan || "free", status: isProUnexpired() ? "active" : "free", under_18: isUserUnder18(), starred: !!data.starred_under18, expires_at: data.pro_until, updated_at: new Date().toISOString() }, { onConflict: "user_id" }); } catch (e) { console.warn(e); }
 }
 
 function readLocalMedia() { try { return JSON.parse(localStorage.getItem(MEDIA_KEY) || "[]"); } catch { return []; } }
@@ -912,20 +906,10 @@ async function loadFriendsFromSupabase() {
   const myId = String(user.id);
   const profileCache = readFriendProfileCache();
 
-  let { data: rows, error } = await db
-    .from("friendships")
-    .select("*")
-    .or(`requester_id.eq.${myId},addressee_id.eq.${myId}`)
-    .limit(200);
-
+  let { data: rows, error } = await db.from("friendships").select("*").or(`requester_id.eq.${myId},addressee_id.eq.${myId}`).limit(200);
   if (error && /column/i.test(error.message)) {
-    ({ data: rows, error } = await db
-      .from("friendships")
-      .select("*")
-      .or(`user_one.eq.${myId},user_two.eq.${myId}`)
-      .limit(200));
+    ({ data: rows, error } = await db.from("friendships").select("*").or(`user_one.eq.${myId},user_two.eq.${myId}`).limit(200));
   }
-
   if (error) { console.warn("loadFriends error:", error.message); return; }
 
   const seen = new Set();
@@ -943,10 +927,7 @@ async function loadFriendsFromSupabase() {
   const otherIds = [...new Set(mineRows.map(x => x.id))];
   const profileMap = new Map();
   if (otherIds.length) {
-    const { data: users, error: uErr } = await db
-      .from("user_data")
-      .select("user_id, email, data, updated_at")
-      .in("user_id", otherIds);
+    const { data: users, error: uErr } = await db.from("user_data").select("user_id, email, data, updated_at").in("user_id", otherIds);
     if (!uErr && users) {
       users.forEach(u => {
         const uid = String(u.user_id);
@@ -990,7 +971,7 @@ async function renderFriendSearch() {
     else if (rel?.status === "pending" && String(rel.requester_id) === String(user.id)) action = `<span class="muted">Pending</span>`;
     else if (rel?.status === "pending") action = `<button class="btn" style="width:auto;margin:0;padding:8px 12px" onclick="acceptFriendRequest('${esc(rel.friendship_id)}')">Accept</button>`;
     else if (rel?.status === "blocked") action = `<span class="pro-badge">BLOCKED</span>`;
-    return `<div class="friend-row"><div><b>${esc(m.name)}</b><div class="muted" style="font-size:12px">${esc(m.email)}</div></div>${action}</div>`;
+    return `<div class="friend-row"><div class="friend-left"><div class="friend-info"><div class="friend-name">${esc(m.name)}</div><div class="friend-meta-line"><span class="friend-email">${esc(m.email)}</span></div></div></div><div class="friend-actions">${action}</div></div>`;
   }).join("");
 }
 
@@ -1008,9 +989,7 @@ async function sendFriendRequest(targetId) {
     if (updErr) return alert("Cannot resend request: " + updErr.message);
   } else {
     let res = await db.from("friendships").insert({ requester_id: user.id, addressee_id: targetId, status: "pending" });
-    if (res.error && /column/i.test(res.error.message)) {
-      res = await db.from("friendships").insert({ user_one: user.id, user_two: targetId, status: "pending" });
-    }
+    if (res.error && /column/i.test(res.error.message)) res = await db.from("friendships").insert({ user_one: user.id, user_two: targetId, status: "pending" });
     if (res.error) return alert("Cannot send request: " + res.error.message);
   }
   await loadFriendsFromSupabase(); renderFriendsPage(); refreshNotifications();
@@ -1031,12 +1010,52 @@ function renderFriendsListOnly() {
   const myId = String(user.id);
   const accepted = supaFriends.filter(f => f.status === "accepted" || f.status === "blocked");
   const incoming = supaFriends.filter(f => f.status === "pending" && String(f.requester_id) !== myId);
-  const incomingHtml = incoming.map(f => `<div class="friend-row"><div style="display:flex;align-items:center;gap:9px">${renderAvatarHtml(f.avatar_data, f.name, "friend-avatar")}<div><b>${esc(f.name)} <span class="pro-badge">REQUEST</span></b><div class="muted" style="font-size:12px">${esc(f.email || "Member")}</div></div></div><button class="btn" style="width:auto;margin:0;padding:7px 11px;font-size:12.5px" onclick="acceptFriendRequest('${esc(f.friendship_id)}')">Accept</button></div>`).join("");
+
+  const incomingHtml = incoming.map(f => `
+    <div class="friend-row">
+      <div class="friend-left">
+        ${renderAvatarHtml(f.avatar_data, f.name, "friend-avatar")}
+        <div class="friend-info">
+          <div class="friend-name">${esc(f.name)} <span class="pro-badge">REQUEST</span></div>
+          <div class="friend-meta-line"><span class="friend-email">${esc(f.email || "Member")}</span></div>
+        </div>
+      </div>
+      <div class="friend-actions">
+        <button class="btn" onclick="acceptFriendRequest('${esc(f.friendship_id)}')">Accept</button>
+      </div>
+    </div>
+  `).join("");
+
   const rowsHtml = accepted.map(f => {
     const isB = f.status === "blocked";
     const online = isFriendOnline(f);
-    return `<div class="friend-row"><div style="display:flex;align-items:center;gap:9px"><div class="friend-avatar-wrap">${renderAvatarHtml(f.avatar_data, f.name, "friend-avatar")}<span class="online-dot ${online ? "is-online" : ""}"></span></div><div><b>${esc(f.name)} ${isB ? '<span class="pro-badge">BLOCKED</span>' : ""}</b><div class="friend-meta-line"><span class="status-pill-inline ${online ? "online" : "offline"}">${online ? "● Online" : "○ Offline"}</span>${f.email ? `<span>· ${esc(f.email)}</span>` : ""}</div></div></div><div style="display:flex;gap:6px"><button class="btn secondary" style="width:auto;margin:0;padding:7px 11px;font-size:12.5px" ${isB ? "disabled" : ""} onclick="openChatWith('${esc(f.id)}')">Chat</button><button class="btn secondary" style="width:auto;margin:0;padding:7px 10px;font-size:12.5px" onclick="toggleFriendMenu('${esc(f.id)}')">...</button></div><div id="fmenu_${esc(f.id)}" class="friend-menu hidden"><button class="btn secondary" style="margin:0;padding:6px 10px;font-size:12px" onclick="unfriend('${esc(f.id)}')">Unfriend</button><button class="btn secondary" style="margin:0;padding:6px 10px;font-size:12px" onclick="toggleBlock('${esc(f.id)}')">${isB ? "Unblock" : "Block"}</button></div></div>`;
+    return `
+      <div class="friend-row">
+        <div class="friend-left">
+          <div class="friend-avatar-wrap">
+            ${renderAvatarHtml(f.avatar_data, f.name, "friend-avatar")}
+            <span class="online-dot ${online ? "is-online" : ""}"></span>
+          </div>
+          <div class="friend-info">
+            <div class="friend-name">${esc(f.name)} ${isB ? '<span class="pro-badge">BLOCKED</span>' : ""}</div>
+            <div class="friend-meta-line">
+              <span class="status-pill-inline ${online ? "online" : "offline"}">${online ? "● Online" : "○ Offline"}</span>
+              ${f.email ? `<span class="friend-email">· ${esc(f.email)}</span>` : ""}
+            </div>
+          </div>
+        </div>
+        <div class="friend-actions">
+          <button class="btn secondary" ${isB ? "disabled" : ""} onclick="openChatWith('${esc(f.id)}')">Chat</button>
+          <button class="btn secondary btn-more" onclick="toggleFriendMenu('${esc(f.id)}')">⋯</button>
+        </div>
+        <div id="fmenu_${esc(f.id)}" class="friend-menu hidden">
+          <button class="btn secondary" style="margin:0;padding:6px 10px;font-size:12px" onclick="unfriend('${esc(f.id)}')">Unfriend</button>
+          <button class="btn secondary" style="margin:0;padding:6px 10px;font-size:12px" onclick="toggleBlock('${esc(f.id)}')">${isB ? "Unblock" : "Block"}</button>
+        </div>
+      </div>
+    `;
   }).join("");
+
   $("friendsList").innerHTML = (incomingHtml + rowsHtml) || `<p class="muted">No friends yet.</p>`;
 }
 
@@ -1044,41 +1063,40 @@ function updateChatPeerHeader() {
   const fid = $("chatFriendSelect")?.value;
   const peer = supaFriends.find(f => String(f.id) === String(fid));
   const av = $("chatPeerAvatar");
-  const st = $("chatPeerStatus");
+  const dot = $("chatPeerDot");
+  const nameEl = $("chatPeerName");
+  const subEl = $("chatPeerSub");
+
   if (av) {
     if (peer?.avatar_data) {
-      av.outerHTML = `<img id="chatPeerAvatar" class="msg-avatar" src="${esc(peer.avatar_data)}" alt="${esc(peer.name)}">`;
+      av.outerHTML = `<img id="chatPeerAvatar" class="chat-peer-avatar" src="${esc(peer.avatar_data)}" alt="${esc(peer.name)}">`;
     } else {
-      av.outerHTML = `<div id="chatPeerAvatar" class="msg-avatar">${esc(initials(peer?.name || "?"))}</div>`;
+      av.outerHTML = `<div id="chatPeerAvatar" class="chat-peer-avatar">${esc(initials(peer?.name || "?"))}</div>`;
     }
   }
-  if (st) {
-    const online = isFriendOnline(peer);
-    st.className = `status-pill-inline ${online ? "online" : "offline"}`;
-    st.textContent = peer ? (online ? "● Online" : "○ Offline") : "○ Offline";
+  const online = isFriendOnline(peer);
+  if (dot) dot.className = `online-dot ${online ? "is-online" : ""}`;
+  if (nameEl) nameEl.textContent = peer ? peer.name : "Select a friend";
+  if (subEl) {
+    const statusTxt = peer ? (online ? "● Online" : "○ Offline") : "○ Offline";
+    const extra = peer?.email ? ` · ${peer.email}` : "";
+    subEl.textContent = statusTxt + extra;
+    subEl.style.color = online ? "#22c55e" : "var(--muted)";
   }
 }
 
-function onChatPeerChanged() {
-  updateChatPeerHeader();
-  renderChatThread();
-}
+function onChatPeerChanged() { updateChatPeerHeader(); renderChatThread(); }
 
 async function renderFriendsPage() {
   const sel = $("chatFriendSelect");
   const prev = sel?.value || "";
-
   renderFriendsListOnly();
   setupPresenceChannel();
-
   await loadFriendsFromSupabase();
   renderFriendsListOnly();
 
-  if (($("friendSearchInput")?.value || "").trim()) {
-    await renderFriendSearch();
-  } else if ($("friendSearchResults")) {
-    $("friendSearchResults").innerHTML = `<p class="muted" style="font-size:13px">Search by name or email to add real friends.</p>`;
-  }
+  if (($("friendSearchInput")?.value || "").trim()) await renderFriendSearch();
+  else if ($("friendSearchResults")) $("friendSearchResults").innerHTML = `<p class="muted" style="font-size:13px">Search by name or email to add real friends.</p>`;
 
   if (sel) {
     const avail = supaFriends.filter(f => f.status === "accepted");
@@ -1140,9 +1158,7 @@ function handleChatTyping() {
   if (val) typingFallbackTimer = setTimeout(() => sendTypingBroadcast(false), 2200);
 }
 
-function formatShortTime(iso) {
-  try { return new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }); } catch { return ""; }
-}
+function formatShortTime(iso) { try { return new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }); } catch { return ""; } }
 
 async function renderChatThread() {
   const fid = $("chatFriendSelect")?.value, box = $("chatThread");
@@ -1153,12 +1169,9 @@ async function renderChatThread() {
   const peer = supaFriends.find(f => String(f.id) === String(fid));
   const myId = String(user.id), targetId = String(fid);
 
-  const { data: rows, error } = await db
-    .from("direct_messages")
-    .select("*")
+  const { data: rows, error } = await db.from("direct_messages").select("*")
     .or(`and(sender_id.eq.${myId},receiver_id.eq.${targetId}),and(sender_id.eq.${targetId},receiver_id.eq.${myId})`)
-    .order("created_at", { ascending: true })
-    .limit(100);
+    .order("created_at", { ascending: true }).limit(100);
 
   if (error) return (box.innerHTML = `<p class="muted">Chat error: ${esc(error.message)}</p>`);
 
@@ -1183,9 +1196,7 @@ async function sendChat() {
     mediaUrl = await new Promise((resolve, reject) => { const r = new FileReader(); r.onload = () => resolve(r.result); r.onerror = reject; r.readAsDataURL(file); });
   }
   const basePayload = { sender_id: user.id, receiver_id: fid, body: textMsg, media_url: mediaUrl, media_type: mediaType, media_expires_at: mediaExpiresAt };
-  let res = dmSupportsRecipientCol === false
-    ? await db.from("direct_messages").insert(basePayload)
-    : await db.from("direct_messages").insert({ ...basePayload, recipient_id: fid });
+  let res = dmSupportsRecipientCol === false ? await db.from("direct_messages").insert(basePayload) : await db.from("direct_messages").insert({ ...basePayload, recipient_id: fid });
   if (res.error && /recipient_id/i.test(res.error.message)) { dmSupportsRecipientCol = false; res = await db.from("direct_messages").insert(basePayload); }
   if (res.error) return alert("Send failed: " + res.error.message);
   $("chatText").value = ""; $("chatMediaFile").value = ""; $("chatMediaName").textContent = "No file";
@@ -1272,34 +1283,25 @@ function setChatTheme(name) {
 function setFontSize(size) { document.documentElement.setAttribute("data-fs", size || "md"); data.ui_fs = size || "md"; document.querySelectorAll(".fs-btn").forEach(b => b.classList.toggle("active", b.dataset.fs === data.ui_fs)); localStorage.setItem("mg_ui_fs", data.ui_fs); }
 function renderSettings() { setTheme(data.ui_theme); setChatTheme(data.chat_theme); setFontSize(data.ui_fs); }
 
-function dataSignature(d) {
-  const { last_seen, ...rest } = d || {};
-  return JSON.stringify(rest);
-}
+function dataSignature(d) { const { last_seen, ...rest } = d || {}; return JSON.stringify(rest); }
 
 async function saveUserData(forceRemote = false) {
   if (!user) return;
   data.last_seen = new Date().toISOString();
   try { localStorage.setItem("mg_user_data_" + user.id, JSON.stringify(data)); } catch {}
-
   const sig = dataSignature(data);
   if (!forceRemote && sig === lastSavedSignature) return;
-
   try {
     const { data: existing } = await db.from("user_data").select("data").eq("user_id", user.id).maybeSingle();
     const remote = existing?.data || {};
     const remoteNote = String(remote.owner_note ?? remote.owner_value ?? remote.admin_note ?? "").trim();
     const remoteFp = getOwnerNoteFingerprint(remote);
-
     const payloadData = { ...data };
     if (remoteNote && remoteFp !== String(data.dismissed_owner_note || "").trim()) {
       payloadData.owner_note = remoteNote;
       if (remote.owner_note_id != null) payloadData.owner_note_id = remote.owner_note_id;
     }
-
-    await db.from("user_data").upsert({
-      user_id: user.id, email: user.email, data: payloadData, updated_at: new Date().toISOString()
-    });
+    await db.from("user_data").upsert({ user_id: user.id, email: user.email, data: payloadData, updated_at: new Date().toISOString() });
     lastSavedSignature = dataSignature(payloadData);
   } catch (e) { console.warn(e); }
 }
@@ -1314,7 +1316,6 @@ function startHeartbeat() {
   setTimeout(() => saveUserData(true), 1500);
   clearInterval(presenceTimer);
   presenceTimer = setInterval(() => { if (user) saveUserData(true); }, 60000);
-
   clearInterval(ownerNoticeTimer);
   ownerNoticeTimer = setInterval(() => { if (user) pollOwnerNotice(); }, 10000);
 }
@@ -1332,22 +1333,12 @@ function showApp() {
 function showAppLocked() { data.access_locked = true; showApp(); page("home"); }
 
 async function afterLogin() {
-  try {
-    const local = localStorage.getItem("mg_user_data_" + user.id);
-    if (local) data = { ...data, ...JSON.parse(local) };
-  } catch {}
-
-  if (data.survey_done) {
-    showApp();
-  }
-
+  try { const local = localStorage.getItem("mg_user_data_" + user.id); if (local) data = { ...data, ...JSON.parse(local) }; } catch {}
+  if (data.survey_done) showApp();
   await loadUserData();
   lastSavedSignature = dataSignature(data);
-
   if (!data.survey_done) showSurvey();
-  else {
-    renderLockControls(); renderOwnerNotice(); renderPaths(); renderProfile(); renderPremiumBox();
-  }
+  else { renderLockControls(); renderOwnerNotice(); renderPaths(); renderProfile(); renderPremiumBox(); }
 }
 
 async function signUp() { const { error } = await db.auth.signUp({ email: $("email").value.trim(), password: $("password").value }); $("authMsg").textContent = error ? error.message : "Account created. Log in now."; }
