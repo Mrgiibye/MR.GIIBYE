@@ -153,17 +153,22 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .rank-chip { display: inline-flex; align-items: center; border: 1px solid var(--accent); color: var(--accent-2); border-radius: 999px; padding: 3px 10px; font-size: 11px; font-weight: 700; }
 
 .profile-showcase-card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; margin-bottom: 12px; }
-.profile-banner-box { height: 135px; background: linear-gradient(135deg, #1a1710 0%, #09090b 55%, var(--glow)); overflow: hidden; }
+.profile-banner-box { position: relative; height: 135px; background: linear-gradient(135deg, #1a1710 0%, #09090b 55%, var(--glow)); overflow: hidden; }
 @media (min-width: 960px) { .profile-banner-box { height: 210px; } }
-.profile-banner-box img, .profile-banner-box video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.profile-banner-box img, .profile-banner-box video { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
 .profile-card-body { padding: 14px; }
-.profile-card-top-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; margin-top: -38px; margin-bottom: 10px; }
+.profile-card-top-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; margin-top: -38px; margin-bottom: 10px; position: relative; z-index: 3; }
 .profile-avatar { width: 68px; height: 68px; border-radius: 50%; border: 3px solid var(--accent); object-fit: cover; background: #141418; }
 @media (min-width: 960px) { .profile-avatar { width: 84px; height: 84px; } }
 .profile-avatar.placeholder { display: flex; align-items: center; justify-content: center; font-family: var(--display); font-weight: 800; font-size: 20px; color: var(--accent-2); }
 .profile-status-pill { background: rgba(10,10,14,0.85); border: 1px solid var(--accent); border-radius: 999px; padding: 4px 11px; font-size: 11.5px; font-weight: 700; color: var(--accent-2); }
 .interest-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .interest-pills span { font-size: 11px; font-weight: 700; border: 1px solid var(--line); border-radius: 999px; padding: 3px 9px; color: #dcdce4; }
+
+.banner-drag-stage { touch-action: none; cursor: grab; user-select: none; }
+.banner-drag-stage.is-dragging { cursor: grabbing; }
+.banner-toolbar { position: absolute; right: 8px; bottom: 8px; z-index: 5; display: flex; gap: 6px; }
+.banner-tool-btn { background: rgba(9, 9, 13, 0.86); border: 1px solid var(--accent); color: var(--accent-2); border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 700; cursor: pointer; }
 
 .file-picker { display: flex; align-items: center; gap: 10px; margin: 8px 0 10px; flex-wrap: wrap; }
 .file-choose-btn { display: inline-block; background: #16161c; border: 1px solid var(--line); border-radius: 10px; padding: 8px 13px; font-weight: 700; font-size: 12.5px; cursor: pointer; }
@@ -198,9 +203,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .chat-peer-showcase { background: #0b0b0e; border: 1px solid #282830; border-radius: 14px; overflow: hidden; width: 100%; }
 .chat-peer-banner { height: 96px; background: linear-gradient(135deg, #1a1710 0%, #09090b 55%, var(--glow)); overflow: hidden; position: relative; }
 @media (min-width: 960px) { .chat-peer-banner { height: 132px; } }
-.chat-peer-banner img, .chat-peer-banner video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.chat-peer-banner img, .chat-peer-banner video { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
 .chat-peer-body { padding: 0 12px 12px; }
-.chat-peer-top-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; margin-top: -28px; margin-bottom: 6px; position: relative; z-index: 2; }
+.chat-peer-top-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; margin-top: -28px; margin-bottom: 6px; position: relative; z-index: 3; }
 .chat-peer-avatar-wrap { position: relative; width: 56px; height: 56px; flex-shrink: 0; }
 .chat-peer-avatar { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; border: 2.5px solid var(--accent); background: #141419; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px; color: var(--accent-2); }
 .chat-peer-showcase .online-dot { width: 13px; height: 13px; right: 1px; bottom: 1px; }
@@ -381,7 +386,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
       </div>
       <div id="ownerNoticeBanner" class="notice-banner hidden">
         <div id="ownerNoticeText" class="admin-notice-text"></div>
-        <button class="btn secondary" style="width:auto;margin:0;padding:8px 14px;font-size:13px" onclick="dismissOwnerNotice()">Xóa</button>
+        <button class="btn secondary" style="width:auto;margin:0;padding:8px 14px;font-size:13px" onclick="dismissOwnerNotice()">Dismiss</button>
       </div>
       <div class="hero">
         <h2>Learn real ways to make money online.</h2>
@@ -500,7 +505,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
         <div class="panel">
           <div class="chat-header-bar">
             <div class="chat-peer-showcase" id="chatPeerCard">
-              <div class="chat-peer-banner" id="chatPeerBanner"></div>
+              <div class="chat-peer-banner banner-drag-stage" id="chatPeerBanner" data-target="peer"></div>
               <div class="chat-peer-body">
                 <div class="chat-peer-top-row">
                   <div class="chat-peer-avatar-wrap">
@@ -517,8 +522,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
               </div>
             </div>
             <div class="chat-toolbar-row">
-              <span class="muted" style="font-size:12px">Photos &amp; videos auto-expire after <b>24h</b></span>
-              <div class="chat-color-row" title="Màu giao diện khung chat">
+              <span class="muted" style="font-size:12px">Drag banners to reframe · Photos &amp; videos expire after <b>24h</b></span>
+              <div class="chat-color-row" title="Chat theme color">
                 <button type="button" class="chat-color-dot" data-ct="sky" style="background:#7dd3fc" onclick="setChatTheme('sky')" aria-label="Sky"></button>
                 <button type="button" class="chat-color-dot" data-ct="gold" style="background:#d4af37" onclick="setChatTheme('gold')" aria-label="Gold"></button>
                 <button type="button" class="chat-color-dot" data-ct="emerald" style="background:#34d399" onclick="setChatTheme('emerald')" aria-label="Emerald"></button>
@@ -530,7 +535,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
           <select id="chatFriendSelect" onchange="onChatPeerChanged()"></select>
           <div class="chat-thread" id="chatThread"></div>
           <div id="chatTypingIndicator" class="typing-indicator"></div>
-          <textarea id="chatText" maxlength="500" placeholder="Tin nhắn..." oninput="handleChatTyping()"></textarea>
+          <textarea id="chatText" maxlength="500" placeholder="Message..." oninput="handleChatTyping()"></textarea>
           <input id="chatMediaFile" class="file-input-hidden" type="file" accept="image/*,video/mp4,video/webm" onchange="syncFileName('chatMediaFile','chatMediaName')">
           <div class="file-picker">
             <label for="chatMediaFile" class="file-choose-btn">Photo / Video (24h)</label>
@@ -674,7 +679,12 @@ const MEDIA_BUCKET = "avatars";
 const MAX_VIDEO_BYTES = 12 * 1024 * 1024;
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 
-const MEDIA_KEY = "mg_media_items_v1", WINS_KEY = "mg_wins_v1", HELP_KEY = "mg_help_v1", NOTIF_READ_KEY = "mg_notif_read_v1_", FRIEND_PROFILES_KEY = "mg_friend_profiles_v1";
+const MEDIA_KEY = "mg_media_items_v1";
+const WINS_KEY = "mg_wins_v1";
+const HELP_KEY = "mg_help_v1";
+const NOTIF_READ_KEY = "mg_notif_read_v1_";
+const FRIEND_PROFILES_KEY = "mg_friend_profiles_v1";
+const PEER_BANNER_POS_KEY = "mg_peer_banner_pos_v1";
 
 let user = null;
 let data = {
@@ -682,7 +692,8 @@ let data = {
   ui_theme: "gold", ui_fs: "md", chat_theme: "gold",
   pro_active: false, creator_pro: false, pro_until: null, pro_plan: null,
   owner_note: "", owner_note_id: null, dismissed_owner_note: "", starred_under18: false,
-  avatar_data: "", banner_url: "", banner_data: "", banner_type: "image", last_seen: null
+  avatar_data: "", banner_url: "", banner_data: "", banner_type: "image",
+  banner_pos_x: 50, banner_pos_y: 50, last_seen: null
 };
 
 let remoteMediaCache = [];
@@ -707,7 +718,9 @@ let typingClearTimer = null;
 let typingFallbackTimer = null;
 let lastTypingSentAt = 0;
 
-const MONEY_KEYWORDS = ["money", "income", "profit", "revenue", "client", "gig", "order", "sale", "sales", "offer", "payout", "earn", "roi", "trade", "trading", "kiếm tiền", "chốt đơn", "lãi", "doanh thu", "khách"];
+let activeBannerDrag = null;
+
+const MONEY_KEYWORDS = ["money", "income", "profit", "revenue", "client", "gig", "order", "sale", "sales", "offer", "payout", "earn", "roi", "trade", "trading"];
 
 const PATHS = [
   { id: "fiverr", title: "Fiverr / Freelance", desc: "Sell one measurable skill. Fastest path to your first online dollar with $0 ad spend.", mentorIntro: "Class 1 — Why beginners fail at freelancing: they sell 'video editing' instead of '3 retention-cut TikToks in 24h'.", mechanics: "Open Seller account -> Gigs -> Create a New Gig.", tools: ["CapCut / DaVinci Resolve", "Google Drive samples", "Delivery checklist"], mathExample: "Base Gig $25 -> Net ~$20.", script: "Outreach DM template.", drill7Days: ["Day 1–2: Pick niche.", "Day 3–4: Publish Gig.", "Day 5–7: Send pitches."], mistakes: ["Too many gigs."] },
@@ -722,7 +735,7 @@ const ALLOWED_COURSE_TAGS = ["trading", "dropshipping", "shopify", "fiverr", "re
 const TAG_LABELS = { trading: "Trading", dropshipping: "Dropshipping", shopify: "Shopify", fiverr: "Fiverr / Freelance", resell: "Buy & Resell", content: "Content → Offers" };
 const surveyState = { age: "", family: "", warrior: "", interests: [], refused: false };
 const $ = id => document.getElementById(id);
-const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const initials = name => (String(name || "M").trim()[0] || "M").toUpperCase();
 
 const isSurveyUnder18 = () => surveyState.age === "under16" || surveyState.age === "16-17";
@@ -741,6 +754,117 @@ function writeFriendProfileCache(cache) {
     localStorage.setItem(FRIEND_PROFILES_KEY, JSON.stringify(slim));
   } catch {}
 }
+
+function readPeerBannerPosMap() { try { return JSON.parse(localStorage.getItem(PEER_BANNER_POS_KEY) || "{}"); } catch { return {}; } }
+function writePeerBannerPosMap(map) { try { localStorage.setItem(PEER_BANNER_POS_KEY, JSON.stringify(map || {})); } catch {} }
+
+function getPeerBannerPos(peerId) {
+  if (!peerId) return { x: 50, y: 50 };
+  const map = readPeerBannerPosMap();
+  const p = map[String(peerId)];
+  return {
+    x: Number.isFinite(Number(p?.x)) ? Number(p.x) : 50,
+    y: Number.isFinite(Number(p?.y)) ? Number(p.y) : 50
+  };
+}
+
+function applyBannerMediaPosition(stageEl, x, y) {
+  if (!stageEl) return;
+  const media = stageEl.querySelector("img, video");
+  if (!media) return;
+  const cx = Math.max(0, Math.min(100, Number(x) || 50));
+  const cy = Math.max(0, Math.min(100, Number(y) || 50));
+  media.style.objectPosition = `${cx}% ${cy}%`;
+  stageEl.dataset.posX = String(cx);
+  stageEl.dataset.posY = String(cy);
+}
+
+function resetBannerPos(target) {
+  if (target === "self") {
+    data.banner_pos_x = 50;
+    data.banner_pos_y = 50;
+    applyBannerMediaPosition($("myBannerStage"), 50, 50);
+    saveUserData(true);
+    setProfileMsg("Banner position reset to center.");
+  } else {
+    const fid = $("chatFriendSelect")?.value;
+    if (!fid) return;
+    const map = readPeerBannerPosMap();
+    map[String(fid)] = { x: 50, y: 50 };
+    writePeerBannerPosMap(map);
+    applyBannerMediaPosition($("chatPeerBanner"), 50, 50);
+  }
+}
+
+function bindBannerDragEvents() {
+  document.addEventListener("pointerdown", (e) => {
+    if (e.target.closest(".banner-tool-btn")) return;
+    const stage = e.target.closest(".banner-drag-stage");
+    if (!stage || !stage.querySelector("img, video")) return;
+
+    const target = stage.dataset.target;
+    const peerId = target === "peer" ? $("chatFriendSelect")?.value : null;
+    if (target === "peer" && !peerId) return;
+
+    const startX = Number(stage.dataset.posX ?? (target === "self" ? (data.banner_pos_x ?? 50) : getPeerBannerPos(peerId).x));
+    const startY = Number(stage.dataset.posY ?? (target === "self" ? (data.banner_pos_y ?? 50) : getPeerBannerPos(peerId).y));
+
+    activeBannerDrag = {
+      stage,
+      target,
+      peerId,
+      pointerId: e.pointerId,
+      clientX: e.clientX,
+      clientY: e.clientY,
+      posX: startX,
+      posY: startY
+    };
+    stage.classList.add("is-dragging");
+    stage.setPointerCapture?.(e.pointerId);
+  });
+
+  document.addEventListener("pointermove", (e) => {
+    if (!activeBannerDrag || e.pointerId !== activeBannerDrag.pointerId) return;
+    const rect = activeBannerDrag.stage.getBoundingClientRect();
+    const dx = e.clientX - activeBannerDrag.clientX;
+    const dy = e.clientY - activeBannerDrag.clientY;
+    const sensitivityX = Math.max(rect.width, 240);
+    const sensitivityY = Math.max(rect.height, 120);
+
+    const nextX = Math.max(0, Math.min(100, activeBannerDrag.posX - (dx / sensitivityX) * 100));
+    const nextY = Math.max(0, Math.min(100, activeBannerDrag.posY - (dy / sensitivityY) * 100));
+
+    activeBannerDrag.posX = nextX;
+    activeBannerDrag.posY = nextY;
+    applyBannerMediaPosition(activeBannerDrag.stage, nextX, nextY);
+  });
+
+  const finishDrag = (e) => {
+    if (!activeBannerDrag || (e && e.pointerId !== activeBannerDrag.pointerId)) return;
+    const d = activeBannerDrag;
+    activeBannerDrag = null;
+    d.stage.classList.remove("is-dragging");
+
+    const rx = Math.round(d.posX);
+    const ry = Math.round(d.posY);
+    applyBannerMediaPosition(d.stage, rx, ry);
+
+    if (d.target === "self") {
+      data.banner_pos_x = rx;
+      data.banner_pos_y = ry;
+      saveUserData(true);
+      setProfileMsg(`Banner position saved (${rx}%, ${ry}%).`);
+    } else if (d.peerId) {
+      const map = readPeerBannerPosMap();
+      map[String(d.peerId)] = { x: rx, y: ry };
+      writePeerBannerPosMap(map);
+    }
+  };
+
+  document.addEventListener("pointerup", finishDrag);
+  document.addEventListener("pointercancel", finishDrag);
+}
+bindBannerDragEvents();
 
 function resetSurveyUI() { surveyState.age = ""; surveyState.family = ""; surveyState.warrior = ""; surveyState.interests = []; surveyState.refused = false; document.querySelectorAll("#survey .chip").forEach(c => c.classList.remove("active")); showStep("stepAge"); }
 function comeBackToSurvey() { resetSurveyUI(); $("auth").classList.add("hidden"); $("app").classList.add("hidden"); $("survey").classList.remove("hidden"); }
@@ -1194,9 +1318,12 @@ function updateChatPeerHeader() {
   const bannerSrc = peer?.banner_url || peer?.banner_data || "";
   if (bannerEl) {
     if (bannerSrc) {
-      bannerEl.innerHTML = peer.banner_type === "video"
+      const pos = getPeerBannerPos(peer?.id);
+      const mediaHtml = peer.banner_type === "video"
         ? `<video src="${esc(bannerSrc)}" autoplay muted loop playsinline></video>`
         : `<img src="${esc(bannerSrc)}" alt="${esc(peer.name)}">`;
+      bannerEl.innerHTML = `${mediaHtml}<div class="banner-toolbar"><button type="button" class="banner-tool-btn" onclick="resetBannerPos('peer')">Reset</button></div>`;
+      applyBannerMediaPosition(bannerEl, pos.x, pos.y);
     } else {
       bannerEl.innerHTML = "";
     }
@@ -1490,8 +1617,10 @@ async function onBannerPicked() {
     data.banner_url = url;
     data.banner_data = url;
     data.banner_type = isVid ? "video" : "image";
+    data.banner_pos_x = 50;
+    data.banner_pos_y = 50;
     renderProfilePreview();
-    setProfileMsg("Banner uploaded. Click Save Profile to confirm.");
+    setProfileMsg("Banner uploaded. Drag to reframe, then click Save Profile.");
   } catch (e) {
     if (isVid || f.size > 900 * 1024) {
       setProfileMsg("Could not save banner (check 'avatars' bucket & RLS): " + (e.message || e), true);
@@ -1505,6 +1634,8 @@ async function onBannerPicked() {
     });
     data.banner_url = data.banner_data;
     data.banner_type = "image";
+    data.banner_pos_x = 50;
+    data.banner_pos_y = 50;
     renderProfilePreview();
     setProfileMsg("Storage upload failed (" + (e.message || e) + "), saved small image locally.", true);
   }
@@ -1512,12 +1643,34 @@ async function onBannerPicked() {
 
 function renderProfilePreview() {
   const box = $("profileLivePreviewCard"); if (!box) return;
-  const name = ($("displayName")?.value ?? data.name) || user?.email?.split("@")[0] || "Member", status = ($("customStatusInput")?.value ?? data.custom_status) || "Ready to build", bio = ($("bio")?.value ?? data.bio) || "Serious about making money online.";
+  const name = ($("displayName")?.value ?? data.name) || user?.email?.split("@")[0] || "Member";
+  const status = ($("customStatusInput")?.value ?? data.custom_status) || "Ready to build";
+  const bio = ($("bio")?.value ?? data.bio) || "Serious about making money online.";
   const bannerSrc = data.banner_url || data.banner_data || "";
-  const banner = data.banner_type === "video" && bannerSrc ? `<video src="${esc(bannerSrc)}" autoplay muted loop playsinline></video>` : (bannerSrc ? `<img src="${esc(bannerSrc)}" alt="Banner">` : "");
-  const avatar = data.avatar_data ? `<img class="profile-avatar" src="${esc(data.avatar_data)}" alt="Avatar">` : `<div class="profile-avatar placeholder">${esc(initials(name))}</div>`;
-  box.innerHTML = `<div class="profile-showcase-card"><div class="profile-banner-box">${banner}</div><div class="profile-card-body"><div class="profile-card-top-row">${avatar}<span class="profile-status-pill">${esc(status)}</span></div><h3>${esc(name)} <span class="rank-chip">${hasCreatorPro() ? "CREATOR PRO" : (hasActivePro() ? "PRO" : "Member")}</span></h3><p class="muted" style="margin-top:6px">${esc(bio)}</p><div class="interest-pills">${(data.survey?.interests || []).map(i => `<span>${esc(i)}</span>`).join("")}</div></div></div>`;
+  const mediaHtml = data.banner_type === "video" && bannerSrc
+    ? `<video src="${esc(bannerSrc)}" autoplay muted loop playsinline></video>`
+    : (bannerSrc ? `<img src="${esc(bannerSrc)}" alt="Banner">` : "");
+  const toolbarHtml = bannerSrc
+    ? `<div class="banner-toolbar"><button type="button" class="banner-tool-btn" onclick="resetBannerPos('self')">Reset</button></div>`
+    : "";
+  const avatar = data.avatar_data
+    ? `<img class="profile-avatar" src="${esc(data.avatar_data)}" alt="Avatar">`
+    : `<div class="profile-avatar placeholder">${esc(initials(name))}</div>`;
+
+  box.innerHTML = `
+    <div class="profile-showcase-card">
+      <div class="profile-banner-box banner-drag-stage" id="myBannerStage" data-target="self">${mediaHtml}${toolbarHtml}</div>
+      <div class="profile-card-body">
+        <div class="profile-card-top-row">${avatar}<span class="profile-status-pill">${esc(status)}</span></div>
+        <h3>${esc(name)} <span class="rank-chip">${hasCreatorPro() ? "CREATOR PRO" : (hasActivePro() ? "PRO" : "Member")}</span></h3>
+        <p class="muted" style="margin-top:6px">${esc(bio)}</p>
+        <div class="interest-pills">${(data.survey?.interests || []).map(i => `<span>${esc(i)}</span>`).join("")}</div>
+      </div>
+    </div>
+  `;
+  applyBannerMediaPosition($("myBannerStage"), data.banner_pos_x ?? 50, data.banner_pos_y ?? 50);
 }
+
 function renderProfile() {
   if ($("displayName")) $("displayName").value = data.name || "";
   if ($("customStatusInput")) $("customStatusInput").value = data.custom_status || "";
@@ -1526,6 +1679,7 @@ function renderProfile() {
   if ($("profileSurveyBox")) $("profileSurveyBox").innerHTML = `Age: <b>${esc(s.age||"—")}</b> · Parent support: <b>${esc(s.family||"—")}</b> · Rate: <b>${getsUnder18NoSupportYearly() ? "$1/year" : "$1/month"}</b> · Interests: <b>${esc((s.interests||[]).join(", ")||"—")}</b>`;
   renderProfilePreview();
 }
+
 async function saveProfile() {
   data.name = ($("displayName")?.value || "").trim();
   data.custom_status = ($("customStatusInput")?.value || "").trim();
