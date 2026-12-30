@@ -153,8 +153,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .rank-chip { display: inline-flex; align-items: center; border: 1px solid var(--accent); color: var(--accent-2); border-radius: 999px; padding: 3px 10px; font-size: 11px; font-weight: 700; }
 
 .profile-showcase-card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; margin-bottom: 12px; }
-.profile-banner-box { position: relative; height: 135px; background: linear-gradient(135deg, #1a1710 0%, #09090b 55%, var(--glow)); overflow: hidden; }
-@media (min-width: 960px) { .profile-banner-box { height: 210px; } }
+.profile-banner-box { position: relative; height: 170px; min-height: 120px; max-height: 460px; background: linear-gradient(135deg, #1a1710 0%, #09090b 55%, var(--glow)); overflow: hidden; }
+@media (min-width: 960px) { .profile-banner-box { height: 220px; } }
 .profile-banner-box img, .profile-banner-box video { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
 .profile-card-body { padding: 14px; }
 .profile-card-top-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; margin-top: -38px; margin-bottom: 10px; position: relative; z-index: 3; }
@@ -165,10 +165,14 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .interest-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .interest-pills span { font-size: 11px; font-weight: 700; border: 1px solid var(--line); border-radius: 999px; padding: 3px 9px; color: #dcdce4; }
 
-.banner-drag-stage { touch-action: none; cursor: grab; user-select: none; }
-.banner-drag-stage.is-dragging { cursor: grabbing; }
-.banner-toolbar { position: absolute; right: 8px; bottom: 8px; z-index: 5; display: flex; gap: 6px; }
-.banner-tool-btn { background: rgba(9, 9, 13, 0.86); border: 1px solid var(--accent); color: var(--accent-2); border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 700; cursor: pointer; }
+.banner-resize-handle {
+  position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%); z-index: 6;
+  width: 56px; height: 11px; border-radius: 999px;
+  background: rgba(9, 9, 13, 0.88); border: 1px solid var(--accent);
+  cursor: ns-resize; touch-action: none;
+}
+.banner-toolbar { position: absolute; right: 8px; bottom: 8px; z-index: 6; display: flex; gap: 6px; }
+.banner-tool-btn { background: rgba(9, 9, 13, 0.88); border: 1px solid var(--accent); color: var(--accent-2); border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 700; cursor: pointer; }
 
 .file-picker { display: flex; align-items: center; gap: 10px; margin: 8px 0 10px; flex-wrap: wrap; }
 .file-choose-btn { display: inline-block; background: #16161c; border: 1px solid var(--line); border-radius: 10px; padding: 8px 13px; font-weight: 700; font-size: 12.5px; cursor: pointer; }
@@ -201,8 +205,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 .chat-header-bar { display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px; }
 .chat-peer-showcase { background: #0b0b0e; border: 1px solid #282830; border-radius: 14px; overflow: hidden; width: 100%; }
-.chat-peer-banner { height: 96px; background: linear-gradient(135deg, #1a1710 0%, #09090b 55%, var(--glow)); overflow: hidden; position: relative; }
-@media (min-width: 960px) { .chat-peer-banner { height: 132px; } }
+.chat-peer-banner { position: relative; height: 110px; min-height: 96px; max-height: 360px; background: linear-gradient(135deg, #1a1710 0%, #09090b 55%, var(--glow)); overflow: hidden; }
+@media (min-width: 960px) { .chat-peer-banner { height: 150px; } }
 .chat-peer-banner img, .chat-peer-banner video { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
 .chat-peer-body { padding: 0 12px 12px; }
 .chat-peer-top-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; margin-top: -28px; margin-bottom: 6px; position: relative; z-index: 3; }
@@ -505,7 +509,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
         <div class="panel">
           <div class="chat-header-bar">
             <div class="chat-peer-showcase" id="chatPeerCard">
-              <div class="chat-peer-banner banner-drag-stage" id="chatPeerBanner" data-target="peer"></div>
+              <div class="chat-peer-banner" id="chatPeerBanner"></div>
               <div class="chat-peer-body">
                 <div class="chat-peer-top-row">
                   <div class="chat-peer-avatar-wrap">
@@ -522,7 +526,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
               </div>
             </div>
             <div class="chat-toolbar-row">
-              <span class="muted" style="font-size:12px">Drag banners to reframe · Photos &amp; videos expire after <b>24h</b></span>
+              <span class="muted" style="font-size:12px">Drag bottom bar to resize banners · Photos &amp; videos expire after <b>24h</b></span>
               <div class="chat-color-row" title="Chat theme color">
                 <button type="button" class="chat-color-dot" data-ct="sky" style="background:#7dd3fc" onclick="setChatTheme('sky')" aria-label="Sky"></button>
                 <button type="button" class="chat-color-dot" data-ct="gold" style="background:#d4af37" onclick="setChatTheme('gold')" aria-label="Gold"></button>
@@ -684,7 +688,7 @@ const WINS_KEY = "mg_wins_v1";
 const HELP_KEY = "mg_help_v1";
 const NOTIF_READ_KEY = "mg_notif_read_v1_";
 const FRIEND_PROFILES_KEY = "mg_friend_profiles_v1";
-const PEER_BANNER_POS_KEY = "mg_peer_banner_pos_v1";
+const PEER_BANNER_H_KEY = "mg_peer_banner_h_v1";
 
 let user = null;
 let data = {
@@ -693,7 +697,7 @@ let data = {
   pro_active: false, creator_pro: false, pro_until: null, pro_plan: null,
   owner_note: "", owner_note_id: null, dismissed_owner_note: "", starred_under18: false,
   avatar_data: "", banner_url: "", banner_data: "", banner_type: "image",
-  banner_pos_x: 50, banner_pos_y: 50, last_seen: null
+  banner_height: null, last_seen: null
 };
 
 let remoteMediaCache = [];
@@ -718,7 +722,7 @@ let typingClearTimer = null;
 let typingFallbackTimer = null;
 let lastTypingSentAt = 0;
 
-let activeBannerDrag = null;
+let activeBannerResize = null;
 
 const MONEY_KEYWORDS = ["money", "income", "profit", "revenue", "client", "gig", "order", "sale", "sales", "offer", "payout", "earn", "roi", "trade", "trading"];
 
@@ -755,116 +759,82 @@ function writeFriendProfileCache(cache) {
   } catch {}
 }
 
-function readPeerBannerPosMap() { try { return JSON.parse(localStorage.getItem(PEER_BANNER_POS_KEY) || "{}"); } catch { return {}; } }
-function writePeerBannerPosMap(map) { try { localStorage.setItem(PEER_BANNER_POS_KEY, JSON.stringify(map || {})); } catch {} }
+function readPeerBannerH() { try { return JSON.parse(localStorage.getItem(PEER_BANNER_H_KEY) || "{}"); } catch { return {}; } }
+function writePeerBannerH(map) { try { localStorage.setItem(PEER_BANNER_H_KEY, JSON.stringify(map || {})); } catch {} }
 
-function getPeerBannerPos(peerId) {
-  if (!peerId) return { x: 50, y: 50 };
-  const map = readPeerBannerPosMap();
-  const p = map[String(peerId)];
-  return {
-    x: Number.isFinite(Number(p?.x)) ? Number(p.x) : 50,
-    y: Number.isFinite(Number(p?.y)) ? Number(p.y) : 50
-  };
+function getDefaultSelfBannerHeight() { return window.innerWidth >= 960 ? 220 : 170; }
+function getDefaultPeerBannerHeight() { return window.innerWidth >= 960 ? 150 : 110; }
+
+function applyBannerHeight(el, px, min = 96, max = 460) {
+  if (!el) return;
+  const h = Math.max(min, Math.min(max, Number(px) || min));
+  el.style.height = `${h}px`;
+  el.dataset.height = String(h);
 }
 
-function applyBannerMediaPosition(stageEl, x, y) {
-  if (!stageEl) return;
-  const media = stageEl.querySelector("img, video");
-  if (!media) return;
-  const cx = Math.max(0, Math.min(100, Number(x) || 50));
-  const cy = Math.max(0, Math.min(100, Number(y) || 50));
-  media.style.objectPosition = `${cx}% ${cy}%`;
-  stageEl.dataset.posX = String(cx);
-  stageEl.dataset.posY = String(cy);
-}
-
-function resetBannerPos(target) {
+function resetBannerHeight(target) {
   if (target === "self") {
-    data.banner_pos_x = 50;
-    data.banner_pos_y = 50;
-    applyBannerMediaPosition($("myBannerStage"), 50, 50);
+    data.banner_height = getDefaultSelfBannerHeight();
+    applyBannerHeight($("myBannerStage"), data.banner_height, 120, 460);
     saveUserData(true);
-    setProfileMsg("Banner position reset to center.");
+    setProfileMsg("Banner height reset.");
   } else {
     const fid = $("chatFriendSelect")?.value;
     if (!fid) return;
-    const map = readPeerBannerPosMap();
-    map[String(fid)] = { x: 50, y: 50 };
-    writePeerBannerPosMap(map);
-    applyBannerMediaPosition($("chatPeerBanner"), 50, 50);
+    const map = readPeerBannerH();
+    delete map[String(fid)];
+    writePeerBannerH(map);
+    applyBannerHeight($("chatPeerBanner"), getDefaultPeerBannerHeight(), 96, 360);
   }
 }
 
-function bindBannerDragEvents() {
+function bindBannerResizeEvents() {
   document.addEventListener("pointerdown", (e) => {
-    if (e.target.closest(".banner-tool-btn")) return;
-    const stage = e.target.closest(".banner-drag-stage");
-    if (!stage || !stage.querySelector("img, video")) return;
-
-    const target = stage.dataset.target;
-    const peerId = target === "peer" ? $("chatFriendSelect")?.value : null;
-    if (target === "peer" && !peerId) return;
-
-    const startX = Number(stage.dataset.posX ?? (target === "self" ? (data.banner_pos_x ?? 50) : getPeerBannerPos(peerId).x));
-    const startY = Number(stage.dataset.posY ?? (target === "self" ? (data.banner_pos_y ?? 50) : getPeerBannerPos(peerId).y));
-
-    activeBannerDrag = {
+    const handle = e.target.closest(".banner-resize-handle");
+    if (!handle) return;
+    const stage = handle.closest(".profile-banner-box, .chat-peer-banner");
+    if (!stage) return;
+    e.preventDefault();
+    const isPeer = stage.id === "chatPeerBanner";
+    activeBannerResize = {
       stage,
-      target,
-      peerId,
+      isPeer,
+      peerId: isPeer ? $("chatFriendSelect")?.value : null,
       pointerId: e.pointerId,
-      clientX: e.clientX,
-      clientY: e.clientY,
-      posX: startX,
-      posY: startY
+      startY: e.clientY,
+      startH: stage.getBoundingClientRect().height,
+      min: isPeer ? 96 : 120,
+      max: isPeer ? 360 : 460
     };
-    stage.classList.add("is-dragging");
     stage.setPointerCapture?.(e.pointerId);
   });
 
   document.addEventListener("pointermove", (e) => {
-    if (!activeBannerDrag || e.pointerId !== activeBannerDrag.pointerId) return;
-    const rect = activeBannerDrag.stage.getBoundingClientRect();
-    const dx = e.clientX - activeBannerDrag.clientX;
-    const dy = e.clientY - activeBannerDrag.clientY;
-    const sensitivityX = Math.max(rect.width, 240);
-    const sensitivityY = Math.max(rect.height, 120);
-
-    const nextX = Math.max(0, Math.min(100, activeBannerDrag.posX - (dx / sensitivityX) * 100));
-    const nextY = Math.max(0, Math.min(100, activeBannerDrag.posY - (dy / sensitivityY) * 100));
-
-    activeBannerDrag.posX = nextX;
-    activeBannerDrag.posY = nextY;
-    applyBannerMediaPosition(activeBannerDrag.stage, nextX, nextY);
+    if (!activeBannerResize || e.pointerId !== activeBannerResize.pointerId) return;
+    const r = activeBannerResize;
+    applyBannerHeight(r.stage, r.startH + (e.clientY - r.startY), r.min, r.max);
   });
 
-  const finishDrag = (e) => {
-    if (!activeBannerDrag || (e && e.pointerId !== activeBannerDrag.pointerId)) return;
-    const d = activeBannerDrag;
-    activeBannerDrag = null;
-    d.stage.classList.remove("is-dragging");
-
-    const rx = Math.round(d.posX);
-    const ry = Math.round(d.posY);
-    applyBannerMediaPosition(d.stage, rx, ry);
-
-    if (d.target === "self") {
-      data.banner_pos_x = rx;
-      data.banner_pos_y = ry;
+  const stopResize = (e) => {
+    if (!activeBannerResize || (e && e.pointerId !== activeBannerResize.pointerId)) return;
+    const r = activeBannerResize;
+    activeBannerResize = null;
+    const finalH = Math.round(r.stage.getBoundingClientRect().height);
+    if (!r.isPeer) {
+      data.banner_height = finalH;
       saveUserData(true);
-      setProfileMsg(`Banner position saved (${rx}%, ${ry}%).`);
-    } else if (d.peerId) {
-      const map = readPeerBannerPosMap();
-      map[String(d.peerId)] = { x: rx, y: ry };
-      writePeerBannerPosMap(map);
+      setProfileMsg(`Banner height saved (${finalH}px).`);
+    } else if (r.peerId) {
+      const map = readPeerBannerH();
+      map[String(r.peerId)] = finalH;
+      writePeerBannerH(map);
     }
   };
 
-  document.addEventListener("pointerup", finishDrag);
-  document.addEventListener("pointercancel", finishDrag);
+  document.addEventListener("pointerup", stopResize);
+  document.addEventListener("pointercancel", stopResize);
 }
-bindBannerDragEvents();
+bindBannerResizeEvents();
 
 function resetSurveyUI() { surveyState.age = ""; surveyState.family = ""; surveyState.warrior = ""; surveyState.interests = []; surveyState.refused = false; document.querySelectorAll("#survey .chip").forEach(c => c.classList.remove("active")); showStep("stepAge"); }
 function comeBackToSurvey() { resetSurveyUI(); $("auth").classList.add("hidden"); $("app").classList.add("hidden"); $("survey").classList.remove("hidden"); }
@@ -1007,24 +977,12 @@ function syncMediaPublishGate() {
 async function fetchMediaCourses() {
   const localList = readLocalMedia();
   try {
-    const { data: rows, error } = await db
-      .from("media_courses")
-      .select("*")
-      .order("created_at", { ascending: false })
-      .limit(100);
-    if (error) {
-      console.warn("fetchMediaCourses error:", error.message);
-      remoteMediaCache = localList;
-      return localList;
-    }
+    const { data: rows, error } = await db.from("media_courses").select("*").order("created_at", { ascending: false }).limit(100);
+    if (error) { remoteMediaCache = localList; return localList; }
     remoteMediaCache = rows || [];
     writeLocalMedia(remoteMediaCache);
     return remoteMediaCache;
-  } catch (e) {
-    console.warn("fetchMediaCourses exception:", e);
-    remoteMediaCache = localList;
-    return localList;
-  }
+  } catch { remoteMediaCache = localList; return localList; }
 }
 
 async function renderMedia() {
@@ -1053,22 +1011,15 @@ async function publishMedia() {
   if (!title || !link || !ALLOWED_COURSE_TAGS.includes(category) || !summary) return ($("mediaPublishMsg").textContent = "Fill title, valid tag, link, and summary.");
   const item = { id: "m_" + Date.now(), title, category, category_label: TAG_LABELS[category], link, price, summary, author: data.name || user?.email?.split("@")[0] || "Member", author_id: user?.id || null };
   const { error } = await db.from("media_courses").insert(item);
-  if (error) {
-    const localList = readLocalMedia();
-    localList.unshift(item);
-    writeLocalMedia(localList);
-    $("mediaPublishMsg").textContent = "Saved locally (DB error: " + error.message + ")";
-  } else {
-    $("mediaPublishMsg").textContent = "Published under " + TAG_LABELS[category];
-  }
+  if (error) { const localList = readLocalMedia(); localList.unshift(item); writeLocalMedia(localList); $("mediaPublishMsg").textContent = "Saved locally (DB error: " + error.message + ")"; }
+  else { $("mediaPublishMsg").textContent = "Published under " + TAG_LABELS[category]; }
   $("mediaTitle").value = $("mediaLink").value = $("mediaPrice").value = $("mediaSummary").value = ""; $("mediaCategory").value = "";
   await renderMedia(); refreshNotifications();
 }
 
 async function deleteMedia(id) {
   await db.from("media_courses").delete().eq("id", id).eq("author_id", user?.id);
-  const next = readLocalMedia().filter(x => String(x.id) !== String(id));
-  writeLocalMedia(next);
+  writeLocalMedia(readLocalMedia().filter(x => String(x.id) !== String(id)));
   await renderMedia();
 }
 
@@ -1127,7 +1078,7 @@ async function loadFriendsFromSupabase() {
   if (error && /column/i.test(error.message)) {
     ({ data: rows, error } = await db.from("friendships").select("*").or(`user_one.eq.${myId},user_two.eq.${myId}`).limit(200));
   }
-  if (error) { console.warn("loadFriends error:", error.message); return; }
+  if (error) return;
 
   const seen = new Set();
   const mineRows = [];
@@ -1188,19 +1139,7 @@ async function loadFriendsFromSupabase() {
     const creatorPro = !!(d.creator_pro ?? cached.creator_pro);
     const proUntil = d.pro_until || cached.pro_until || null;
     const lastSeen = d.last_seen || prof?.updated_at || cached.last_seen || null;
-    return {
-      ...x, email, name,
-      avatar_data: avatarData,
-      banner_url: bannerUrl,
-      banner_data: bannerData,
-      banner_type: bannerType,
-      custom_status: customStatus,
-      bio,
-      pro_active: proActive,
-      creator_pro: creatorPro,
-      pro_until: proUntil,
-      last_seen: lastSeen
-    };
+    return { ...x, email, name, avatar_data: avatarData, banner_url: bannerUrl, banner_data: bannerData, banner_type: bannerType, custom_status: customStatus, bio, pro_active: proActive, creator_pro: creatorPro, pro_until: proUntil, last_seen: lastSeen };
   });
 }
 
@@ -1317,24 +1256,23 @@ function updateChatPeerHeader() {
 
   const bannerSrc = peer?.banner_url || peer?.banner_data || "";
   if (bannerEl) {
-    if (bannerSrc) {
-      const pos = getPeerBannerPos(peer?.id);
-      const mediaHtml = peer.banner_type === "video"
-        ? `<video src="${esc(bannerSrc)}" autoplay muted loop playsinline></video>`
-        : `<img src="${esc(bannerSrc)}" alt="${esc(peer.name)}">`;
-      bannerEl.innerHTML = `${mediaHtml}<div class="banner-toolbar"><button type="button" class="banner-tool-btn" onclick="resetBannerPos('peer')">Reset</button></div>`;
-      applyBannerMediaPosition(bannerEl, pos.x, pos.y);
-    } else {
-      bannerEl.innerHTML = "";
-    }
+    const savedH = peer?.id ? readPeerBannerH()[String(peer.id)] : null;
+    applyBannerHeight(bannerEl, savedH ?? getDefaultPeerBannerHeight(), 96, 360);
+    const mediaHtml = bannerSrc
+      ? (peer.banner_type === "video"
+          ? `<video src="${esc(bannerSrc)}" autoplay muted loop playsinline></video>`
+          : `<img src="${esc(bannerSrc)}" alt="${esc(peer.name)}">`)
+      : "";
+    const toolbarHtml = bannerSrc
+      ? `<div class="banner-toolbar"><button type="button" class="banner-tool-btn" onclick="resetBannerHeight('peer')">Reset</button></div>`
+      : "";
+    const handleHtml = peer ? `<div class="banner-resize-handle" title="Drag to resize banner"></div>` : "";
+    bannerEl.innerHTML = `${mediaHtml}${toolbarHtml}${handleHtml}`;
   }
 
   if (av) {
-    if (peer?.avatar_data) {
-      av.outerHTML = `<img id="chatPeerAvatar" class="chat-peer-avatar" src="${esc(peer.avatar_data)}" alt="${esc(peer.name)}">`;
-    } else {
-      av.outerHTML = `<div id="chatPeerAvatar" class="chat-peer-avatar">${esc(initials(peer?.name || "?"))}</div>`;
-    }
+    if (peer?.avatar_data) av.outerHTML = `<img id="chatPeerAvatar" class="chat-peer-avatar" src="${esc(peer.avatar_data)}" alt="${esc(peer.name)}">`;
+    else av.outerHTML = `<div id="chatPeerAvatar" class="chat-peer-avatar">${esc(initials(peer?.name || "?"))}</div>`;
   }
 
   const online = isFriendOnline(peer);
@@ -1342,12 +1280,8 @@ function updateChatPeerHeader() {
 
   if (pillEl) {
     const statusLabel = peer?.custom_status?.trim() || "";
-    if (peer && statusLabel) {
-      pillEl.textContent = statusLabel;
-      pillEl.classList.remove("hidden");
-    } else {
-      pillEl.classList.add("hidden");
-    }
+    if (peer && statusLabel) { pillEl.textContent = statusLabel; pillEl.classList.remove("hidden"); }
+    else pillEl.classList.add("hidden");
   }
 
   if (nameEl) nameEl.textContent = peer ? peer.name : "Select a friend";
@@ -1358,9 +1292,7 @@ function updateChatPeerHeader() {
       const label = (unexpired && peer.creator_pro) ? "CREATOR PRO" : ((unexpired && peer.pro_active) ? "PRO" : "Member");
       rankEl.textContent = label;
       rankEl.classList.remove("hidden");
-    } else {
-      rankEl.classList.add("hidden");
-    }
+    } else rankEl.classList.add("hidden");
   }
 
   if (subEl) {
@@ -1540,23 +1472,17 @@ async function compressAvatarFile(file, maxSize = 512, quality = 0.82) {
   const w = Math.max(1, Math.round(bitmap.width * scale));
   const h = Math.max(1, Math.round(bitmap.height * scale));
   const canvas = document.createElement("canvas");
-  canvas.width = w;
-  canvas.height = h;
-  const ctx = canvas.getContext("2d");
-  ctx.drawImage(bitmap, 0, 0, w, h);
+  canvas.width = w; canvas.height = h;
+  canvas.getContext("2d").drawImage(bitmap, 0, 0, w, h);
   bitmap.close?.();
-  return await new Promise((resolve) => {
-    canvas.toBlob((blob) => resolve(blob || file), "image/jpeg", quality);
-  });
+  return await new Promise((resolve) => canvas.toBlob((blob) => resolve(blob || file), "image/jpeg", quality));
 }
 
 async function uploadProfileMedia(kind, file) {
   if (!user) throw new Error("Not signed in.");
   const ext = (file.name.split(".").pop() || (kind === "video" ? "mp4" : "jpg")).toLowerCase().replace(/[^a-z0-9]/g, "");
   const path = `${user.id}/${kind}_${Date.now()}.${ext}`;
-  const { error: upErr } = await db.storage
-    .from(MEDIA_BUCKET)
-    .upload(path, file, { contentType: file.type || undefined, upsert: true });
+  const { error: upErr } = await db.storage.from(MEDIA_BUCKET).upload(path, file, { contentType: file.type || undefined, upsert: true });
   if (upErr) throw upErr;
   const { data: pub } = db.storage.from(MEDIA_BUCKET).getPublicUrl(path);
   return pub?.publicUrl || "";
@@ -1568,29 +1494,17 @@ async function onAvatarPicked() {
   const f = $("avatarFile")?.files?.[0];
   $("avatarFileName").textContent = f ? f.name : "No file chosen";
   if (!f) return;
-  if (!f.type.startsWith("image/")) {
-    setProfileMsg("Avatar only supports image files.", true);
-    return;
-  }
-  if (f.size > MAX_IMAGE_BYTES) {
-    setProfileMsg("Avatar image is too large (max 5MB).", true);
-    return;
-  }
+  if (!f.type.startsWith("image/")) return setProfileMsg("Avatar only supports image files.", true);
+  if (f.size > MAX_IMAGE_BYTES) return setProfileMsg("Avatar image is too large (max 5MB).", true);
   try {
     setProfileMsg("Processing & uploading avatar...");
     const compressed = await compressAvatarFile(f);
-    const url = await uploadProfileMedia("avatar", compressed);
-    data.avatar_data = url;
+    data.avatar_data = await uploadProfileMedia("avatar", compressed);
     renderProfilePreview();
     setProfileMsg("Avatar uploaded. Click Save Profile to confirm.");
   } catch (e) {
     const compressed = await compressAvatarFile(f, 256, 0.72).catch(() => f);
-    data.avatar_data = await new Promise((res, rej) => {
-      const r = new FileReader();
-      r.onload = () => res(r.result);
-      r.onerror = rej;
-      r.readAsDataURL(compressed);
-    });
+    data.avatar_data = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(compressed); });
     renderProfilePreview();
     setProfileMsg("Storage upload failed (" + (e.message || e) + "), using compressed local preview.", true);
   }
@@ -1601,41 +1515,18 @@ async function onBannerPicked() {
   $("bannerFileName").textContent = f ? f.name : "No file chosen";
   if (!f) return;
   const isVid = f.type.startsWith("video/");
-  if (isVid && !hasActivePro()) {
-    alert("Video banner requires PRO.");
-    $("bannerFile").value = "";
-    return page("premium");
-  }
-  const limit = isVid ? MAX_VIDEO_BYTES : MAX_IMAGE_BYTES;
-  if (f.size > limit) {
-    setProfileMsg(isVid ? "Banner video must be 12MB or less." : "Banner image must be 5MB or less.", true);
-    return;
-  }
+  if (isVid && !hasActivePro()) { alert("Video banner requires PRO."); $("bannerFile").value = ""; return page("premium"); }
+  if (f.size > (isVid ? MAX_VIDEO_BYTES : MAX_IMAGE_BYTES)) return setProfileMsg(isVid ? "Banner video must be 12MB or less." : "Banner image must be 5MB or less.", true);
   try {
     setProfileMsg(isVid ? "Uploading banner video..." : "Uploading banner image...");
     const url = await uploadProfileMedia("banner", f);
-    data.banner_url = url;
-    data.banner_data = url;
-    data.banner_type = isVid ? "video" : "image";
-    data.banner_pos_x = 50;
-    data.banner_pos_y = 50;
+    data.banner_url = url; data.banner_data = url; data.banner_type = isVid ? "video" : "image";
     renderProfilePreview();
-    setProfileMsg("Banner uploaded. Drag to reframe, then click Save Profile.");
+    setProfileMsg("Banner uploaded. Drag bottom bar to resize, then click Save Profile.");
   } catch (e) {
-    if (isVid || f.size > 900 * 1024) {
-      setProfileMsg("Could not save banner (check 'avatars' bucket & RLS): " + (e.message || e), true);
-      return;
-    }
-    data.banner_data = await new Promise((res, rej) => {
-      const r = new FileReader();
-      r.onload = () => res(r.result);
-      r.onerror = rej;
-      r.readAsDataURL(f);
-    });
-    data.banner_url = data.banner_data;
-    data.banner_type = "image";
-    data.banner_pos_x = 50;
-    data.banner_pos_y = 50;
+    if (isVid || f.size > 900 * 1024) return setProfileMsg("Could not save banner: " + (e.message || e), true);
+    data.banner_data = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(f); });
+    data.banner_url = data.banner_data; data.banner_type = "image";
     renderProfilePreview();
     setProfileMsg("Storage upload failed (" + (e.message || e) + "), saved small image locally.", true);
   }
@@ -1651,7 +1542,7 @@ function renderProfilePreview() {
     ? `<video src="${esc(bannerSrc)}" autoplay muted loop playsinline></video>`
     : (bannerSrc ? `<img src="${esc(bannerSrc)}" alt="Banner">` : "");
   const toolbarHtml = bannerSrc
-    ? `<div class="banner-toolbar"><button type="button" class="banner-tool-btn" onclick="resetBannerPos('self')">Reset</button></div>`
+    ? `<div class="banner-toolbar"><button type="button" class="banner-tool-btn" onclick="resetBannerHeight('self')">Reset</button></div>`
     : "";
   const avatar = data.avatar_data
     ? `<img class="profile-avatar" src="${esc(data.avatar_data)}" alt="Avatar">`
@@ -1659,7 +1550,11 @@ function renderProfilePreview() {
 
   box.innerHTML = `
     <div class="profile-showcase-card">
-      <div class="profile-banner-box banner-drag-stage" id="myBannerStage" data-target="self">${mediaHtml}${toolbarHtml}</div>
+      <div class="profile-banner-box" id="myBannerStage">
+        ${mediaHtml}
+        ${toolbarHtml}
+        <div class="banner-resize-handle" title="Drag to resize banner"></div>
+      </div>
       <div class="profile-card-body">
         <div class="profile-card-top-row">${avatar}<span class="profile-status-pill">${esc(status)}</span></div>
         <h3>${esc(name)} <span class="rank-chip">${hasCreatorPro() ? "CREATOR PRO" : (hasActivePro() ? "PRO" : "Member")}</span></h3>
@@ -1668,7 +1563,7 @@ function renderProfilePreview() {
       </div>
     </div>
   `;
-  applyBannerMediaPosition($("myBannerStage"), data.banner_pos_x ?? 50, data.banner_pos_y ?? 50);
+  applyBannerHeight($("myBannerStage"), data.banner_height ?? getDefaultSelfBannerHeight(), 120, 460);
 }
 
 function renderProfile() {
@@ -1736,16 +1631,16 @@ async function saveUserData(forceRemote = false) {
       if (remote.owner_note_id != null) payloadData.owner_note_id = remote.owner_note_id;
     }
     const { error } = await db.from("user_data").upsert({ user_id: user.id, email: user.email, data: payloadData, updated_at: new Date().toISOString() });
-    if (error) { console.warn("saveUserData error:", error.message); return false; }
+    if (error) return false;
     lastSavedSignature = dataSignature(payloadData);
     return true;
-  } catch (e) { console.warn(e); return false; }
+  } catch { return false; }
 }
 
 async function loadUserData() {
   if (!user) return;
   try { const local = localStorage.getItem("mg_user_data_" + user.id); if (local) data = { ...data, ...JSON.parse(local) }; } catch {}
-  try { const { data: row } = await db.from("user_data").select("data").eq("user_id", user.id).maybeSingle(); if (row?.data) data = { ...data, ...row.data }; } catch (e) { console.warn(e); }
+  try { const { data: row } = await db.from("user_data").select("data").eq("user_id", user.id).maybeSingle(); if (row?.data) data = { ...data, ...row.data }; } catch {}
 }
 
 function startHeartbeat() {
