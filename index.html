@@ -228,8 +228,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .lesson-block { background: #0b0b0e; border: 1px solid #282830; border-radius: 14px; padding: 18px; margin-bottom: 12px; }
 .lesson-block h4 { font-family: var(--display); font-size: 15.5px; font-weight: 800; margin-bottom: 8px; color: var(--accent-2); }
 .lesson-block p, .lesson-block li { font-size: 13.8px; color: #dcdce4; line-height: 1.7; }
-.lesson-block ul, .lesson-block ol { padding-left: 20px; margin-top: 6px; }
-.lesson-block li { margin-bottom: 6px; }
 .example-box { background: #14120c; border-left: 3px solid var(--accent); border-radius: 10px; padding: 13px 15px; margin-top: 12px; font-size: 13.5px; color: #f5eed5; }
 .script-box { background: #09090d; border: 1px dashed rgba(212,175,55,0.45); border-radius: 10px; padding: 12px 14px; margin-top: 10px; font-size: 13px; color: var(--accent-2); white-space: pre-line; }
 
@@ -662,7 +660,7 @@ let data = {
   name: "", bio: "", custom_status: "", survey: null, survey_done: false, access_locked: false,
   ui_theme: "gold", ui_fs: "md", chat_theme: "gold",
   pro_active: false, creator_pro: false, pro_until: null, pro_plan: null,
-  owner_note: "", dismissed_owner_note: "", starred_under18: false,
+  owner_note: "", owner_note_id: null, dismissed_owner_note: "", starred_under18: false,
   avatar_data: "", banner_data: "", banner_type: "image", last_seen: null
 };
 
@@ -672,7 +670,9 @@ let chatPollTimer = null;
 let notifItems = [];
 let notifPollTimer = null;
 let presenceTimer = null;
+let ownerNoticeTimer = null;
 let dmSupportsRecipientCol = null;
+let lastSavedSignature = "";
 
 let presenceChannel = null;
 let onlineUserIds = new Set();
@@ -718,14 +718,14 @@ function goFromParents() { if (!surveyState.family) return ($("surveyMsg").textC
 function goFromWarrior() { if (!surveyState.warrior) return ($("surveyMsg").textContent = "Please choose Yes or No."); showStep(surveyState.warrior === "yes" ? "stepStory" : "stepExit"); }
 function goFromStory() { showStep("stepInterests"); }
 
-async function finishRefused() { data.survey = { age: surveyState.age, family: surveyState.family, warrior: "no", interests: [], refused: true }; data.survey_done = true; data.access_locked = true; await saveUserData(); showAppLocked(); }
+async function finishRefused() { data.survey = { age: surveyState.age, family: surveyState.family, warrior: "no", interests: [], refused: true }; data.survey_done = true; data.access_locked = true; await saveUserData(true); showAppLocked(); }
 async function finishSurveySuccess() {
   if (!surveyState.interests.length) return ($("surveyMsg").textContent = "Pick at least one money path.");
   const under18 = isSurveyUnder18();
   data.survey = { age: surveyState.age, family: surveyState.family || (under18 ? "" : "n/a"), warrior: surveyState.warrior || "n/a", interests: [...surveyState.interests], refused: false };
   data.survey_done = true; data.access_locked = false;
   if (under18 && data.survey.family === "no") data.starred_under18 = true;
-  await saveUserData(); await syncSubscriptionToSupabase(); showApp();
+  await saveUserData(true); await syncSubscriptionToSupabase(); showApp();
 }
 
 function page(id) {
@@ -739,13 +739,21 @@ function page(id) {
 
 function renderLockControls() { const locked = !!data.access_locked; $("lockedNoticeBanner")?.classList.toggle("hidden", !locked); $("sideComeBackBtn")?.classList.toggle("hidden", !locked); $("moreComeBackBtn")?.classList.toggle("hidden", !locked); }
 
+function getOwnerNoteFingerprint(d = data) {
+  const note = String(d?.owner_note ?? d?.owner_value ?? d?.admin_note ?? "").trim();
+  if (!note) return "";
+  const id = String(d?.owner_note_id ?? d?.owner_note_at ?? "").trim();
+  return id ? `${id}::${note}` : note;
+}
+
 function renderOwnerNotice() {
   const el = $("ownerNoticeBanner");
   const txt = $("ownerNoticeText");
   if (!el || !txt) return;
-  const note = String(data.owner_note || "").trim();
+  const note = String(data.owner_note ?? data.owner_value ?? data.admin_note ?? "").trim();
+  const fp = getOwnerNoteFingerprint(data);
   const dismissed = String(data.dismissed_owner_note || "").trim();
-  if (note && note !== dismissed) {
+  if (note && fp && fp !== dismissed) {
     txt.textContent = "Admin notice: " + note;
     el.classList.remove("hidden");
   } else {
@@ -754,9 +762,30 @@ function renderOwnerNotice() {
 }
 
 async function dismissOwnerNotice() {
-  data.dismissed_owner_note = String(data.owner_note || "").trim();
+  data.dismissed_owner_note = getOwnerNoteFingerprint(data);
   renderOwnerNotice();
-  await saveUserData();
+  await saveUserData(true);
+}
+
+async function pollOwnerNotice() {
+  if (!user) return;
+  try {
+    const { data: row, error } = await db.from("user_data").select("data").eq("user_id", user.id).maybeSingle();
+    if (error || !row?.data) return;
+    const remote = row.data;
+    const remoteNote = String(remote.owner_note ?? remote.owner_value ?? remote.admin_note ?? "").trim();
+    const remoteFp = getOwnerNoteFingerprint(remote);
+    const localFp = getOwnerNoteFingerprint(data);
+    if (remoteFp !== localFp || remoteNote !== String(data.owner_note || "").trim()) {
+      data.owner_note = remoteNote;
+      data.owner_note_id = remote.owner_note_id ?? remote.owner_note_at ?? data.owner_note_id ?? null;
+      if (remote.dismissed_owner_note && remote.dismissed_owner_note === remoteFp) {
+        data.dismissed_owner_note = remote.dismissed_owner_note;
+      }
+      renderOwnerNotice();
+      try { localStorage.setItem("mg_user_data_" + user.id, JSON.stringify(data)); } catch {}
+    }
+  } catch (e) { console.warn("pollOwnerNotice error:", e); }
 }
 
 function isProUnexpired() { if (data.pro_until && new Date(data.pro_until).getTime() < Date.now()) { data.pro_active = false; data.creator_pro = false; return false; } return !!(data.pro_active || data.creator_pro); }
@@ -799,7 +828,7 @@ async function activatePremiumDemo(plan) {
   if (plan === "creator") { until.setMonth(until.getMonth() + 1); data.creator_pro = true; data.pro_active = true; data.pro_plan = "creator_10_mo"; }
   else { if (getsUnder18NoSupportYearly()) { until.setFullYear(until.getFullYear() + 1); data.pro_plan = "under18_no_support_1y"; data.starred_under18 = true; } else { until.setMonth(until.getMonth() + 1); data.pro_plan = "learner_1_mo"; } data.pro_active = true; }
   data.pro_until = until.toISOString();
-  await saveUserData(); await syncSubscriptionToSupabase(); renderPremiumBox(); renderPaths();
+  await saveUserData(true); await syncSubscriptionToSupabase(); renderPremiumBox(); renderPaths();
 }
 
 async function syncSubscriptionToSupabase() {
@@ -872,7 +901,21 @@ async function searchUsersByQuery(q) {
 async function loadFriendsFromSupabase() {
   if (!user) return;
   const myId = String(user.id);
-  const { data: rows, error } = await db.from("friendships").select("*").limit(200);
+
+  let { data: rows, error } = await db
+    .from("friendships")
+    .select("*")
+    .or(`requester_id.eq.${myId},addressee_id.eq.${myId}`)
+    .limit(200);
+
+  if (error && /column/i.test(error.message)) {
+    ({ data: rows, error } = await db
+      .from("friendships")
+      .select("*")
+      .or(`user_one.eq.${myId},user_two.eq.${myId}`)
+      .limit(200));
+  }
+
   if (error) { console.warn("loadFriends error:", error.message); supaFriends = []; return; }
 
   const seen = new Set();
@@ -880,7 +923,6 @@ async function loadFriendsFromSupabase() {
   for (const r of (rows || [])) {
     const { a, b } = getFriendshipPair(r);
     if (!a || !b || a === b) continue;
-    if (a !== myId && b !== myId) continue;
     const otherId = a === myId ? b : a;
     const key = r.id != null ? String(r.id) : `${[a, b].sort().join("_")}`;
     if (seen.has(key)) continue;
@@ -891,7 +933,10 @@ async function loadFriendsFromSupabase() {
   const otherIds = [...new Set(mineRows.map(x => x.id))];
   const profileMap = new Map();
   if (otherIds.length) {
-    const { data: users } = await db.from("user_data").select("user_id, email, data, updated_at").in("user_id", otherIds);
+    const { data: users } = await db
+      .from("user_data")
+      .select("user_id, email, data, updated_at")
+      .in("user_id", otherIds);
     (users || []).forEach(u => profileMap.set(String(u.user_id), u));
   }
 
@@ -997,22 +1042,31 @@ function onChatPeerChanged() {
 }
 
 async function renderFriendsPage() {
-  await setupPresenceChannel();
+  const sel = $("chatFriendSelect");
+  const prev = sel?.value || "";
+
+  renderFriendsListOnly();
+  setupPresenceChannel();
+
   await loadFriendsFromSupabase();
-  await renderFriendSearch();
   renderFriendsListOnly();
 
-  const sel = $("chatFriendSelect");
+  if (($("friendSearchInput")?.value || "").trim()) {
+    await renderFriendSearch();
+  } else if ($("friendSearchResults")) {
+    $("friendSearchResults").innerHTML = `<p class="muted" style="font-size:13px">Search by name or email to add real friends.</p>`;
+  }
+
   if (sel) {
-    const prev = sel.value;
     const avail = supaFriends.filter(f => f.status === "accepted");
     sel.innerHTML = avail.map(f => `<option value="${esc(f.id)}">${esc(f.name)}</option>`).join("") || `<option value="">No available friends</option>`;
     if (prev && avail.some(f => f.id === prev)) sel.value = prev;
   }
   updateChatPeerHeader();
   await renderChatThread();
+
   clearInterval(chatPollTimer);
-  chatPollTimer = setInterval(() => { if ($("friends")?.classList.contains("active")) renderChatThread(); }, 3000);
+  chatPollTimer = setInterval(() => { if ($("friends")?.classList.contains("active")) renderChatThread(); }, 4000);
 }
 
 function openChatWith(id) { $("chatFriendSelect").value = id; page("friends"); onChatPeerChanged(); }
@@ -1068,20 +1122,25 @@ function formatShortTime(iso) {
 }
 
 async function renderChatThread() {
-  const fid = $("chatFriendSelect")?.value, box = $("chatThread"); if (!box || !user) return;
-  await setupTypingChannel(fid);
+  const fid = $("chatFriendSelect")?.value, box = $("chatThread");
+  if (!box || !user) return;
+  setupTypingChannel(fid);
   if (!fid) return (box.innerHTML = `<p class="muted">Select a friend</p>`);
+
   const peer = supaFriends.find(f => String(f.id) === String(fid));
   const myId = String(user.id), targetId = String(fid);
-  const { data: rows, error } = await db.from("direct_messages").select("*").order("created_at", { ascending: true }).limit(200);
+
+  const { data: rows, error } = await db
+    .from("direct_messages")
+    .select("*")
+    .or(`and(sender_id.eq.${myId},receiver_id.eq.${targetId}),and(sender_id.eq.${targetId},receiver_id.eq.${myId})`)
+    .order("created_at", { ascending: true })
+    .limit(100);
+
   if (error) return (box.innerHTML = `<p class="muted">Chat error: ${esc(error.message)}</p>`);
-  const filtered = (rows || []).filter(m => {
-    const sender = String(m.sender_id || "");
-    const receiver = String(m.receiver_id ?? m.recipient_id ?? "");
-    return (sender === myId && receiver === targetId) || (sender === targetId && receiver === myId);
-  }).slice(-100);
+
   const now = Date.now();
-  box.innerHTML = filtered.length ? filtered.map(m => {
+  box.innerHTML = (rows || []).length ? rows.map(m => {
     const mine = String(m.sender_id) === myId;
     const expired = m.media_url && m.media_expires_at && new Date(m.media_expires_at).getTime() < now;
     const avatarHtml = mine ? "" : renderAvatarHtml(peer?.avatar_data, peer?.name || "Friend", "msg-avatar");
@@ -1117,7 +1176,7 @@ function isMoneyPostRelatedToUser(text, tag = "") { const interests = (data.surv
 async function refreshNotifications() {
   if (!user) return;
   const myId = String(user.id), readIds = getReadNotifIds(), items = [];
-  const { data: reqs } = await db.from("friendships").select("*").eq("status", "pending").order("created_at", { ascending: false }).limit(30);
+  const { data: reqs } = await db.from("friendships").select("*").eq("status", "pending").or(`requester_id.eq.${myId},addressee_id.eq.${myId}`).order("created_at", { ascending: false }).limit(30);
   const incomingReqs = (reqs || []).filter(r => { const { a, b } = getFriendshipPair(r); return a && b && a !== b && b === myId && a !== myId; }).slice(0, 15);
   if (incomingReqs.length) {
     const ids = [...new Set(incomingReqs.map(r => getFriendshipPair(r).a).filter(Boolean))];
@@ -1145,7 +1204,7 @@ function toggleNotifMenu() { $("notifMenu")?.classList.toggle("hidden"); refresh
 function openNotifPage(targetPage) { $("notifMenu")?.classList.add("hidden"); if (targetPage) page(targetPage); }
 async function acceptFriendFromBell(friendshipId) { await acceptFriendRequest(friendshipId); await refreshNotifications(); }
 function clearMoneyAlerts() { const set = getReadNotifIds(); notifItems.forEach(n => set.add(n.id)); saveReadNotifIds(set); refreshNotifications(); }
-function startNotifWatcher() { refreshNotifications(); clearInterval(notifPollTimer); notifPollTimer = setInterval(refreshNotifications, 10000); }
+function startNotifWatcher() { setTimeout(refreshNotifications, 400); clearInterval(notifPollTimer); notifPollTimer = setInterval(refreshNotifications, 12000); }
 
 function syncFileName(i, l) { const f = $(i)?.files?.[0]; if ($(l)) $(l).textContent = f ? f.name : "No file"; }
 function onAvatarPicked() { const f = $("avatarFile")?.files?.[0]; $("avatarFileName").textContent = f ? f.name : "No file chosen"; if (!f) return; const r = new FileReader(); r.onload = () => { data.avatar_data = r.result; renderProfilePreview(); }; r.readAsDataURL(f); }
@@ -1166,7 +1225,7 @@ function renderProfile() {
   if ($("profileSurveyBox")) $("profileSurveyBox").innerHTML = `Age: <b>${esc(s.age||"—")}</b> · Parent support: <b>${esc(s.family||"—")}</b> · Rate: <b>${getsUnder18NoSupportYearly() ? "$1/year" : "$1/month"}</b> · Interests: <b>${esc((s.interests||[]).join(", ")||"—")}</b>`;
   renderProfilePreview();
 }
-async function saveProfile() { data.name = ($("displayName")?.value || "").trim(); data.custom_status = ($("customStatusInput")?.value || "").trim(); data.bio = ($("bio")?.value || "").trim(); await saveUserData(); renderProfilePreview(); if ($("profileMsg")) $("profileMsg").textContent = "Profile saved."; }
+async function saveProfile() { data.name = ($("displayName")?.value || "").trim(); data.custom_status = ($("customStatusInput")?.value || "").trim(); data.bio = ($("bio")?.value || "").trim(); await saveUserData(true); renderProfilePreview(); if ($("profileMsg")) $("profileMsg").textContent = "Profile saved."; }
 
 const readWins = () => { try { return JSON.parse(localStorage.getItem(WINS_KEY) || "[]"); } catch { return []; } };
 const writeWins = v => localStorage.setItem(WINS_KEY, JSON.stringify(v || []));
@@ -1185,17 +1244,43 @@ function setChatTheme(name) {
   document.querySelectorAll(".chat-color-dot").forEach(b => b.classList.toggle("active", b.dataset.ct === ct));
   document.querySelectorAll(".theme-btn[data-ct-btn]").forEach(b => b.classList.toggle("active", b.dataset.ctBtn === ct));
   localStorage.setItem("mg_chat_theme", ct);
-  if (user) saveUserData();
+  if (user) saveUserData(true);
 }
 function setFontSize(size) { document.documentElement.setAttribute("data-fs", size || "md"); data.ui_fs = size || "md"; document.querySelectorAll(".fs-btn").forEach(b => b.classList.toggle("active", b.dataset.fs === data.ui_fs)); localStorage.setItem("mg_ui_fs", data.ui_fs); }
 function renderSettings() { setTheme(data.ui_theme); setChatTheme(data.chat_theme); setFontSize(data.ui_fs); }
 
-async function saveUserData() {
+function dataSignature(d) {
+  const { last_seen, ...rest } = d || {};
+  return JSON.stringify(rest);
+}
+
+async function saveUserData(forceRemote = false) {
   if (!user) return;
   data.last_seen = new Date().toISOString();
   try { localStorage.setItem("mg_user_data_" + user.id, JSON.stringify(data)); } catch {}
-  try { await db.from("user_data").upsert({ user_id: user.id, email: user.email, data, updated_at: new Date().toISOString() }); } catch (e) { console.warn(e); }
+
+  const sig = dataSignature(data);
+  if (!forceRemote && sig === lastSavedSignature) return;
+
+  try {
+    const { data: existing } = await db.from("user_data").select("data").eq("user_id", user.id).maybeSingle();
+    const remote = existing?.data || {};
+    const remoteNote = String(remote.owner_note ?? remote.owner_value ?? remote.admin_note ?? "").trim();
+    const remoteFp = getOwnerNoteFingerprint(remote);
+
+    const payloadData = { ...data };
+    if (remoteNote && remoteFp !== String(data.dismissed_owner_note || "").trim()) {
+      payloadData.owner_note = remoteNote;
+      if (remote.owner_note_id != null) payloadData.owner_note_id = remote.owner_note_id;
+    }
+
+    await db.from("user_data").upsert({
+      user_id: user.id, email: user.email, data: payloadData, updated_at: new Date().toISOString()
+    });
+    lastSavedSignature = dataSignature(payloadData);
+  } catch (e) { console.warn(e); }
 }
+
 async function loadUserData() {
   if (!user) return;
   try { const local = localStorage.getItem("mg_user_data_" + user.id); if (local) data = { ...data, ...JSON.parse(local) }; } catch {}
@@ -1203,9 +1288,12 @@ async function loadUserData() {
 }
 
 function startHeartbeat() {
-  saveUserData();
+  setTimeout(() => saveUserData(true), 1500);
   clearInterval(presenceTimer);
-  presenceTimer = setInterval(() => { if (user) saveUserData(); }, 45000);
+  presenceTimer = setInterval(() => { if (user) saveUserData(true); }, 60000);
+
+  clearInterval(ownerNoticeTimer);
+  ownerNoticeTimer = setInterval(() => { if (user) pollOwnerNotice(); }, 10000);
 }
 
 function showAuth() { $("auth").classList.remove("hidden"); $("survey").classList.add("hidden"); $("app").classList.add("hidden"); }
@@ -1216,15 +1304,33 @@ function showApp() {
   setChatTheme(data.chat_theme || localStorage.getItem("mg_chat_theme") || "gold");
   setFontSize(data.ui_fs || localStorage.getItem("mg_ui_fs") || "md");
   renderLockControls(); renderOwnerNotice(); renderPaths(); renderMedia(); renderProfile(); renderPremiumBox();
-  setupPresenceChannel(); startHeartbeat(); startNotifWatcher();
+  startHeartbeat(); startNotifWatcher();
 }
 function showAppLocked() { data.access_locked = true; showApp(); page("home"); }
 
-async function afterLogin() { await loadUserData(); if (!data.survey_done) showSurvey(); else showApp(); }
+async function afterLogin() {
+  try {
+    const local = localStorage.getItem("mg_user_data_" + user.id);
+    if (local) data = { ...data, ...JSON.parse(local) };
+  } catch {}
+
+  if (data.survey_done) {
+    showApp();
+  }
+
+  await loadUserData();
+  lastSavedSignature = dataSignature(data);
+
+  if (!data.survey_done) showSurvey();
+  else {
+    renderLockControls(); renderOwnerNotice(); renderPaths(); renderProfile(); renderPremiumBox();
+  }
+}
+
 async function signUp() { const { error } = await db.auth.signUp({ email: $("email").value.trim(), password: $("password").value }); $("authMsg").textContent = error ? error.message : "Account created. Log in now."; }
 async function signIn() { const { data: res, error } = await db.auth.signInWithPassword({ email: $("email").value.trim(), password: $("password").value }); if (error) return ($("authMsg").textContent = error.message); user = res.user; await afterLogin(); }
 async function signOut() {
-  clearInterval(chatPollTimer); clearInterval(notifPollTimer); clearInterval(presenceTimer);
+  clearInterval(chatPollTimer); clearInterval(notifPollTimer); clearInterval(presenceTimer); clearInterval(ownerNoticeTimer);
   clearTimeout(typingFallbackTimer); clearTimeout(typingClearTimer);
   if (typingChannel) { try { await db.removeChannel(typingChannel); } catch {} typingChannel = null; typingRoomId = null; typingReady = false; }
   if (presenceChannel) { try { await db.removeChannel(presenceChannel); } catch {} presenceChannel = null; onlineUserIds.clear(); }
