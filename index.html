@@ -228,6 +228,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .lesson-block { background: #0b0b0e; border: 1px solid #282830; border-radius: 14px; padding: 18px; margin-bottom: 12px; }
 .lesson-block h4 { font-family: var(--display); font-size: 15.5px; font-weight: 800; margin-bottom: 8px; color: var(--accent-2); }
 .lesson-block p, .lesson-block li { font-size: 13.8px; color: #dcdce4; line-height: 1.7; }
+.lesson-block ul, .lesson-block ol { padding-left: 20px; margin-top: 6px; }
+.lesson-block li { margin-bottom: 6px; }
 .example-box { background: #14120c; border-left: 3px solid var(--accent); border-radius: 10px; padding: 13px 15px; margin-top: 12px; font-size: 13.5px; color: #f5eed5; }
 .script-box { background: #09090d; border: 1px dashed rgba(212,175,55,0.45); border-radius: 10px; padding: 12px 14px; margin-top: 10px; font-size: 13px; color: var(--accent-2); white-space: pre-line; }
 
@@ -653,7 +655,7 @@ const SUPABASE_URL = "https://jpusplueirbglxzjrldp.supabase.co";
 const SUPABASE_KEY = "sb_publishable_lpnwEbHtHKu14He5smdI-Q_CLdPrmot";
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const MEDIA_KEY = "mg_media_items_v1", WINS_KEY = "mg_wins_v1", HELP_KEY = "mg_help_v1", NOTIF_READ_KEY = "mg_notif_read_v1_";
+const MEDIA_KEY = "mg_media_items_v1", WINS_KEY = "mg_wins_v1", HELP_KEY = "mg_help_v1", NOTIF_READ_KEY = "mg_notif_read_v1_", FRIEND_PROFILES_KEY = "mg_friend_profiles_v1";
 
 let user = null;
 let data = {
@@ -706,6 +708,13 @@ const initials = name => (String(name || "M").trim()[0] || "M").toUpperCase();
 const isSurveyUnder18 = () => surveyState.age === "under16" || surveyState.age === "16-17";
 const isUserUnder18 = () => ["under16", "16-17"].includes(data.survey?.age || "");
 const getsUnder18NoSupportYearly = () => isUserUnder18() && data.survey?.family === "no";
+
+function readFriendProfileCache() {
+  try { return JSON.parse(localStorage.getItem(FRIEND_PROFILES_KEY) || "{}"); } catch { return {}; }
+}
+function writeFriendProfileCache(cache) {
+  try { localStorage.setItem(FRIEND_PROFILES_KEY, JSON.stringify(cache || {})); } catch {}
+}
 
 function resetSurveyUI() { surveyState.age = ""; surveyState.family = ""; surveyState.warrior = ""; surveyState.interests = []; surveyState.refused = false; document.querySelectorAll("#survey .chip").forEach(c => c.classList.remove("active")); showStep("stepAge"); }
 function comeBackToSurvey() { resetSurveyUI(); $("auth").classList.add("hidden"); $("app").classList.add("hidden"); $("survey").classList.remove("hidden"); }
@@ -901,6 +910,7 @@ async function searchUsersByQuery(q) {
 async function loadFriendsFromSupabase() {
   if (!user) return;
   const myId = String(user.id);
+  const profileCache = readFriendProfileCache();
 
   let { data: rows, error } = await db
     .from("friendships")
@@ -916,7 +926,7 @@ async function loadFriendsFromSupabase() {
       .limit(200));
   }
 
-  if (error) { console.warn("loadFriends error:", error.message); supaFriends = []; return; }
+  if (error) { console.warn("loadFriends error:", error.message); return; }
 
   const seen = new Set();
   const mineRows = [];
@@ -933,11 +943,25 @@ async function loadFriendsFromSupabase() {
   const otherIds = [...new Set(mineRows.map(x => x.id))];
   const profileMap = new Map();
   if (otherIds.length) {
-    const { data: users } = await db
+    const { data: users, error: uErr } = await db
       .from("user_data")
       .select("user_id, email, data, updated_at")
       .in("user_id", otherIds);
-    (users || []).forEach(u => profileMap.set(String(u.user_id), u));
+    if (!uErr && users) {
+      users.forEach(u => {
+        const uid = String(u.user_id);
+        profileMap.set(uid, u);
+        const d = u.data || {};
+        const prev = profileCache[uid] || {};
+        profileCache[uid] = {
+          email: u.email || prev.email || "",
+          name: d.name || (u.email ? u.email.split("@")[0] : prev.name || ""),
+          avatar_data: d.avatar_data || prev.avatar_data || "",
+          last_seen: d.last_seen || u.updated_at || prev.last_seen || null
+        };
+      });
+      writeFriendProfileCache(profileCache);
+    }
   }
 
   supaBlockedIds = new Set();
@@ -945,13 +969,12 @@ async function loadFriendsFromSupabase() {
     if (x.status === "blocked" && x.requester_id === myId) supaBlockedIds.add(x.id);
     const prof = profileMap.get(x.id);
     const d = prof?.data || {};
-    return {
-      ...x,
-      email: prof?.email || "",
-      name: d.name || (prof?.email ? prof.email.split("@")[0] : x.id.slice(0, 8)),
-      avatar_data: d.avatar_data || "",
-      last_seen: d.last_seen || prof?.updated_at || null
-    };
+    const cached = profileCache[x.id] || {};
+    const email = prof?.email || cached.email || "";
+    const name = d.name || (email ? email.split("@")[0] : (cached.name || "Member"));
+    const avatarData = d.avatar_data || cached.avatar_data || "";
+    const lastSeen = d.last_seen || prof?.updated_at || cached.last_seen || null;
+    return { ...x, email, name, avatar_data: avatarData, last_seen: lastSeen };
   });
 }
 
@@ -1008,11 +1031,11 @@ function renderFriendsListOnly() {
   const myId = String(user.id);
   const accepted = supaFriends.filter(f => f.status === "accepted" || f.status === "blocked");
   const incoming = supaFriends.filter(f => f.status === "pending" && String(f.requester_id) !== myId);
-  const incomingHtml = incoming.map(f => `<div class="friend-row"><div style="display:flex;align-items:center;gap:9px">${renderAvatarHtml(f.avatar_data, f.name, "friend-avatar")}<div><b>${esc(f.name)} <span class="pro-badge">REQUEST</span></b><div class="muted" style="font-size:12px">${esc(f.email)}</div></div></div><button class="btn" style="width:auto;margin:0;padding:7px 11px;font-size:12.5px" onclick="acceptFriendRequest('${esc(f.friendship_id)}')">Accept</button></div>`).join("");
+  const incomingHtml = incoming.map(f => `<div class="friend-row"><div style="display:flex;align-items:center;gap:9px">${renderAvatarHtml(f.avatar_data, f.name, "friend-avatar")}<div><b>${esc(f.name)} <span class="pro-badge">REQUEST</span></b><div class="muted" style="font-size:12px">${esc(f.email || "Member")}</div></div></div><button class="btn" style="width:auto;margin:0;padding:7px 11px;font-size:12.5px" onclick="acceptFriendRequest('${esc(f.friendship_id)}')">Accept</button></div>`).join("");
   const rowsHtml = accepted.map(f => {
     const isB = f.status === "blocked";
     const online = isFriendOnline(f);
-    return `<div class="friend-row"><div style="display:flex;align-items:center;gap:9px"><div class="friend-avatar-wrap">${renderAvatarHtml(f.avatar_data, f.name, "friend-avatar")}<span class="online-dot ${online ? "is-online" : ""}"></span></div><div><b>${esc(f.name)} ${isB ? '<span class="pro-badge">BLOCKED</span>' : ""}</b><div class="friend-meta-line"><span class="status-pill-inline ${online ? "online" : "offline"}">${online ? "● Online" : "○ Offline"}</span><span>· ${esc(f.email)}</span></div></div></div><div style="display:flex;gap:6px"><button class="btn secondary" style="width:auto;margin:0;padding:7px 11px;font-size:12.5px" ${isB ? "disabled" : ""} onclick="openChatWith('${esc(f.id)}')">Chat</button><button class="btn secondary" style="width:auto;margin:0;padding:7px 10px;font-size:12.5px" onclick="toggleFriendMenu('${esc(f.id)}')">...</button></div><div id="fmenu_${esc(f.id)}" class="friend-menu hidden"><button class="btn secondary" style="margin:0;padding:6px 10px;font-size:12px" onclick="unfriend('${esc(f.id)}')">Unfriend</button><button class="btn secondary" style="margin:0;padding:6px 10px;font-size:12px" onclick="toggleBlock('${esc(f.id)}')">${isB ? "Unblock" : "Block"}</button></div></div>`;
+    return `<div class="friend-row"><div style="display:flex;align-items:center;gap:9px"><div class="friend-avatar-wrap">${renderAvatarHtml(f.avatar_data, f.name, "friend-avatar")}<span class="online-dot ${online ? "is-online" : ""}"></span></div><div><b>${esc(f.name)} ${isB ? '<span class="pro-badge">BLOCKED</span>' : ""}</b><div class="friend-meta-line"><span class="status-pill-inline ${online ? "online" : "offline"}">${online ? "● Online" : "○ Offline"}</span>${f.email ? `<span>· ${esc(f.email)}</span>` : ""}</div></div></div><div style="display:flex;gap:6px"><button class="btn secondary" style="width:auto;margin:0;padding:7px 11px;font-size:12.5px" ${isB ? "disabled" : ""} onclick="openChatWith('${esc(f.id)}')">Chat</button><button class="btn secondary" style="width:auto;margin:0;padding:7px 10px;font-size:12.5px" onclick="toggleFriendMenu('${esc(f.id)}')">...</button></div><div id="fmenu_${esc(f.id)}" class="friend-menu hidden"><button class="btn secondary" style="margin:0;padding:6px 10px;font-size:12px" onclick="unfriend('${esc(f.id)}')">Unfriend</button><button class="btn secondary" style="margin:0;padding:6px 10px;font-size:12px" onclick="toggleBlock('${esc(f.id)}')">${isB ? "Unblock" : "Block"}</button></div></div>`;
   }).join("");
   $("friendsList").innerHTML = (incomingHtml + rowsHtml) || `<p class="muted">No friends yet.</p>`;
 }
