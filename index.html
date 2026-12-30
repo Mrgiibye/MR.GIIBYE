@@ -42,7 +42,7 @@ html { scroll-behavior: smooth; }
 html, body {
   background: var(--bg);
   color: var(--white);
-  font: var(--fs)/1.65 var(--font);
+  font: var(--fs)/1.6 var(--font);
   min-height: 100%;
   -webkit-font-smoothing: antialiased;
 }
@@ -65,38 +65,47 @@ button, input, select, textarea { font: inherit; color: inherit; }
   mask-image: radial-gradient(ellipse at center, black 15%, transparent 72%);
 }
 
-.wrap { position: relative; z-index: 1; max-width: 1120px; margin: 0 auto; padding: 20px 18px 98px; }
-@media (min-width: 900px) { .wrap { padding: 36px 28px 60px; } }
+/* Mobile gọn gàng, PC rộng rãi */
+.wrap {
+  position: relative; z-index: 1;
+  width: 100%;
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 14px 12px 90px;
+}
+@media (min-width: 900px) {
+  .wrap { padding: 28px 36px 56px; }
+}
 
 .auth-screen, .survey-screen {
   min-height: 100vh; display: flex; align-items: center; justify-content: center;
-  padding: 24px 16px; position: relative; z-index: 2;
+  padding: 20px 14px; position: relative; z-index: 2;
 }
 .auth-card, .survey-card {
   width: 100%; max-width: 420px;
   background: rgba(14,14,17,0.94); border: 1px solid var(--line); border-radius: 20px;
-  padding: 34px 26px; text-align: center; backdrop-filter: blur(12px);
+  padding: 28px 22px; text-align: center; backdrop-filter: blur(12px);
   box-shadow: 0 20px 60px rgba(0,0,0,0.48);
 }
 .survey-card { max-width: 540px; text-align: left; }
 .logo-mark {
-  width: 66px; height: 66px; margin: 0 auto 16px;
+  width: 62px; height: 62px; margin: 0 auto 14px;
   background: #08080a; color: var(--accent-2); border: 1.5px solid var(--accent);
   border-radius: 16px; display: flex; align-items: center; justify-content: center;
-  font-family: var(--display); font-weight: 800; font-size: 22px;
+  font-family: var(--display); font-weight: 800; font-size: 21px;
 }
 .auth-card h1, .survey-card h2, .page-title h1, .hero h2, .brand span:last-child { font-family: var(--display); }
-.auth-card h1 { font-size: 28px; font-weight: 800; margin-bottom: 6px; }
-.auth-card .tag { color: var(--muted); font-size: 11.5px; letter-spacing: 2.2px; text-transform: uppercase; margin-bottom: 18px; font-weight: 600; }
+.auth-card h1 { font-size: 26px; font-weight: 800; margin-bottom: 4px; }
+.auth-card .tag { color: var(--muted); font-size: 11px; letter-spacing: 2.2px; text-transform: uppercase; margin-bottom: 16px; font-weight: 600; }
 .auth-card input, .survey-card input, .panel input, .panel textarea, .panel select {
-  width: 100%; background: #09090b; border: 1px solid #32323b; border-radius: 12px;
-  padding: 12px 14px; margin: 7px 0; outline: none;
+  width: 100%; background: #09090b; border: 1px solid #32323b; border-radius: 11px;
+  padding: 11px 13px; margin: 6px 0; outline: none;
 }
 .auth-card input:focus, .panel input:focus, .panel textarea:focus, .panel select:focus { border-color: var(--accent); }
 
 .btn {
   display: inline-flex; align-items: center; justify-content: center; width: 100%;
-  padding: 12px 16px; border: 0; border-radius: 12px;
+  padding: 11px 15px; border: 0; border-radius: 11px;
   background: linear-gradient(135deg, var(--accent-2), var(--accent)); color: #09090b;
   font-family: var(--display); font-weight: 700; cursor: pointer; margin-top: 8px;
   transition: transform .18s var(--ease), opacity .18s;
@@ -107,138 +116,161 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .btn.secondary:hover:not(:disabled) { border-color: var(--accent); }
 
 .muted { color: var(--muted); }
-.auth-msg { margin-top: 12px; font-size: 13px; min-height: 18px; }
-.survey-card h2 { font-size: 24px; font-weight: 800; margin-bottom: 6px; }
-.survey-card .lead { color: var(--muted); font-size: 13.5px; margin-bottom: 18px; }
-.q { margin-bottom: 16px; }
-.q label { display: block; font-weight: 700; font-size: 13.5px; margin-bottom: 10px; }
+.auth-msg { margin-top: 10px; font-size: 13px; min-height: 18px; }
+.survey-card h2 { font-size: 22px; font-weight: 800; margin-bottom: 6px; }
+.survey-card .lead { color: var(--muted); font-size: 13.5px; margin-bottom: 16px; }
+.q { margin-bottom: 14px; }
+.q label { display: block; font-weight: 700; font-size: 13.5px; margin-bottom: 8px; }
 .q .opts { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip {
   border: 1px solid #32323b; background: #0d0d10; color: #e2e2e8; border-radius: 999px;
-  padding: 9px 14px; cursor: pointer; font-size: 13px; font-weight: 600;
+  padding: 8px 13px; cursor: pointer; font-size: 13px; font-weight: 600;
 }
 .chip.active { background: var(--accent); color: #09090b; border-color: var(--accent); }
 
-.topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
-.brand { display: flex; align-items: center; gap: 10px; font-family: var(--display); font-weight: 800; }
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; margin-bottom: 12px;
+}
+@media (min-width: 900px) { .topbar { margin-bottom: 18px; } }
+.brand { display: flex; align-items: center; gap: 9px; font-family: var(--display); font-weight: 800; font-size: 16px; }
 .brand .mark {
-  width: 38px; height: 38px; border-radius: 11px; background: #08080a; color: var(--accent-2);
+  width: 34px; height: 34px; border-radius: 10px; background: #08080a; color: var(--accent-2);
   border: 1px solid var(--accent); display: flex; align-items: center; justify-content: center;
-  font-size: 13px; font-weight: 800;
+  font-size: 12px; font-weight: 800;
+}
+@media (min-width: 900px) {
+  .brand { font-size: 19px; }
+  .brand .mark { width: 40px; height: 40px; font-size: 13px; }
 }
 
 .side-nav { display: none; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
 .side-nav button {
   background: #121216; border: 1px solid #2b2b33; color: #d4d4dc;
-  border-radius: 999px; padding: 9px 14px; font-weight: 700; cursor: pointer;
+  border-radius: 999px; padding: 9px 15px; font-weight: 700; cursor: pointer; font-size: 13.5px;
 }
 .side-nav button.active { background: var(--accent); color: #09090b; border-color: var(--accent); }
 @media (min-width: 900px) { .side-nav { display: flex; } }
 
 .bottom-nav {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
-  background: rgba(8,8,11,0.95); border-top: 1px solid #24242c; backdrop-filter: blur(14px);
+  background: rgba(8,8,11,0.96); border-top: 1px solid #24242c; backdrop-filter: blur(14px);
   display: grid; grid-template-columns: repeat(5, 1fr);
-  padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+  padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
 }
 .bottom-nav button {
-  background: transparent; border: 0; color: #8c8c96; font-size: 10.5px; font-weight: 700;
-  display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 2px; cursor: pointer;
+  background: transparent; border: 0; color: #8c8c96; font-size: 10px; font-weight: 700;
+  display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 5px 2px; cursor: pointer;
 }
 .bottom-nav button.active { color: var(--accent-2); }
-.bottom-nav svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+.bottom-nav svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 1.8; }
 @media (min-width: 900px) { .bottom-nav { display: none; } }
 
 .page { display: none; }
 .page.active { display: block; }
-.page-title { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
-.page-title h1 { font-size: 24px; font-weight: 800; }
-@media (min-width: 900px) { .page-title h1 { font-size: 30px; } }
+.page-title { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.page-title h1 { font-size: 21px; font-weight: 800; }
+@media (min-width: 900px) { .page-title h1 { font-size: 28px; } }
 
 .hero {
-  border: 1px solid var(--line); border-radius: 22px; padding: 28px 22px;
-  background: linear-gradient(145deg, rgba(212,175,55,0.08), transparent 48%), rgba(14,14,17,0.94);
-  margin-bottom: 16px;
+  border: 1px solid var(--line); border-radius: 18px; padding: 20px 16px;
+  background: linear-gradient(145deg, rgba(212,175,55,0.09), transparent 50%), rgba(14,14,17,0.94);
+  margin-bottom: 12px;
 }
-.hero h2 { font-family: var(--display); font-size: clamp(25px, 5vw, 38px); font-weight: 800; line-height: 1.15; margin-bottom: 10px; }
-.hero p { color: var(--muted); max-width: 600px; }
+@media (min-width: 900px) { .hero { padding: 34px 30px; border-radius: 22px; margin-bottom: 18px; } }
+.hero h2 { font-family: var(--display); font-size: clamp(22px, 4.2vw, 38px); font-weight: 800; line-height: 1.15; margin-bottom: 8px; }
+.hero p { color: var(--muted); max-width: 680px; font-size: 14px; }
 
-.panel { background: rgba(14,14,17,0.92); border: 1px solid var(--line); border-radius: 18px; padding: 18px; margin-bottom: 14px; }
-.panel h3 { font-family: var(--display); font-size: 15.5px; font-weight: 800; margin-bottom: 8px; }
-.grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
-@media (min-width: 720px) { .grid.cols-2 { grid-template-columns: 1fr 1fr; } }
+.panel {
+  background: rgba(14,14,17,0.92); border: 1px solid var(--line);
+  border-radius: 16px; padding: 14px; margin-bottom: 12px;
+}
+@media (min-width: 900px) { .panel { border-radius: 18px; padding: 20px; margin-bottom: 16px; } }
+.panel h3 { font-family: var(--display); font-size: 15px; font-weight: 800; margin-bottom: 8px; }
+
+.grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+@media (min-width: 720px) {
+  .grid { gap: 14px; }
+  .grid.cols-2 { grid-template-columns: 1fr 1fr; }
+}
+@media (min-width: 1100px) {
+  .grid.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+}
 
 .path-card, .media-card {
-  background: #0b0b0e; border: 1px solid #282830; border-radius: 16px; padding: 16px; cursor: pointer;
+  background: #0b0b0e; border: 1px solid #282830; border-radius: 14px; padding: 14px; cursor: pointer;
   transition: border-color .2s, transform .2s;
 }
 .path-card:hover, .media-card:hover { border-color: var(--accent); transform: translateY(-2px); }
-.path-card .kicker { font-size: 11px; letter-spacing: 1.5px; color: var(--muted); text-transform: uppercase; margin-bottom: 6px; font-weight: 700; }
-.path-card h4, .media-card h4 { font-family: var(--display); font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+.path-card .kicker { font-size: 10.5px; letter-spacing: 1.4px; color: var(--muted); text-transform: uppercase; margin-bottom: 5px; font-weight: 700; }
+.path-card h4, .media-card h4 { font-family: var(--display); font-size: 15.5px; font-weight: 700; margin-bottom: 5px; }
 .path-card p, .media-meta { font-size: 13px; color: var(--muted); }
-.path-card .soon { display: inline-block; margin-top: 10px; font-size: 11px; font-weight: 700; border: 1px solid #33333d; border-radius: 999px; padding: 4px 10px; color: var(--accent-2); }
+.path-card .soon { display: inline-block; margin-top: 8px; font-size: 11px; font-weight: 700; border: 1px solid #33333d; border-radius: 999px; padding: 3px 10px; color: var(--accent-2); }
 
-.stat-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.stat { background: #0b0b0e; border: 1px solid #282830; border-radius: 14px; padding: 14px; }
-.stat .l { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1.1px; font-weight: 700; }
-.stat .v { font-family: var(--display); font-size: 22px; font-weight: 800; margin-top: 4px; }
-.empty { text-align: center; color: var(--muted); padding: 28px 12px; }
+.stat-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+@media (min-width: 900px) { .stat-row { grid-template-columns: repeat(3, 1fr); gap: 14px; } }
+.stat { background: #0b0b0e; border: 1px solid #282830; border-radius: 13px; padding: 12px 14px; }
+.stat .l { font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; font-weight: 700; }
+.stat .v { font-family: var(--display); font-size: 20px; font-weight: 800; margin-top: 2px; }
+.empty { text-align: center; color: var(--muted); padding: 24px 12px; }
 
 .pro-badge {
-  display: inline-block; font-size: 10px; font-weight: 800; letter-spacing: 0.9px;
+  display: inline-block; font-size: 10px; font-weight: 800; letter-spacing: 0.8px;
   border: 1px solid var(--accent); color: var(--accent-2); border-radius: 999px;
-  padding: 2px 8px; margin-left: 6px; vertical-align: middle;
+  padding: 2px 7px; margin-left: 5px; vertical-align: middle;
 }
 .rank-chip {
   display: inline-flex; align-items: center; border: 1px solid var(--accent); color: var(--accent-2);
   border-radius: 999px; padding: 3px 10px; font-size: 11px; font-weight: 700;
 }
 
-.profile-showcase-card { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; margin-bottom: 12px; }
-.profile-banner-box { height: 150px; background: linear-gradient(135deg, #1a1710 0%, #09090b 55%, var(--glow)); overflow: hidden; }
+.profile-showcase-card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; margin-bottom: 12px; }
+.profile-banner-box { height: 135px; background: linear-gradient(135deg, #1a1710 0%, #09090b 55%, var(--glow)); overflow: hidden; }
+@media (min-width: 900px) { .profile-banner-box { height: 210px; } }
 .profile-banner-box img, .profile-banner-box video { width: 100%; height: 100%; object-fit: cover; display: block; }
-.profile-card-body { padding: 16px; }
-.profile-card-top-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: -42px; margin-bottom: 12px; }
-.profile-avatar { width: 76px; height: 76px; border-radius: 50%; border: 3px solid var(--accent); object-fit: cover; background: #141418; }
-.profile-avatar.placeholder { display: flex; align-items: center; justify-content: center; font-family: var(--display); font-weight: 800; font-size: 22px; color: var(--accent-2); }
-.profile-status-pill { background: rgba(10,10,14,0.85); border: 1px solid var(--accent); border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 700; color: var(--accent-2); }
-.interest-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-.interest-pills span { font-size: 11px; font-weight: 700; border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; color: #dcdce4; }
+.profile-card-body { padding: 14px; }
+.profile-card-top-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; margin-top: -38px; margin-bottom: 10px; }
+.profile-avatar { width: 68px; height: 68px; border-radius: 50%; border: 3px solid var(--accent); object-fit: cover; background: #141418; }
+@media (min-width: 900px) { .profile-avatar { width: 84px; height: 84px; } }
+.profile-avatar.placeholder { display: flex; align-items: center; justify-content: center; font-family: var(--display); font-weight: 800; font-size: 20px; color: var(--accent-2); }
+.profile-status-pill { background: rgba(10,10,14,0.85); border: 1px solid var(--accent); border-radius: 999px; padding: 4px 11px; font-size: 11.5px; font-weight: 700; color: var(--accent-2); }
+.interest-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.interest-pills span { font-size: 11px; font-weight: 700; border: 1px solid var(--line); border-radius: 999px; padding: 3px 9px; color: #dcdce4; }
 
-.file-picker { display: flex; align-items: center; gap: 10px; margin: 8px 0 12px; flex-wrap: wrap; }
-.file-choose-btn { display: inline-block; background: #16161c; border: 1px solid var(--line); border-radius: 10px; padding: 9px 14px; font-weight: 700; font-size: 13px; cursor: pointer; }
+.file-picker { display: flex; align-items: center; gap: 10px; margin: 8px 0 10px; flex-wrap: wrap; }
+.file-choose-btn { display: inline-block; background: #16161c; border: 1px solid var(--line); border-radius: 10px; padding: 8px 13px; font-weight: 700; font-size: 12.5px; cursor: pointer; }
 .file-input-hidden { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
 .file-name-text { font-size: 12px; color: var(--muted); }
 
 .chat-list, .friend-list { display: flex; flex-direction: column; gap: 8px; }
-.friend-row, .chat-msg { background: #0b0b0e; border: 1px solid #282830; border-radius: 14px; padding: 12px 14px; }
-.friend-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; position: relative; }
+.friend-row, .chat-msg { background: #0b0b0e; border: 1px solid #282830; border-radius: 13px; padding: 11px 12px; }
+.friend-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; position: relative; }
 .friend-menu {
-  position: absolute; right: 12px; top: 54px; background: #141419; border: 1px solid var(--accent);
-  border-radius: 12px; padding: 6px; z-index: 25; display: flex; flex-direction: column; gap: 4px; min-width: 132px;
+  position: absolute; right: 10px; top: 50px; background: #141419; border: 1px solid var(--accent);
+  border-radius: 11px; padding: 6px; z-index: 25; display: flex; flex-direction: column; gap: 4px; min-width: 126px;
   box-shadow: 0 12px 30px rgba(0,0,0,0.55);
 }
-.chat-thread { max-height: 400px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; padding: 4px; }
+.chat-thread { max-height: 360px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; padding: 2px; }
 .chat-msg.mine { border-color: var(--accent); background: #14120d; }
-.chat-msg .meta { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+.chat-msg .meta { font-size: 11px; color: var(--muted); margin-bottom: 3px; }
 .chat-msg img, .chat-msg video { max-width: 100%; border-radius: 10px; margin-top: 6px; max-height: 220px; object-fit: cover; }
-.chat-msg .ephemeral { font-size: 11px; color: var(--accent-2); margin-top: 6px; }
+.chat-msg .ephemeral { font-size: 11px; color: var(--accent-2); margin-top: 5px; }
 
-.lesson-block { background: #0b0b0e; border: 1px solid #282830; border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+.lesson-block { background: #0b0b0e; border: 1px solid #282830; border-radius: 14px; padding: 14px; margin-bottom: 10px; }
 .lesson-block h4 { font-family: var(--display); font-size: 15px; font-weight: 800; margin-bottom: 6px; color: var(--accent-2); }
 .lesson-illus {
-  width: 100%; border-radius: 12px; border: 1px dashed var(--accent); background: #11100c;
-  min-height: 92px; display: flex; align-items: center; justify-content: center; margin: 10px 0;
-  color: var(--accent-2); font-size: 13px; font-weight: 700; text-align: center; padding: 12px;
+  width: 100%; border-radius: 11px; border: 1px dashed var(--accent); background: #11100c;
+  min-height: 82px; display: flex; align-items: center; justify-content: center; margin: 10px 0;
+  color: var(--accent-2); font-size: 13px; font-weight: 700; text-align: center; padding: 10px;
 }
 
-.theme-grid, .fs-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 8px; }
-@media (min-width: 600px) { .theme-grid { grid-template-columns: repeat(3, 1fr); } .fs-grid { grid-template-columns: repeat(4, 1fr); } }
-.theme-btn, .fs-btn { border: 1px solid var(--line); background: #0c0c0f; border-radius: 14px; padding: 13px 12px; cursor: pointer; text-align: center; font-weight: 700; font-size: 13px; }
+.theme-grid, .fs-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
+@media (min-width: 600px) { .theme-grid { grid-template-columns: repeat(5, 1fr); } .fs-grid { grid-template-columns: repeat(4, 1fr); } }
+.theme-btn, .fs-btn { border: 1px solid var(--line); background: #0c0c0f; border-radius: 12px; padding: 11px 10px; cursor: pointer; text-align: center; font-weight: 700; font-size: 12.5px; }
 .theme-btn.active, .fs-btn.active { border-color: var(--accent); background: #16140e; }
-.theme-swatch { width: 100%; height: 26px; border-radius: 8px; margin-bottom: 8px; background: linear-gradient(135deg, var(--a2), var(--a1)); }
-.shine-line { height: 1px; background: linear-gradient(90deg, transparent, var(--accent), transparent); margin: 14px 0; opacity: 0.7; }
-.notice-banner { border: 1px solid var(--accent); background: rgba(212,175,55,0.08); border-radius: 14px; padding: 12px 14px; margin-bottom: 12px; font-size: 13px; color: var(--accent-2); }
+.theme-swatch { width: 100%; height: 22px; border-radius: 7px; margin-bottom: 6px; background: linear-gradient(135deg, var(--a2), var(--a1)); }
+.shine-line { height: 1px; background: linear-gradient(90deg, transparent, var(--accent), transparent); margin: 12px 0; opacity: 0.7; }
+.notice-banner { border: 1px solid var(--accent); background: rgba(212,175,55,0.08); border-radius: 13px; padding: 11px 13px; margin-bottom: 12px; font-size: 13px; color: var(--accent-2); }
 </style>
 </head>
 <body>
@@ -249,7 +281,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
     <div class="logo-mark">MG</div>
     <h1>MR.GIIBYE</h1>
     <p class="tag">Make Money · Learn · Execute</p>
-    <p class="muted" style="font-size:13.5px;margin-bottom:16px">For people who are serious about earning online — and don’t know where to start.</p>
+    <p class="muted" style="font-size:13.5px;margin-bottom:14px">For people who are serious about earning online — and don’t know where to start.</p>
     <input id="email" type="email" placeholder="Email" autocomplete="email">
     <input id="password" type="password" placeholder="Password" autocomplete="current-password">
     <button class="btn" onclick="signIn()">Log In</button>
@@ -325,7 +357,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   <div class="wrap">
     <div class="topbar">
       <div class="brand"><span class="mark">MG</span><span>MR.GIIBYE</span></div>
-      <button class="btn secondary" style="width:auto;padding:8px 12px;font-size:12px" onclick="signOut()">Log out</button>
+      <button class="btn secondary" style="width:auto;padding:7px 12px;font-size:12px;margin:0" onclick="signOut()">Log out</button>
     </div>
 
     <nav class="side-nav">
@@ -347,56 +379,61 @@ button, input, select, textarea { font: inherit; color: inherit; }
         <h2>Learn real ways to make money online.</h2>
         <p>Structured income paths, 24h friend chat, community Wins &amp; Help, and verified tagged courses.</p>
       </div>
-      <div class="stat-row" style="margin-bottom:14px">
+      <div class="stat-row">
         <div class="stat"><div class="l">Your status</div><div class="v" id="homeSerious">—</div></div>
         <div class="stat"><div class="l">Paths ready</div><div class="v" id="homePathCount">0</div></div>
+        <div class="stat"><div class="l">Learner PRO rate</div><div class="v" id="homeProRate">$1/mo</div></div>
       </div>
       <div class="panel">
         <h3>Start here</h3>
-        <div class="grid cols-2" id="homePathPreview"></div>
+        <div class="grid cols-2 cols-3" id="homePathPreview"></div>
       </div>
     </section>
 
     <section id="wins" class="page">
       <div class="page-title"><h1>Wins</h1></div>
-      <div class="panel">
-        <h3>Post a win</h3>
-        <textarea id="winText" maxlength="400" placeholder="What did you win today?" style="min-height:90px"></textarea>
-        <button class="btn" onclick="postWin()">Post win</button>
-        <p id="winMsg" class="muted" style="margin-top:8px;font-size:13px"></p>
-      </div>
-      <div class="panel">
-        <h3>Community wins</h3>
-        <div id="winsList" class="friend-list"></div>
+      <div class="grid cols-2">
+        <div class="panel">
+          <h3>Post a win</h3>
+          <textarea id="winText" maxlength="400" placeholder="What did you win today?" style="min-height:90px"></textarea>
+          <button class="btn" onclick="postWin()">Post win</button>
+          <p id="winMsg" class="muted" style="margin-top:8px;font-size:13px"></p>
+        </div>
+        <div class="panel">
+          <h3>Community wins</h3>
+          <div id="winsList" class="friend-list"></div>
+        </div>
       </div>
     </section>
 
     <section id="help" class="page">
       <div class="page-title"><h1>Help</h1></div>
-      <div class="panel">
-        <h3>Ask for help</h3>
-        <select id="helpTag">
-          <option value="trading">Trading</option>
-          <option value="dropshipping">Dropshipping</option>
-          <option value="shopify">Shopify</option>
-          <option value="fiverr">Fiverr / Freelance</option>
-          <option value="resell">Buy &amp; Resell</option>
-          <option value="content">Content → Offers</option>
-          <option value="other">Other</option>
-        </select>
-        <textarea id="helpText" maxlength="500" placeholder="What do you need help with?" style="min-height:100px"></textarea>
-        <button class="btn" onclick="postHelp()">Post question</button>
-        <p id="helpMsg" class="muted" style="margin-top:8px;font-size:13px"></p>
-      </div>
-      <div class="panel">
-        <h3>Open questions</h3>
-        <div id="helpList" class="friend-list"></div>
+      <div class="grid cols-2">
+        <div class="panel">
+          <h3>Ask for help</h3>
+          <select id="helpTag">
+            <option value="trading">Trading</option>
+            <option value="dropshipping">Dropshipping</option>
+            <option value="shopify">Shopify</option>
+            <option value="fiverr">Fiverr / Freelance</option>
+            <option value="resell">Buy &amp; Resell</option>
+            <option value="content">Content → Offers</option>
+            <option value="other">Other</option>
+          </select>
+          <textarea id="helpText" maxlength="500" placeholder="What do you need help with?" style="min-height:100px"></textarea>
+          <button class="btn" onclick="postHelp()">Post question</button>
+          <p id="helpMsg" class="muted" style="margin-top:8px;font-size:13px"></p>
+        </div>
+        <div class="panel">
+          <h3>Open questions</h3>
+          <div id="helpList" class="friend-list"></div>
+        </div>
       </div>
     </section>
 
     <section id="paths" class="page">
       <div class="page-title"><h1>Money Paths</h1></div>
-      <div class="grid cols-2" id="pathsGrid"></div>
+      <div class="grid cols-2 cols-3" id="pathsGrid"></div>
     </section>
 
     <section id="pathDetail" class="page">
@@ -410,48 +447,54 @@ button, input, select, textarea { font: inherit; color: inherit; }
       <div class="panel">
         <h3>Publish course / media</h3>
         <p class="muted" style="font-size:12.5px;margin-bottom:8px">Creator PRO ($10/mo) required. Tag must match the topic. Free courses allowed.</p>
-        <input id="mediaTitle" maxlength="100" placeholder="Course title (e.g. Trading Risk Rules 101)">
-        <select id="mediaCategory">
-          <option value="">Select required tag...</option>
-          <option value="trading">Trading</option>
-          <option value="dropshipping">Dropshipping</option>
-          <option value="shopify">Shopify</option>
-          <option value="fiverr">Fiverr / Freelance</option>
-          <option value="resell">Buy &amp; Resell</option>
-          <option value="content">Content → Offers</option>
-        </select>
-        <input id="mediaLink" maxlength="240" placeholder="Course link (Drive / Notion / URL)">
-        <input id="mediaPrice" maxlength="40" placeholder="Price (Free or e.g. $5)">
+        <div class="grid cols-2">
+          <input id="mediaTitle" maxlength="100" placeholder="Course title (e.g. Trading Risk Rules 101)">
+          <select id="mediaCategory">
+            <option value="">Select required tag...</option>
+            <option value="trading">Trading</option>
+            <option value="dropshipping">Dropshipping</option>
+            <option value="shopify">Shopify</option>
+            <option value="fiverr">Fiverr / Freelance</option>
+            <option value="resell">Buy &amp; Resell</option>
+            <option value="content">Content → Offers</option>
+          </select>
+          <input id="mediaLink" maxlength="240" placeholder="Course link (Drive / Notion / URL)">
+          <input id="mediaPrice" maxlength="40" placeholder="Price (Free or e.g. $5)">
+        </div>
         <textarea id="mediaSummary" maxlength="300" placeholder="What this course teaches (must match tag)" style="min-height:80px"></textarea>
         <button class="btn" onclick="publishMedia()">Publish course</button>
         <p id="mediaPublishMsg" class="muted" style="margin-top:8px;font-size:13px"></p>
       </div>
-      <div class="grid cols-2" id="mediaList"></div>
+      <div class="grid cols-2 cols-3" id="mediaList"></div>
     </section>
 
     <section id="friends" class="page">
       <div class="page-title"><h1>Friends</h1></div>
-      <div class="panel">
-        <h3>Your friends</h3>
-        <div class="friend-list" id="friendsList"></div>
-      </div>
-      <div class="panel">
-        <h3>Add friend</h3>
-        <input id="friendSearchInput" maxlength="60" placeholder="Search by name or email..." oninput="renderFriendSearch()">
-        <div class="friend-list" id="friendSearchResults" style="margin-top:10px"></div>
-      </div>
-      <div class="panel">
-        <h3>Chat</h3>
-        <p class="muted" style="font-size:12.5px;margin-bottom:8px">Photos &amp; videos auto-expire after <b>24 hours</b>.</p>
-        <select id="chatFriendSelect" onchange="renderChatThread()"></select>
-        <div class="chat-thread" id="chatThread"></div>
-        <textarea id="chatText" maxlength="500" placeholder="Message..." style="min-height:70px"></textarea>
-        <input id="chatMediaFile" class="file-input-hidden" type="file" accept="image/*,video/mp4,video/webm" onchange="syncFileName('chatMediaFile','chatMediaName')">
-        <div class="file-picker">
-          <label for="chatMediaFile" class="file-choose-btn">Photo / Video (24h)</label>
-          <span id="chatMediaName" class="file-name-text">No file</span>
+      <div class="grid cols-2">
+        <div>
+          <div class="panel">
+            <h3>Your friends</h3>
+            <div class="friend-list" id="friendsList"></div>
+          </div>
+          <div class="panel">
+            <h3>Add friend</h3>
+            <input id="friendSearchInput" maxlength="60" placeholder="Search by name or email..." oninput="renderFriendSearch()">
+            <div class="friend-list" id="friendSearchResults" style="margin-top:10px"></div>
+          </div>
         </div>
-        <button class="btn" onclick="sendChat()">Send</button>
+        <div class="panel">
+          <h3>Chat</h3>
+          <p class="muted" style="font-size:12.5px;margin-bottom:8px">Photos &amp; videos auto-expire after <b>24 hours</b>.</p>
+          <select id="chatFriendSelect" onchange="renderChatThread()"></select>
+          <div class="chat-thread" id="chatThread"></div>
+          <textarea id="chatText" maxlength="500" placeholder="Message..." style="min-height:70px"></textarea>
+          <input id="chatMediaFile" class="file-input-hidden" type="file" accept="image/*,video/mp4,video/webm" onchange="syncFileName('chatMediaFile','chatMediaName')">
+          <div class="file-picker">
+            <label for="chatMediaFile" class="file-choose-btn">Photo / Video (24h)</label>
+            <span id="chatMediaName" class="file-name-text">No file</span>
+          </div>
+          <button class="btn" onclick="sendChat()">Send</button>
+        </div>
       </div>
     </section>
 
@@ -459,17 +502,30 @@ button, input, select, textarea { font: inherit; color: inherit; }
       <div class="page-title"><h1>Premium</h1></div>
       <div class="panel">
         <h3>MR.GIIBYE PRO <span class="pro-badge">PRO</span></h3>
-        <div class="lesson-block">
-          <h4>$1 / year — Learner PRO</h4>
-          <p class="muted" style="font-size:13.5px">• Video banner on profile<br>• Unlock Trading lesson &amp; guides<br>• Under 18: same <b>$1 / year</b> special</p>
-        </div>
-        <div class="lesson-block">
-          <h4>$10 / month — Creator PRO</h4>
-          <p class="muted" style="font-size:13.5px">• Publish tagged courses in Media (Free or paid)<br>• Strict tag validation (Trading = Trading only)</p>
+        <div class="grid cols-2" style="margin-bottom:10px">
+          <div class="lesson-block" style="margin:0">
+            <h4>Learner PRO</h4>
+            <p class="muted" style="font-size:13.5px">
+              • Video banner on profile<br>
+              • Unlock Trading lesson &amp; guides<br>
+              • Under 18 <b>without</b> parent support: <b>$1 / year</b><br>
+              • Everyone else: <b>$1 / month</b>
+            </p>
+          </div>
+          <div class="lesson-block" style="margin:0">
+            <h4>$10 / month — Creator PRO</h4>
+            <p class="muted" style="font-size:13.5px">
+              • Publish tagged courses in Media (Free or paid)<br>
+              • Strict tag validation (Trading = Trading only)<br>
+              • Includes all Learner PRO perks
+            </p>
+          </div>
         </div>
         <div class="lesson-block" id="premiumPriceBox"></div>
-        <button class="btn" id="premiumBuyBtn" onclick="activatePremiumDemo('learner')">Get Learner PRO — $1 / year</button>
-        <button class="btn secondary" id="premiumCreatorBtn" onclick="activatePremiumDemo('creator')">Get Creator PRO — $10 / month</button>
+        <div class="grid cols-2">
+          <button class="btn" id="premiumBuyBtn" onclick="activatePremiumDemo('learner')">Get Learner PRO</button>
+          <button class="btn secondary" id="premiumCreatorBtn" onclick="activatePremiumDemo('creator')">Get Creator PRO — $10 / month</button>
+        </div>
         <p id="premiumMsg" class="muted" style="margin-top:10px;font-size:13px"></p>
       </div>
     </section>
@@ -477,26 +533,28 @@ button, input, select, textarea { font: inherit; color: inherit; }
     <section id="profile" class="page">
       <div class="page-title"><h1>Profile</h1></div>
       <div id="profileLivePreviewCard"></div>
-      <div class="panel">
-        <h3>Avatar &amp; Banner</h3>
-        <input id="avatarFile" class="file-input-hidden" type="file" accept="image/*" onchange="onAvatarPicked()">
-        <div class="file-picker">
-          <label for="avatarFile" class="file-choose-btn">Choose Avatar</label>
-          <span id="avatarFileName" class="file-name-text">No file chosen</span>
+      <div class="grid cols-2">
+        <div class="panel">
+          <h3>Avatar &amp; Banner</h3>
+          <input id="avatarFile" class="file-input-hidden" type="file" accept="image/*" onchange="onAvatarPicked()">
+          <div class="file-picker">
+            <label for="avatarFile" class="file-choose-btn">Choose Avatar</label>
+            <span id="avatarFileName" class="file-name-text">No file chosen</span>
+          </div>
+          <input id="bannerFile" class="file-input-hidden" type="file" accept="image/*,video/mp4,video/webm" onchange="onBannerPicked()">
+          <div class="file-picker">
+            <label for="bannerFile" class="file-choose-btn">Choose Banner</label>
+            <span id="bannerFileName" class="file-name-text">No file chosen</span>
+          </div>
         </div>
-        <input id="bannerFile" class="file-input-hidden" type="file" accept="image/*,video/mp4,video/webm" onchange="onBannerPicked()">
-        <div class="file-picker">
-          <label for="bannerFile" class="file-choose-btn">Choose Banner</label>
-          <span id="bannerFileName" class="file-name-text">No file chosen</span>
+        <div class="panel">
+          <h3>Identity</h3>
+          <input id="displayName" maxlength="40" placeholder="Display name" oninput="renderProfilePreview()">
+          <input id="customStatusInput" maxlength="60" placeholder="Status tag" oninput="renderProfilePreview()">
+          <textarea id="bio" maxlength="200" placeholder="Short bio" style="min-height:80px" oninput="renderProfilePreview()"></textarea>
+          <button class="btn" onclick="saveProfile()">Save Profile</button>
+          <p id="profileMsg" class="muted" style="margin-top:8px;font-size:13px"></p>
         </div>
-      </div>
-      <div class="panel">
-        <h3>Identity</h3>
-        <input id="displayName" maxlength="40" placeholder="Display name" oninput="renderProfilePreview()">
-        <input id="customStatusInput" maxlength="60" placeholder="Status tag" oninput="renderProfilePreview()">
-        <textarea id="bio" maxlength="200" placeholder="Short bio" style="min-height:85px" oninput="renderProfilePreview()"></textarea>
-        <button class="btn" onclick="saveProfile()">Save Profile</button>
-        <p id="profileMsg" class="muted" style="margin-top:8px;font-size:13px"></p>
       </div>
       <div class="panel">
         <h3>Survey answers</h3>
@@ -533,7 +591,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
       <div class="page-title"><h1>More</h1></div>
       <div class="panel">
         <h3>Quick sections</h3>
-        <div class="grid cols-2">
+        <div class="grid cols-2 cols-3">
           <button class="btn secondary" onclick="page('wins')">Wins</button>
           <button class="btn secondary" onclick="page('help')">Help</button>
           <button class="btn secondary" onclick="page('premium')">Premium</button>
@@ -591,8 +649,11 @@ const TAG_LABELS = {
 const surveyState = { age: "", family: "", warrior: "", interests: [], refused: false };
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const isUnder18 = () => surveyState.age === "under16" || surveyState.age === "16-17";
+
+const isSurveyUnder18 = () => surveyState.age === "under16" || surveyState.age === "16-17";
 const isUserUnder18 = () => ["under16", "16-17"].includes(data.survey?.age || "");
+// CHỈ được ưu đãi $1/năm khi dưới 18 tuổi VÀ không có ba mẹ hỗ trợ
+const getsUnder18NoSupportYearly = () => isUserUnder18() && data.survey?.family === "no";
 
 function showStep(id) {
   document.querySelectorAll(".survey-step").forEach(s => s.classList.add("hidden"));
@@ -615,7 +676,7 @@ function toggleInterest(btn) {
 }
 function goFromAge() {
   if (!surveyState.age) return ($("surveyMsg").textContent = "Please select your age.");
-  showStep(isUnder18() ? "stepParents" : "stepInterests");
+  showStep(isSurveyUnder18() ? "stepParents" : "stepInterests");
 }
 function goFromParents() {
   if (!surveyState.family) return ($("surveyMsg").textContent = "Please answer about family support.");
@@ -626,6 +687,7 @@ function goFromWarrior() {
   showStep(surveyState.warrior === "yes" ? "stepStory" : "stepExit");
 }
 function goFromStory() { showStep("stepInterests"); }
+
 async function finishRefused() {
   data.survey = { age: surveyState.age, family: surveyState.family, warrior: "no", interests: [], refused: true };
   data.survey_done = true; data.access_locked = true;
@@ -633,7 +695,7 @@ async function finishRefused() {
 }
 async function finishSurveySuccess() {
   if (!surveyState.interests.length) return ($("surveyMsg").textContent = "Pick at least one money path.");
-  const under18 = isUnder18();
+  const under18 = isSurveyUnder18();
   data.survey = {
     age: surveyState.age,
     family: surveyState.family || (under18 ? "" : "n/a"),
@@ -642,11 +704,14 @@ async function finishSurveySuccess() {
     refused: false
   };
   data.survey_done = true; data.access_locked = false;
-  if (under18 && !data.pro_active) {
-    const until = new Date(); until.setFullYear(until.getFullYear() + 1);
-    data.pro_active = true; data.pro_plan = "under18_1y"; data.pro_until = until.toISOString();
+  // Không tự động kích hoạt PRO cho người có ba mẹ hỗ trợ hoặc 18+.
+  // Đánh dấu sao để Owner Vaults dễ chú ý nhóm dưới 18 không có ba mẹ hỗ trợ.
+  if (under18 && data.survey.family === "no") {
+    data.starred_under18 = true;
   }
-  await saveUserData(); showApp();
+  await saveUserData();
+  await syncSubscriptionToSupabase();
+  showApp();
 }
 
 function page(id) {
@@ -682,11 +747,12 @@ function renderPaths() {
       </div>`).join("");
   }
   if ($("homePathPreview")) {
-    $("homePathPreview").innerHTML = PATHS.slice(0, 4).map(p => `
+    $("homePathPreview").innerHTML = PATHS.slice(0, 6).map(p => `
       <div class="path-card" onclick="page('paths')"><div class="kicker">Path</div><h4>${esc(p.title)}</h4><p>${esc(p.desc)}</p></div>`).join("");
   }
   if ($("homePathCount")) $("homePathCount").textContent = String(PATHS.length);
   if ($("homeSerious")) $("homeSerious").textContent = data.access_locked ? "Locked" : (hasActivePro() ? "PRO" : "Active");
+  if ($("homeProRate")) $("homeProRate").textContent = getsUnder18NoSupportYearly() ? "$1/yr" : "$1/mo";
 }
 
 function isProUnexpired() {
@@ -699,16 +765,19 @@ const hasActivePro = () => isProUnexpired();
 const hasCreatorPro = () => isProUnexpired() && !!data.creator_pro;
 
 function renderPremiumBox() {
+  const yearlyEligible = getsUnder18NoSupportYearly();
   const box = $("premiumPriceBox");
   if (box) {
-    box.innerHTML = isUserUnder18()
-      ? `<h4>Under-18 special</h4><p class="muted" style="font-size:13.5px">Learner PRO: <b>$1 / year</b> · Creator PRO: <b>$10 / month</b></p>`
-      : `<h4>Your options</h4><p class="muted" style="font-size:13.5px">Learner PRO: <b>$1 / year</b> · Creator PRO: <b>$10 / month</b></p>`;
+    box.innerHTML = yearlyEligible
+      ? `<h4>Your eligible rate</h4><p class="muted" style="font-size:13.5px">Under 18 without parent support: <b>$1 / year</b> (Learner PRO) · Creator PRO: <b>$10 / month</b></p>`
+      : `<h4>Your eligible rate</h4><p class="muted" style="font-size:13.5px">Standard Learner PRO: <b>$1 / month</b> · Creator PRO: <b>$10 / month</b><br><span style="font-size:12px">($1 / year is strictly for under-18 members without parent support.)</span></p>`;
   }
   const active = isProUnexpired();
   if ($("premiumBuyBtn")) {
     $("premiumBuyBtn").disabled = active && !!data.pro_active;
-    $("premiumBuyBtn").textContent = active && data.pro_active ? "Learner PRO Active" : "Get Learner PRO — $1 / year";
+    $("premiumBuyBtn").textContent = active && data.pro_active
+      ? "Learner PRO Active"
+      : (yearlyEligible ? "Get Learner PRO — $1 / year" : "Get Learner PRO — $1 / month");
   }
   if ($("premiumCreatorBtn")) {
     $("premiumCreatorBtn").disabled = active && !!data.creator_pro;
@@ -728,13 +797,21 @@ async function activatePremiumDemo(plan) {
     until.setMonth(until.getMonth() + 1);
     data.creator_pro = true; data.pro_active = true; data.pro_plan = "creator_10_mo";
   } else {
-    until.setFullYear(until.getFullYear() + 1);
-    data.pro_active = true; data.pro_plan = isUserUnder18() ? "under18_1y" : "learner_1y";
+    if (getsUnder18NoSupportYearly()) {
+      until.setFullYear(until.getFullYear() + 1);
+      data.pro_plan = "under18_no_support_1y";
+      data.starred_under18 = true;
+    } else {
+      until.setMonth(until.getMonth() + 1);
+      data.pro_plan = "learner_1_mo";
+    }
+    data.pro_active = true;
   }
   data.pro_until = until.toISOString();
   await saveUserData();
   await syncSubscriptionToSupabase();
   renderPremiumBox();
+  renderPaths();
 }
 
 async function syncSubscriptionToSupabase() {
@@ -744,7 +821,7 @@ async function syncSubscriptionToSupabase() {
       user_id: user.id,
       email: user.email,
       plan: data.pro_plan || "free",
-      status: isProUnexpired() ? "active" : "cancelled",
+      status: isProUnexpired() ? "active" : "free",
       under_18: isUserUnder18(),
       starred: !!data.starred_under18,
       expires_at: data.pro_until,
@@ -760,7 +837,8 @@ function openPath(pathId) {
   if (!p.hasLesson) {
     $("pathDetailBody").innerHTML = `<div class="panel"><p class="muted">Structure ready. Full lesson coming soon.</p></div>`;
   } else if (!hasActivePro()) {
-    $("pathDetailBody").innerHTML = `<div class="panel" style="text-align:center"><h3>PRO lesson</h3><p class="muted" style="margin:8px 0 14px">Unlock Trading with Learner PRO ($1/year).</p><button class="btn" onclick="page('premium')">Get PRO</button></div>`;
+    const rate = getsUnder18NoSupportYearly() ? "$1/year" : "$1/month";
+    $("pathDetailBody").innerHTML = `<div class="panel" style="text-align:center"><h3>PRO lesson</h3><p class="muted" style="margin:8px 0 14px">Unlock Trading with Learner PRO (${rate}).</p><button class="btn" onclick="page('premium')">Get PRO</button></div>`;
   } else {
     $("pathDetailBody").innerHTML = `
       <div class="panel"><h3>Trading — short, clear, real</h3><p class="muted">Survive first, profit second.</p></div>
@@ -864,8 +942,8 @@ function renderFriendsPage() {
       return `<div class="friend-row">
         <div><b>${esc(f.name)} ${isB ? '<span class="pro-badge">BLOCKED</span>' : ""}</b><div class="muted" style="font-size:12px">${esc(f.email || "")}</div></div>
         <div style="display:flex;gap:6px">
-          <button class="btn secondary" style="width:auto;margin:0;padding:8px 12px" ${isB ? "disabled" : ""} onclick="openChatWith('${esc(f.id)}')">Chat</button>
-          <button class="btn secondary" style="width:auto;margin:0;padding:8px 10px" onclick="toggleFriendMenu('${esc(f.id)}')">...</button>
+          <button class="btn secondary" style="width:auto;margin:0;padding:7px 11px;font-size:12.5px" ${isB ? "disabled" : ""} onclick="openChatWith('${esc(f.id)}')">Chat</button>
+          <button class="btn secondary" style="width:auto;margin:0;padding:7px 10px;font-size:12.5px" onclick="toggleFriendMenu('${esc(f.id)}')">...</button>
         </div>
         <div id="fmenu_${esc(f.id)}" class="friend-menu hidden">
           <button class="btn secondary" style="margin:0;padding:6px 10px;font-size:12px" onclick="unfriend('${esc(f.id)}')">Unfriend</button>
@@ -938,7 +1016,7 @@ function onBannerPicked() {
   const f = $("bannerFile")?.files?.[0]; $("bannerFileName").textContent = f ? f.name : "No file chosen";
   if (!f) return;
   const isVid = f.type.startsWith("video/");
-  if (isVid && !hasActivePro()) { alert("Video banner requires PRO ($1)."); $("bannerFile").value = ""; return page("premium"); }
+  if (isVid && !hasActivePro()) { alert("Video banner requires PRO."); $("bannerFile").value = ""; return page("premium"); }
   const r = new FileReader(); r.onload = () => { data.banner_data = r.result; data.banner_type = isVid ? "video" : "image"; renderProfilePreview(); }; r.readAsDataURL(f);
 }
 function renderProfilePreview() {
@@ -956,7 +1034,7 @@ function renderProfile() {
   if ($("customStatusInput")) $("customStatusInput").value = data.custom_status || "";
   if ($("bio")) $("bio").value = data.bio || "";
   const s = data.survey || {};
-  if ($("profileSurveyBox")) $("profileSurveyBox").innerHTML = `Age: <b>${esc(s.age||"—")}</b> · Interests: <b>${esc((s.interests||[]).join(", ")||"—")}</b>`;
+  if ($("profileSurveyBox")) $("profileSurveyBox").innerHTML = `Age: <b>${esc(s.age||"—")}</b> · Parent support: <b>${esc(s.family||"—")}</b> · Rate: <b>${getsUnder18NoSupportYearly() ? "$1/year" : "$1/month"}</b> · Interests: <b>${esc((s.interests||[]).join(", ")||"—")}</b>`;
   renderProfilePreview();
 }
 async function saveProfile() {
