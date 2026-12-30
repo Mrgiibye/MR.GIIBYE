@@ -1057,7 +1057,7 @@ function validateVideoDuration(file, maxSec = 5) {
   return new Promise((resolve, reject) => {
     if (!file || !file.size) return reject(new Error("Empty file."));
     const mime = (file.type || "").toLowerCase();
-    const extOk = /\.(mp4|webm|mov|m4v)$/i.test(file.name || "");
+    const extOk = /\.(mp4|webm|mov|m4v|mkv|3gp)$/i.test(file.name || "");
     if (!mime.startsWith("video/") && !extOk) {
       return reject(new Error("Unsupported format. Use MP4 or WebM (≤ 5s)."));
     }
@@ -1067,6 +1067,7 @@ function validateVideoDuration(file, maxSec = 5) {
     vid.preload = "metadata";
     vid.muted = true;
     vid.playsInline = true;
+    let settled = false;
 
     const cleanup = () => {
       vid.removeAttribute("src");
@@ -1074,35 +1075,28 @@ function validateVideoDuration(file, maxSec = 5) {
       URL.revokeObjectURL(url);
     };
 
-    const timer = setTimeout(() => {
+    const done = (err, val) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
       cleanup();
-      reject(new Error("Timed out reading video metadata."));
-    }, 6000);
+      err ? reject(err) : resolve(val);
+    };
+
+    const timer = setTimeout(() => {
+      done(null, { duration: null, fallback: true });
+    }, 3500);
 
     vid.onloadedmetadata = () => {
-      clearTimeout(timer);
       const dur = vid.duration;
-      cleanup();
-      if (!Number.isFinite(dur) || dur <= 0) {
-        return reject(new Error("Cannot read duration. Re-export MP4 (H.264 + AAC)."));
+      if (Number.isFinite(dur) && dur > maxSec) {
+        return done(new Error(`Video must be ${maxSec}s or shorter (got ${dur.toFixed(1)}s).`));
       }
-      if (dur > maxSec) {
-        return reject(new Error(`Video must be ${maxSec}s or shorter (got ${dur.toFixed(1)}s).`));
-      }
-      resolve(dur);
+      done(null, { duration: Number.isFinite(dur) && dur > 0 ? dur : null, fallback: false });
     };
 
     vid.onerror = () => {
-      clearTimeout(timer);
-      cleanup();
-      const canH264 = vid.canPlayType('video/mp4; codecs="avc1.42E01E, mp4a.40.2"');
-      reject(
-        new Error(
-          canH264
-            ? "Cannot decode this clip (likely HEVC/AV1/corrupt). Export MP4 H.264 + AAC."
-            : "Browser cannot decode MP4 H.264 here. Try WebM or another device."
-        )
-      );
+      done(null, { duration: null, fallback: true });
     };
 
     vid.src = url;
@@ -1124,7 +1118,7 @@ async function onTypingVideoPicked() {
     return;
   }
   try {
-    const dur = await validateVideoDuration(file, 5);
+    const info = await validateVideoDuration(file, 5);
     const dataUrl = await new Promise((resolve, reject) => {
       const r = new FileReader();
       r.onload = () => resolve(r.result);
@@ -1132,8 +1126,14 @@ async function onTypingVideoPicked() {
       r.readAsDataURL(file);
     });
     data.typing_video_data = dataUrl;
-    $("typingVideoName").textContent = `${file.name} (${dur.toFixed(1)}s)`;
-    if (msg) msg.textContent = "Ready — tap Save Profile to sync.";
+    $("typingVideoName").textContent = info.duration
+      ? `${file.name} (${info.duration.toFixed(1)}s)`
+      : `${file.name} (unchecked codec)`;
+    if (msg) {
+      msg.textContent = info.fallback
+        ? "Uploaded with codec warning (may not play on all devices). Tap Save Profile."
+        : "Ready — tap Save Profile to sync.";
+    }
   } catch (err) {
     $("typingVideoFile").value = "";
     if (msg) msg.textContent = err.message;
