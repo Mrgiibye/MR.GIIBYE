@@ -358,7 +358,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   border-top: 1px solid #222;
   backdrop-filter: blur(14px);
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
 }
 .bottom-nav button {
@@ -571,6 +571,70 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .file-input-hidden { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
 .file-name-text { font-size: 12px; color: var(--muted); }
 
+
+.pro-badge {
+  display: inline-block;
+  font-size: 10px; font-weight: 800;
+  letter-spacing: 1px;
+  border: 1px solid #fff;
+  border-radius: 999px;
+  padding: 3px 8px;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+.chat-list, .friend-list { display: flex; flex-direction: column; gap: 8px; }
+.friend-row, .chat-msg {
+  background: #0e0e0e;
+  border: 1px solid #2a2a2a;
+  border-radius: 14px;
+  padding: 12px 14px;
+}
+.friend-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}
+.chat-thread {
+  max-height: 420px;
+  overflow-y: auto;
+  display: flex; flex-direction: column; gap: 10px;
+  margin-bottom: 12px;
+  padding: 4px;
+}
+.chat-msg.mine { border-color: #555; background: #151515; }
+.chat-msg .meta { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+.chat-msg img, .chat-msg video {
+  max-width: 100%; border-radius: 10px; margin-top: 6px; max-height: 220px; object-fit: cover;
+}
+.chat-msg .ephemeral {
+  font-size: 11px; color: #aaa; margin-top: 6px;
+}
+.lesson-block {
+  background: #0c0c0c;
+  border: 1px solid #2a2a2a;
+  border-radius: 14px;
+  padding: 14px;
+  margin-bottom: 12px;
+}
+.lesson-block h4 {
+  font-family: var(--display);
+  font-size: 15px; font-weight: 800; margin-bottom: 8px;
+}
+.lesson-illus {
+  width: 100%;
+  border-radius: 12px;
+  border: 1px solid #333;
+  background: #111;
+  min-height: 120px;
+  display: flex; align-items: center; justify-content: center;
+  margin: 10px 0;
+  color: #888;
+  font-size: 13px;
+  font-weight: 600;
+}
+.lock-overlay {
+  text-align: center;
+  padding: 28px 16px;
+}
+
 </style>
 </head>
 <body>
@@ -699,7 +763,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
     <nav class="side-nav">
       <button data-nav="home" class="active" onclick="page('home')">Home</button>
       <button data-nav="paths" onclick="page('paths')">Paths</button>
+      <button data-nav="friends" onclick="page('friends')">Friends</button>
       <button data-nav="media" onclick="page('media')">Media</button>
+      <button data-nav="premium" onclick="page('premium')">Premium</button>
       <button data-nav="profile" onclick="page('profile')">Profile</button>
       <button data-nav="settings" onclick="page('settings')">Settings</button>
       <button data-nav="more" onclick="page('more')">More</button>
@@ -738,13 +804,25 @@ button, input, select, textarea { font: inherit; color: inherit; }
         Digital resources, guides, and creator media. Same structure as the old Library — ratings, uploads, and listings.
       </p>
       <div class="panel">
-        <h3>Publish media</h3>
-        <p class="muted" style="font-size:12.5px;margin-bottom:10px">Add a resource others can open.</p>
-        <input id="mediaTitle" maxlength="100" placeholder="Title (e.g. Beginner Fiverr Setup Checklist)">
-        <input id="mediaCategory" maxlength="80" placeholder="Category (e.g. Freelance / Trading / Shopify)">
-        <input id="mediaLink" maxlength="240" placeholder="Access link (Drive / Notion / URL)">
-        <input id="mediaPrice" maxlength="40" placeholder="Price tag (e.g. Free / $5)">
-        <button class="btn" onclick="publishMedia()">Publish</button>
+        <h3>Publish course / media</h3>
+        <p class="muted" style="font-size:12.5px;margin-bottom:10px">
+          Creator PRO ($10/mo) required to publish courses. <b>Tag must match the topic</b> — e.g. trading content = Trading tag only. Free courses allowed.
+        </p>
+        <input id="mediaTitle" maxlength="100" placeholder="Course title (e.g. Trading Risk Rules 101)">
+        <label class="muted" style="font-size:12px">Required topic tag</label>
+        <select id="mediaCategory" style="width:100%;margin:6px 0 10px;padding:12px;border-radius:10px;border:1px solid #333;background:#0a0a0a;color:#fff">
+          <option value="">Select tag...</option>
+          <option value="trading">Trading</option>
+          <option value="dropshipping">Dropshipping</option>
+          <option value="shopify">Shopify</option>
+          <option value="fiverr">Fiverr / Freelance</option>
+          <option value="resell">Buy &amp; Resell</option>
+          <option value="content">Content → Offers</option>
+        </select>
+        <input id="mediaLink" maxlength="240" placeholder="Course link (Drive / Notion / URL)">
+        <input id="mediaPrice" maxlength="40" placeholder="Price (Free or e.g. $5)">
+        <textarea id="mediaSummary" maxlength="300" placeholder="What this course teaches (must match the tag)" style="min-height:80px"></textarea>
+        <button class="btn" onclick="publishMedia()">Publish course</button>
         <p id="mediaPublishMsg" class="muted" style="margin-top:8px;font-size:13px"></p>
       </div>
       <div class="grid cols-2" id="mediaList"></div>
@@ -771,7 +849,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
           <span id="avatarFileName" class="file-name-text">No file chosen</span>
         </div>
 
-        <label class="muted" style="font-size:12px">Profile banner</label>
+        <label class="muted" style="font-size:12px">Profile banner (video requires PRO)</label>
         <input id="bannerFile" class="file-input-hidden" type="file" accept="image/*,video/mp4,video/webm" onchange="onBannerPicked()">
         <div class="file-picker">
           <label for="bannerFile" class="file-choose-btn">Choose Banner</label>
@@ -797,6 +875,73 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 
     
+    
+    <section id="pathDetail" class="page">
+      <div class="page-title">
+        <h1 id="pathDetailTitle">Path</h1>
+      </div>
+      <button class="btn secondary" style="width:auto;margin-bottom:12px" onclick="page('paths')">← Back to Paths</button>
+      <div id="pathDetailBody"></div>
+    </section>
+
+    <section id="friends" class="page">
+      <div class="page-title"><h1>Friends</h1></div>
+      <div class="panel">
+        <h3>Search members</h3>
+        <input id="friendSearchInput" maxlength="40" placeholder="Search by name or email..." oninput="renderFriendSearch()">
+        <div class="friend-list" id="friendSearchResults" style="margin-top:10px"></div>
+      </div>
+      <div class="panel">
+        <h3>Your friends</h3>
+        <div class="friend-list" id="friendsList"></div>
+      </div>
+      <div class="panel">
+        <h3>Chat</h3>
+        <p class="muted" style="font-size:12.5px;margin-bottom:8px">Photos & videos auto-delete after <b>24 hours</b>.</p>
+        <select id="chatFriendSelect" onchange="renderChatThread()" style="width:100%;margin-bottom:10px;padding:12px;border-radius:10px;border:1px solid #333;background:#0a0a0a;color:#fff"></select>
+        <div class="chat-thread" id="chatThread"></div>
+        <textarea id="chatText" maxlength="500" placeholder="Message..." style="min-height:70px"></textarea>
+        <input id="chatMediaFile" class="file-input-hidden" type="file" accept="image/*,video/mp4,video/webm" onchange="syncFileName('chatMediaFile','chatMediaName')">
+        <div class="file-picker">
+          <label for="chatMediaFile" class="file-choose-btn">Photo / Video (24h)</label>
+          <span id="chatMediaName" class="file-name-text">No file</span>
+        </div>
+        <button class="btn" onclick="sendChat()">Send</button>
+      </div>
+    </section>
+
+    <section id="premium" class="page">
+      <div class="page-title"><h1>Premium</h1></div>
+      <div class="panel">
+        <h3>MR.GIIBYE PRO <span class="pro-badge">PRO</span></h3>
+        <p class="muted" style="font-size:13.5px;line-height:1.55;margin-bottom:12px">
+          Two layers: learn paths, and publish real courses in Media.
+        </p>
+        <div class="lesson-block">
+          <h4>$1 / year — Learner PRO</h4>
+          <p class="muted" style="font-size:13.5px;line-height:1.55">
+            • Video banner on profile<br>
+            • Unlock path lessons (e.g. Trading)<br>
+            • Under 18: same <b>$1 / year</b> special
+          </p>
+        </div>
+        <div class="lesson-block">
+          <h4>$10 / month — Creator PRO</h4>
+          <p class="muted" style="font-size:13.5px;line-height:1.55">
+            • Publish <b>courses</b> in Media<br>
+            • Tag is <b>required</b> and must match the topic (Trading post = tag Trading only)<br>
+            • Courses can be <b>Free</b> or paid<br>
+            • Wrong tag / off-topic can be rejected
+          </p>
+        </div>
+        <div class="lesson-block" id="premiumPriceBox"></div>
+        <button class="btn" id="premiumBuyBtn" onclick="activatePremiumDemo('learner')">Get Learner PRO — $1 / year</button>
+        <button class="btn secondary" id="premiumCreatorBtn" onclick="activatePremiumDemo('creator')" style="margin-top:8px">Get Creator PRO — $10 / month</button>
+        <p id="premiumMsg" class="muted" style="margin-top:10px;font-size:13px"></p>
+        <p class="muted" style="font-size:12px;margin-top:8px">Demo activate saves plan on your account. Real Stripe/PayPal can be connected later.</p>
+      </div>
+    </section>
+
     <section id="settings" class="page">
       <div class="page-title"><h1>Settings</h1></div>
 
@@ -876,6 +1021,10 @@ button, input, select, textarea { font: inherit; color: inherit; }
       <svg viewBox="0 0 24 24"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15l3-4 3 2 4-6"/></svg>
       Paths
     </button>
+    <button data-nav="friends" onclick="page('friends')">
+      <svg viewBox="0 0 24 24"><path d="M16 11a3 3 0 1 0-3-3"/><path d="M8 11a3 3 0 1 0-3-3"/><path d="M2 20a6 6 0 0 1 12 0"/><path d="M14 20a6 6 0 0 1 8-5.3"/></svg>
+      Friends
+    </button>
     <button data-nav="media" onclick="page('media')">
       <svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 15l3-3 2 2 3-4"/></svg>
       Media
@@ -902,17 +1051,21 @@ const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const MEDIA_KEY = "mg_media_items_v1";
 
 let user = null;
-let data = { name: "", bio: "", survey: null, survey_done: false, access_locked: false, ui_theme: "platinum", ui_fs: "md" };
+let data = { name: "", bio: "", survey: null, survey_done: false, access_locked: false, ui_theme: "platinum", ui_fs: "md", pro_active: false, creator_pro: false, pro_until: null, pro_plan: null };
 
 const PATHS = [
-  { id: "fiverr", title: "Fiverr / Freelance", desc: "Sell skills. Start with one service people already pay for.", status: "shell" },
-  { id: "dropshipping", title: "Dropshipping", desc: "Sell products without holding inventory. Focus on offers and traffic.", status: "shell" },
-  { id: "shopify", title: "Shopify Store", desc: "Build a storefront, product pages, and checkout flow.", status: "shell" },
-  { id: "trading", title: "Trading", desc: "Learn risk, charts, and systems — not gambling.", status: "shell" },
-  { id: "resell", title: "Buy & Resell", desc: "Source underpriced items and sell where demand is higher.", status: "shell" },
-  { id: "content", title: "Content → Offers", desc: "Build attention, then sell a product or service.", status: "shell" },
-  { id: "more", title: "More paths soon", desc: "You will add more categories over time.", status: "soon" }
+  { id: "fiverr", title: "Fiverr / Freelance", desc: "Sell skills. Start with one service people already pay for.", status: "shell", hasLesson: false },
+  { id: "dropshipping", title: "Dropshipping", desc: "Sell products without holding inventory. Focus on offers and traffic.", status: "shell", hasLesson: false },
+  { id: "shopify", title: "Shopify Store", desc: "Build a storefront, product pages, and checkout flow.", status: "shell", hasLesson: false },
+  { id: "trading", title: "Trading", desc: "Learn risk, charts, and systems — not gambling.", status: "ready", hasLesson: true },
+  { id: "resell", title: "Buy & Resell", desc: "Source underpriced items and sell where demand is higher.", status: "shell", hasLesson: false },
+  { id: "content", title: "Content → Offers", desc: "Build attention, then sell a product or service.", status: "shell", hasLesson: false },
+  { id: "more", title: "More paths soon", desc: "You will add more categories over time.", status: "soon", hasLesson: false }
 ];
+
+const FRIENDS_KEY = "mg_friends_v1";
+const CHATS_KEY = "mg_chats_v1";
+
 
 
 const surveyState = {
@@ -1063,6 +1216,8 @@ function page(id) {
   if (id === "home" || id === "paths") renderPaths();
   if (id === "home") renderHomeLockState();
   if (id === "settings") renderSettings();
+  if (id === "friends") renderFriendsPage();
+  if (id === "premium") renderPremiumBox();
 }
 
 function renderHomeLockState() {
@@ -1120,11 +1275,11 @@ async function unlockReturn() {
 
 function renderPaths() {
   const html = PATHS.map(p => `
-    <div class="path-card" onclick="${data.access_locked ? "alert('Locked. Press KEEP GOING on Home first.')" : "alert('Path shell ready. Content for “" + esc(p.title) + "” will be added later.')"}">
-      <div class="kicker">${p.status === "soon" ? "Coming" : "Path"}</div>
-      <h4>${esc(p.title)}</h4>
+    <div class="path-card" onclick="openPath('${p.id}')">
+      <div class="kicker">${p.status === "soon" ? "Coming" : (p.hasLesson ? "Lesson" : "Path")}</div>
+      <h4>${esc(p.title)}${p.hasLesson ? ' <span class="pro-badge">PRO</span>' : ""}</h4>
       <p>${esc(p.desc)}</p>
-      <span class="soon">${p.status === "soon" ? "Coming soon" : "Structure ready"}</span>
+      <span class="soon">${p.status === "soon" ? "Coming soon" : (p.hasLesson ? (hasActivePro() ? "Open lesson" : "PRO unlock") : "Structure ready")}</span>
     </div>
   `).join("");
   if ($("pathsGrid")) $("pathsGrid").innerHTML = html;
@@ -1170,8 +1325,9 @@ function renderMedia() {
   }
   $("mediaList").innerHTML = list.map((item, idx) => `
     <div class="media-card">
-      <h4>${esc(item.title)}</h4>
-      <div class="media-meta">${esc(item.category || "General")} · ${esc(item.author || "Member")} · ${esc(item.price || "Free")}</div>
+      <h4>${esc(item.title)} ${item.is_course ? '<span class="pro-badge">COURSE</span>' : ""}</h4>
+      <div class="media-meta">Tag: <b>${esc(item.category_label || item.category || "General")}</b> · ${esc(item.author || "Member")} · ${esc(item.price || "Free")}</div>
+      ${item.summary ? `<p class="muted" style="font-size:12.5px;margin:0">${esc(item.summary)}</p>` : ""}
       <div>${starsHtml(item.rating || 5)} <span class="muted" style="font-size:12px">(${item.buys || 0} opens)</span></div>
       <div style="display:flex;gap:8px;margin-top:4px">
         <button class="btn" style="margin:0" onclick="openMedia(${idx})">Open</button>
@@ -1180,31 +1336,82 @@ function renderMedia() {
     </div>
   `).join("");
 }
+const ALLOWED_COURSE_TAGS = ["trading", "dropshipping", "shopify", "fiverr", "resell", "content"];
+const TAG_LABELS = {
+  trading: "Trading",
+  dropshipping: "Dropshipping",
+  shopify: "Shopify",
+  fiverr: "Fiverr / Freelance",
+  resell: "Buy & Resell",
+  content: "Content → Offers"
+};
+
 function publishMedia() {
   if (data.access_locked) { alert("Locked."); return; }
-  const title = ($("mediaTitle")?.value || "").trim();
-  const category = ($("mediaCategory")?.value || "").trim();
-  const link = ($("mediaLink")?.value || "").trim();
-  const price = ($("mediaPrice")?.value || "").trim() || "Free";
-  if (!title || !link) {
-    $("mediaPublishMsg").textContent = "Title and access link are required.";
+  if (!hasCreatorPro()) {
+    $("mediaPublishMsg").textContent = "Creator PRO ($10/month) required to publish courses.";
+    alert("Creator PRO $10/month is required to upload courses to Media.");
+    page("premium");
     return;
   }
+  const title = ($("mediaTitle")?.value || "").trim();
+  const category = ($("mediaCategory")?.value || "").trim().toLowerCase();
+  const link = ($("mediaLink")?.value || "").trim();
+  const priceRaw = ($("mediaPrice")?.value || "").trim() || "Free";
+  const summary = ($("mediaSummary")?.value || "").trim();
+  if (!title || !link) {
+    $("mediaPublishMsg").textContent = "Title and course link are required.";
+    return;
+  }
+  if (!category || !ALLOWED_COURSE_TAGS.includes(category)) {
+    $("mediaPublishMsg").textContent = "You must choose a valid topic tag.";
+    return;
+  }
+  // Tag must match topic intent in title/summary (simple keyword check)
+  const blob = (title + " " + summary).toLowerCase();
+  const keywordMap = {
+    trading: ["trad", "forex", "chart", "risk", "lever", "candle", "long", "short"],
+    dropshipping: ["dropship", "supplier", "order", "product", "ads"],
+    shopify: ["shopify", "store", "storefront", "checkout"],
+    fiverr: ["fiverr", "freelance", "gig", "service", "client"],
+    resell: ["resell", "flip", "buy", "sell", "source"],
+    content: ["content", "video", "tiktok", "audience", "offer"]
+  };
+  const keys = keywordMap[category] || [];
+  const matched = keys.some(k => blob.includes(k));
+  if (summary && !matched) {
+    $("mediaPublishMsg").textContent = "Tag/topic mismatch. Your text must match the selected tag (e.g. Trading tag → trading content only).";
+    alert("Wrong tag / wrong topic. Content must match the tag.");
+    return;
+  }
+  if (!summary) {
+    $("mediaPublishMsg").textContent = "Add a short summary of what the course teaches (must match the tag).";
+    return;
+  }
+  const price = /^free$/i.test(priceRaw) ? "Free" : priceRaw;
   const list = readLocalMedia();
   list.unshift({
     id: "m_" + Date.now(),
-    title, category, link, price,
-    rating: 5, buys: 0,
+    title,
+    category,
+    category_label: TAG_LABELS[category] || category,
+    link,
+    price,
+    summary,
+    is_course: true,
+    rating: 5,
+    buys: 0,
     author: data.name || user?.email?.split("@")[0] || "Member",
     author_id: user?.id || null,
     created_at: new Date().toISOString()
   });
   writeLocalMedia(list);
   $("mediaTitle").value = "";
-  $("mediaCategory").value = "";
+  if ($("mediaCategory")) $("mediaCategory").value = "";
   $("mediaLink").value = "";
   $("mediaPrice").value = "";
-  $("mediaPublishMsg").textContent = "Published.";
+  if ($("mediaSummary")) $("mediaSummary").value = "";
+  $("mediaPublishMsg").textContent = "Course published with tag: " + (TAG_LABELS[category] || category);
   renderMedia();
 }
 function openMedia(idx) {
@@ -1290,6 +1497,13 @@ function onBannerPicked() {
   if ($("bannerFileName")) $("bannerFileName").textContent = f ? f.name : "No file chosen";
   if (!f) return;
   const isVid = f.type.startsWith("video/");
+  if (isVid && !hasActivePro()) {
+    alert("Video banner requires PRO ($1). Free accounts can use photo banners only.");
+    $("bannerFile").value = "";
+    if ($("bannerFileName")) $("bannerFileName").textContent = "No file chosen";
+    page("premium");
+    return;
+  }
   const reader = new FileReader();
   reader.onload = () => {
     data.banner_data = reader.result;
@@ -1299,6 +1513,306 @@ function onBannerPicked() {
   };
   reader.readAsDataURL(f);
 }
+
+function syncFileName(inputId, labelId) {
+  const f = $(inputId)?.files?.[0];
+  if ($(labelId)) $(labelId).textContent = f ? f.name : "No file";
+}
+
+function isUserUnder18() {
+  const a = data.survey?.age || "";
+  return a === "under16" || a === "16-17";
+}
+
+function hasActivePro() {
+  // learner OR creator both unlock lessons + video banner
+  if (!isProUnexpired()) return false;
+  return data.pro_active || data.creator_pro;
+}
+function isProUnexpired() {
+  if (data.pro_until) {
+    try {
+      if (new Date(data.pro_until).getTime() < Date.now()) {
+        data.pro_active = false;
+        data.creator_pro = false;
+        return false;
+      }
+    } catch {}
+  }
+  return !!(data.pro_active || data.creator_pro);
+}
+function hasCreatorPro() {
+  if (!isProUnexpired()) return false;
+  return !!data.creator_pro;
+}
+
+function renderPremiumBox() {
+  const under = isUserUnder18();
+  const box = $("premiumPriceBox");
+  if (box) {
+    box.innerHTML = under
+      ? `<h4>Your plan options</h4><p class="muted" style="font-size:13.5px;line-height:1.55">Under 18 Learner PRO: <b>$1 / year</b><br>Creator PRO (publish courses): <b>$10 / month</b></p>`
+      : `<h4>Your plan options</h4><p class="muted" style="font-size:13.5px;line-height:1.55">Learner PRO: <b>$1 / year</b><br>Creator PRO (publish courses): <b>$10 / month</b></p>`;
+  }
+  const parts = [];
+  if (data.pro_active) parts.push("Learner PRO");
+  if (data.creator_pro) parts.push("Creator PRO $10/mo");
+  if ($("premiumMsg")) {
+    $("premiumMsg").textContent = parts.length
+      ? (parts.join(" + ") + (data.pro_until ? (" · until " + new Date(data.pro_until).toLocaleDateString()) : ""))
+      : "You are on Free.";
+  }
+  if ($("premiumBuyBtn")) {
+    $("premiumBuyBtn").disabled = !!data.pro_active && isProUnexpired();
+    $("premiumBuyBtn").textContent = data.pro_active && isProUnexpired() ? "Learner PRO Active" : "Get Learner PRO — $1 / year";
+  }
+  if ($("premiumCreatorBtn")) {
+    $("premiumCreatorBtn").disabled = !!data.creator_pro && isProUnexpired();
+    $("premiumCreatorBtn").textContent = data.creator_pro && isProUnexpired() ? "Creator PRO Active" : "Get Creator PRO — $10 / month";
+  }
+}
+
+async function activatePremiumDemo(plan) {
+  const until = new Date();
+  if (plan === "creator") {
+    until.setMonth(until.getMonth() + 1);
+    data.creator_pro = true;
+    data.pro_active = true; // creator also gets learner perks
+    data.pro_until = until.toISOString();
+    data.pro_plan = "creator_10_mo";
+    await saveUserData();
+    renderPremiumBox();
+    if ($("premiumMsg")) $("premiumMsg").textContent = "Creator PRO active for 1 month. You can publish tagged courses.";
+    alert("Creator PRO ($10/mo) activated. Publish courses in Media with correct tags.");
+    return;
+  }
+  // learner
+  until.setFullYear(until.getFullYear() + 1);
+  data.pro_active = true;
+  data.pro_until = until.toISOString();
+  data.pro_plan = isUserUnder18() ? "under18_1y" : "learner_1y";
+  await saveUserData();
+  renderPremiumBox();
+  if ($("premiumMsg")) $("premiumMsg").textContent = "Learner PRO unlocked for 1 year.";
+  alert("Learner PRO activated for 1 year. Lessons + video banner unlocked.");
+}
+
+function openPath(pathId) {
+  if (data.access_locked) {
+    alert("Locked. Press KEEP GOING on Home first.");
+    return;
+  }
+  const p = PATHS.find(x => x.id === pathId);
+  if (!p) return;
+  if ($("pathDetailTitle")) $("pathDetailTitle").textContent = p.title;
+  const body = $("pathDetailBody");
+  if (!body) return;
+
+  if (!p.hasLesson) {
+    body.innerHTML = `<div class="panel"><p class="muted">Structure ready. Full lesson content will be added later by admin.</p></div>`;
+    page("pathDetail");
+    return;
+  }
+
+  if (!hasActivePro()) {
+    body.innerHTML = `
+      <div class="panel lock-overlay">
+        <h3 style="margin-bottom:8px">PRO lesson</h3>
+        <p class="muted" style="margin-bottom:14px;line-height:1.55">Unlock this path’s full lesson for <b>$1 / year</b>${isUserUnder18() ? " (under-18 plan)" : ""}.</p>
+        <button class="btn" onclick="page('premium')">Get PRO</button>
+      </div>`;
+    page("pathDetail");
+    return;
+  }
+
+  if (pathId === "trading") {
+    body.innerHTML = renderTradingLesson();
+  } else {
+    body.innerHTML = `<div class="panel"><p class="muted">Lesson coming soon.</p></div>`;
+  }
+  page("pathDetail");
+}
+
+function renderTradingLesson() {
+  return `
+    <div class="panel">
+      <h3>Trading — short, clear, real</h3>
+      <p class="muted" style="font-size:13.5px;line-height:1.55;margin-bottom:12px">
+        Goal: understand risk before chasing profit. This is education, not financial advice.
+      </p>
+    </div>
+    <div class="lesson-block">
+      <h4>1. What trading actually is</h4>
+      <p class="muted" style="font-size:13.5px;line-height:1.55">
+        You buy or sell an asset hoping price moves in your direction. You only win long-term if your edge + risk control beat fees and emotions.
+      </p>
+      <div class="lesson-illus">CHART → ENTRY → EXIT · RISK FIRST</div>
+    </div>
+    <div class="lesson-block">
+      <h4>2. Leverage (liều) — power and danger</h4>
+      <p class="muted" style="font-size:13.5px;line-height:1.55">
+        Leverage multiplies both gains and losses. 10x means a 10% move against you can wipe the position. High leverage is how beginners blow accounts.
+      </p>
+      <div class="lesson-illus">$100 × 10x = $1,000 exposure · −10% = −$100</div>
+    </div>
+    <div class="lesson-block">
+      <h4>3. How to avoid blowing up</h4>
+      <p class="muted" style="font-size:13.5px;line-height:1.55">
+        • Risk only a small % per trade (many use 0.5–1%)<br>
+        • Always set a stop loss before entry<br>
+        • Never revenge-trade after a loss<br>
+        • If you don’t understand the setup, skip it<br>
+        • Demo / tiny size until your process is stable
+      </p>
+      <div class="lesson-illus">RULE: SURVIVE FIRST · PROFIT SECOND</div>
+    </div>
+    <div class="lesson-block">
+      <h4>4. Simple starter framework</h4>
+      <p class="muted" style="font-size:13.5px;line-height:1.55">
+        1) Pick one market · 2) One setup only · 3) Written rules · 4) Journal every trade · 5) Review weekly.
+        More advanced modules can be added later.
+      </p>
+    </div>
+  `;
+}
+
+/* Friends + 24h chat */
+function readFriends() {
+  try { return JSON.parse(localStorage.getItem(FRIENDS_KEY + "_" + (user?.id || "x")) || "[]"); } catch { return []; }
+}
+function writeFriends(list) {
+  localStorage.setItem(FRIENDS_KEY + "_" + (user?.id || "x"), JSON.stringify(list || []));
+}
+function readChats() {
+  try { return JSON.parse(localStorage.getItem(CHATS_KEY + "_" + (user?.id || "x")) || "{}"); } catch { return {}; }
+}
+function writeChats(obj) {
+  localStorage.setItem(CHATS_KEY + "_" + (user?.id || "x"), JSON.stringify(obj || {}));
+}
+function purgeExpiredMedia(messages) {
+  const now = Date.now();
+  return (messages || []).map(m => {
+    if (m.media && m.media_expires && new Date(m.media_expires).getTime() < now) {
+      return { ...m, media: null, media_type: null, media_expired: true };
+    }
+    return m;
+  });
+}
+function renderFriendSearch() {
+  const q = ($("friendSearchInput")?.value || "").trim().toLowerCase();
+  const box = $("friendSearchResults");
+  if (!box) return;
+  // local demo directory from known local names + self
+  const directory = [
+    { id: "demo_alex", name: "Alex Builder", email: "alex@demo.com" },
+    { id: "demo_mina", name: "Mina Trade", email: "mina@demo.com" },
+    { id: "demo_kai", name: "Kai Shopify", email: "kai@demo.com" }
+  ];
+  if (user) directory.unshift({ id: user.id, name: data.name || "You", email: user.email || "" });
+  const friends = readFriends();
+  const rows = directory.filter(p => {
+    if (!q) return true;
+    return (p.name || "").toLowerCase().includes(q) || (p.email || "").toLowerCase().includes(q);
+  }).slice(0, 12);
+  box.innerHTML = rows.map(p => {
+    const isSelf = user && p.id === user.id;
+    const isFriend = friends.some(f => f.id === p.id);
+    return `<div class="friend-row">
+      <div><b>${esc(p.name)}</b><div class="muted" style="font-size:12px">${esc(p.email || "")}</div></div>
+      ${isSelf ? `<span class="muted">You</span>` : isFriend
+        ? `<button class="btn secondary" style="width:auto;margin:0;padding:8px 12px" onclick="openChatWith('${esc(p.id)}')">Chat</button>`
+        : `<button class="btn" style="width:auto;margin:0;padding:8px 12px" onclick="addFriend('${esc(p.id)}','${esc(p.name)}','${esc(p.email || "")}')">Add</button>`}
+    </div>`;
+  }).join("") || `<p class="muted">No results</p>`;
+}
+function addFriend(id, name, email) {
+  const list = readFriends();
+  if (list.some(f => f.id === id)) return;
+  list.push({ id, name, email });
+  writeFriends(list);
+  renderFriendsPage();
+}
+function renderFriendsPage() {
+  renderFriendSearch();
+  const list = readFriends();
+  const box = $("friendsList");
+  if (box) {
+    box.innerHTML = list.length ? list.map(f => `
+      <div class="friend-row">
+        <div><b>${esc(f.name)}</b><div class="muted" style="font-size:12px">${esc(f.email || "")}</div></div>
+        <button class="btn secondary" style="width:auto;margin:0;padding:8px 12px" onclick="openChatWith('${esc(f.id)}')">Chat</button>
+      </div>
+    `).join("") : `<p class="muted">No friends yet. Search and add someone.</p>`;
+  }
+  const sel = $("chatFriendSelect");
+  if (sel) {
+    sel.innerHTML = list.map(f => `<option value="${esc(f.id)}">${esc(f.name)}</option>`).join("") || `<option value="">No friends</option>`;
+  }
+  renderChatThread();
+}
+function openChatWith(id) {
+  const sel = $("chatFriendSelect");
+  if (sel) sel.value = id;
+  page("friends");
+  renderChatThread();
+}
+function renderChatThread() {
+  const fid = $("chatFriendSelect")?.value;
+  const box = $("chatThread");
+  if (!box) return;
+  if (!fid) { box.innerHTML = `<p class="muted">Select a friend</p>`; return; }
+  const chats = readChats();
+  let msgs = purgeExpiredMedia(chats[fid] || []);
+  chats[fid] = msgs;
+  writeChats(chats);
+  box.innerHTML = msgs.length ? msgs.map(m => `
+    <div class="chat-msg ${m.mine ? "mine" : ""}">
+      <div class="meta">${m.mine ? "You" : "Friend"} · ${new Date(m.at).toLocaleString()}</div>
+      <div>${esc(m.text || "")}</div>
+      ${m.media && !m.media_expired ? (m.media_type === "video"
+        ? `<video src="${m.media}" controls playsinline></video>`
+        : `<img src="${m.media}" alt="media">`) : ""}
+      ${m.media_expired ? `<div class="ephemeral">Media expired (24h)</div>` : (m.media ? `<div class="ephemeral">Expires ${new Date(m.media_expires).toLocaleString()}</div>` : "")}
+    </div>
+  `).join("") : `<p class="muted">No messages yet</p>`;
+  box.scrollTop = box.scrollHeight;
+}
+function sendChat() {
+  const fid = $("chatFriendSelect")?.value;
+  if (!fid) { alert("Select a friend first"); return; }
+  const textMsg = ($("chatText")?.value || "").trim();
+  const file = $("chatMediaFile")?.files?.[0];
+  if (!textMsg && !file) return;
+
+  const pushMsg = (mediaData, mediaType) => {
+    const chats = readChats();
+    if (!chats[fid]) chats[fid] = [];
+    const msg = {
+      mine: true,
+      text: textMsg,
+      at: new Date().toISOString(),
+      media: mediaData || null,
+      media_type: mediaType || null,
+      media_expires: mediaData ? new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString() : null
+    };
+    chats[fid].push(msg);
+    writeChats(chats);
+    if ($("chatText")) $("chatText").value = "";
+    if ($("chatMediaFile")) $("chatMediaFile").value = "";
+    if ($("chatMediaName")) $("chatMediaName").textContent = "No file";
+    renderChatThread();
+  };
+
+  if (file) {
+    const isVid = file.type.startsWith("video/");
+    const reader = new FileReader();
+    reader.onload = () => pushMsg(reader.result, isVid ? "video" : "image");
+    reader.readAsDataURL(file);
+  } else {
+    pushMsg(null, null);
+  }
+}
+
 
 function renderProfile() {
   if ($("displayName")) $("displayName").value = data.name || "";
