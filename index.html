@@ -663,6 +663,10 @@ const SUPABASE_URL = "https://jpusplueirbglxzjrldp.supabase.co";
 const SUPABASE_KEY = "sb_publishable_lpnwEbHtHKu14He5smdI-Q_CLdPrmot";
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
+const MEDIA_BUCKET = "avatars";
+const MAX_VIDEO_BYTES = 12 * 1024 * 1024;
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+
 const MEDIA_KEY = "mg_media_items_v1", WINS_KEY = "mg_wins_v1", HELP_KEY = "mg_help_v1", NOTIF_READ_KEY = "mg_notif_read_v1_", FRIEND_PROFILES_KEY = "mg_friend_profiles_v1";
 
 let user = null;
@@ -671,7 +675,7 @@ let data = {
   ui_theme: "gold", ui_fs: "md", chat_theme: "gold",
   pro_active: false, creator_pro: false, pro_until: null, pro_plan: null,
   owner_note: "", owner_note_id: null, dismissed_owner_note: "", starred_under18: false,
-  avatar_data: "", banner_data: "", banner_type: "image", last_seen: null
+  avatar_data: "", banner_url: "", banner_data: "", banner_type: "image", last_seen: null
 };
 
 let supaFriends = [];
@@ -718,7 +722,17 @@ const isUserUnder18 = () => ["under16", "16-17"].includes(data.survey?.age || ""
 const getsUnder18NoSupportYearly = () => isUserUnder18() && data.survey?.family === "no";
 
 function readFriendProfileCache() { try { return JSON.parse(localStorage.getItem(FRIEND_PROFILES_KEY) || "{}"); } catch { return {}; } }
-function writeFriendProfileCache(cache) { try { localStorage.setItem(FRIEND_PROFILES_KEY, JSON.stringify(cache || {})); } catch {} }
+function writeFriendProfileCache(cache) {
+  try {
+    const slim = {};
+    for (const [k, v] of Object.entries(cache || {})) {
+      const copy = { ...v };
+      if (String(copy.banner_data || "").startsWith("data:video")) copy.banner_data = "";
+      slim[k] = copy;
+    }
+    localStorage.setItem(FRIEND_PROFILES_KEY, JSON.stringify(slim));
+  } catch {}
+}
 
 function resetSurveyUI() { surveyState.age = ""; surveyState.family = ""; surveyState.warrior = ""; surveyState.interests = []; surveyState.refused = false; document.querySelectorAll("#survey .chip").forEach(c => c.classList.remove("active")); showStep("stepAge"); }
 function comeBackToSurvey() { resetSurveyUI(); $("auth").classList.add("hidden"); $("app").classList.add("hidden"); $("survey").classList.remove("hidden"); }
@@ -948,7 +962,8 @@ async function loadFriendsFromSupabase() {
           email: u.email || prev.email || "",
           name: d.name || (u.email ? u.email.split("@")[0] : prev.name || ""),
           avatar_data: d.avatar_data || prev.avatar_data || "",
-          banner_data: d.banner_data || prev.banner_data || "",
+          banner_url: d.banner_url || prev.banner_url || "",
+          banner_data: d.banner_url || d.banner_data || prev.banner_data || "",
           banner_type: d.banner_type || prev.banner_type || "image",
           custom_status: d.custom_status || prev.custom_status || "",
           bio: d.bio || prev.bio || "",
@@ -971,7 +986,8 @@ async function loadFriendsFromSupabase() {
     const email = prof?.email || cached.email || "";
     const name = d.name || (email ? email.split("@")[0] : (cached.name || "Member"));
     const avatarData = d.avatar_data || cached.avatar_data || "";
-    const bannerData = d.banner_data || cached.banner_data || "";
+    const bannerUrl = d.banner_url || cached.banner_url || "";
+    const bannerData = bannerUrl || d.banner_data || cached.banner_data || "";
     const bannerType = d.banner_type || cached.banner_type || "image";
     const customStatus = d.custom_status || cached.custom_status || "";
     const bio = d.bio || cached.bio || "";
@@ -982,6 +998,7 @@ async function loadFriendsFromSupabase() {
     return {
       ...x, email, name,
       avatar_data: avatarData,
+      banner_url: bannerUrl,
       banner_data: bannerData,
       banner_type: bannerType,
       custom_status: customStatus,
@@ -1105,11 +1122,12 @@ function updateChatPeerHeader() {
   const rankEl = $("chatPeerRank");
   const subEl = $("chatPeerSub");
 
+  const bannerSrc = peer?.banner_url || peer?.banner_data || "";
   if (bannerEl) {
-    if (peer?.banner_data) {
+    if (bannerSrc) {
       bannerEl.innerHTML = peer.banner_type === "video"
-        ? `<video src="${esc(peer.banner_data)}" autoplay muted loop playsinline></video>`
-        : `<img src="${esc(peer.banner_data)}" alt="${esc(peer.name)}">`;
+        ? `<video src="${esc(bannerSrc)}" autoplay muted loop playsinline></video>`
+        : `<img src="${esc(bannerSrc)}" alt="${esc(peer.name)}">`;
     } else {
       bannerEl.innerHTML = "";
     }
@@ -1312,15 +1330,122 @@ async function acceptFriendFromBell(friendshipId) { await acceptFriendRequest(fr
 function clearMoneyAlerts() { const set = getReadNotifIds(); notifItems.forEach(n => set.add(n.id)); saveReadNotifIds(set); refreshNotifications(); }
 function startNotifWatcher() { setTimeout(refreshNotifications, 400); clearInterval(notifPollTimer); notifPollTimer = setInterval(refreshNotifications, 12000); }
 
+function setProfileMsg(text, isErr = false) {
+  const el = $("profileMsg");
+  if (!el) return;
+  el.textContent = text;
+  el.style.color = isErr ? "#f87171" : "var(--accent-2)";
+}
+
+async function compressAvatarFile(file, maxSize = 512, quality = 0.82) {
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, maxSize / Math.max(bitmap.width, bitmap.height));
+  const w = Math.max(1, Math.round(bitmap.width * scale));
+  const h = Math.max(1, Math.round(bitmap.height * scale));
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d");
+  ctx.drawImage(bitmap, 0, 0, w, h);
+  bitmap.close?.();
+  return await new Promise((resolve) => {
+    canvas.toBlob((blob) => resolve(blob || file), "image/jpeg", quality);
+  });
+}
+
+async function uploadProfileMedia(kind, file) {
+  if (!user) throw new Error("Chưa đăng nhập.");
+  const ext = (file.name.split(".").pop() || (kind === "video" ? "mp4" : "jpg")).toLowerCase().replace(/[^a-z0-9]/g, "");
+  const path = `${user.id}/${kind}_${Date.now()}.${ext}`;
+  const { error: upErr } = await db.storage
+    .from(MEDIA_BUCKET)
+    .upload(path, file, { contentType: file.type || undefined, upsert: true });
+  if (upErr) throw upErr;
+  const { data: pub } = db.storage.from(MEDIA_BUCKET).getPublicUrl(path);
+  return pub?.publicUrl || "";
+}
+
 function syncFileName(i, l) { const f = $(i)?.files?.[0]; if ($(l)) $(l).textContent = f ? f.name : "No file"; }
-function onAvatarPicked() { const f = $("avatarFile")?.files?.[0]; $("avatarFileName").textContent = f ? f.name : "No file chosen"; if (!f) return; const r = new FileReader(); r.onload = () => { data.avatar_data = r.result; renderProfilePreview(); }; r.readAsDataURL(f); }
-function onBannerPicked() { const f = $("bannerFile")?.files?.[0]; $("bannerFileName").textContent = f ? f.name : "No file chosen"; if (!f) return; const isVid = f.type.startsWith("video/"); if (isVid && !hasActivePro()) { alert("Video banner requires PRO."); $("bannerFile").value = ""; return page("premium"); } const r = new FileReader(); r.onload = () => { data.banner_data = r.result; data.banner_type = isVid ? "video" : "image"; renderProfilePreview(); }; r.readAsDataURL(f); }
+
+async function onAvatarPicked() {
+  const f = $("avatarFile")?.files?.[0];
+  $("avatarFileName").textContent = f ? f.name : "No file chosen";
+  if (!f) return;
+  if (!f.type.startsWith("image/")) {
+    setProfileMsg("Avatar chỉ hỗ trợ file ảnh.", true);
+    return;
+  }
+  if (f.size > MAX_IMAGE_BYTES) {
+    setProfileMsg("Ảnh avatar quá lớn (tối đa 5MB).", true);
+    return;
+  }
+  try {
+    setProfileMsg("Đang xử lý & tải avatar...");
+    const compressed = await compressAvatarFile(f);
+    const url = await uploadProfileMedia("avatar", compressed);
+    data.avatar_data = url;
+    renderProfilePreview();
+    setProfileMsg("Đã tải avatar lên. Bấm Save Profile để chốt.");
+  } catch (e) {
+    const compressed = await compressAvatarFile(f, 256, 0.72).catch(() => f);
+    data.avatar_data = await new Promise((res, rej) => {
+      const r = new FileReader();
+      r.onload = () => res(r.result);
+      r.onerror = rej;
+      r.readAsDataURL(compressed);
+    });
+    renderProfilePreview();
+    setProfileMsg("Upload Storage lỗi (" + (e.message || e) + "), đang dùng tạm bản nén cục bộ.", true);
+  }
+}
+
+async function onBannerPicked() {
+  const f = $("bannerFile")?.files?.[0];
+  $("bannerFileName").textContent = f ? f.name : "No file chosen";
+  if (!f) return;
+  const isVid = f.type.startsWith("video/");
+  if (isVid && !hasActivePro()) {
+    alert("Video banner requires PRO.");
+    $("bannerFile").value = "";
+    return page("premium");
+  }
+  const limit = isVid ? MAX_VIDEO_BYTES : MAX_IMAGE_BYTES;
+  if (f.size > limit) {
+    setProfileMsg(isVid ? "Video banner tối đa 12MB." : "Ảnh banner tối đa 5MB.", true);
+    return;
+  }
+  try {
+    setProfileMsg(isVid ? "Đang tải video banner lên..." : "Đang tải ảnh banner lên...");
+    const url = await uploadProfileMedia("banner", f);
+    data.banner_url = url;
+    data.banner_data = url;
+    data.banner_type = isVid ? "video" : "image";
+    renderProfilePreview();
+    setProfileMsg("Đã tải banner lên. Bấm Save Profile để chốt.");
+  } catch (e) {
+    if (isVid || f.size > 900 * 1024) {
+      setProfileMsg("Không lưu được banner (kiểm tra bucket 'avatars' & RLS): " + (e.message || e), true);
+      return;
+    }
+    data.banner_data = await new Promise((res, rej) => {
+      const r = new FileReader();
+      r.onload = () => res(r.result);
+      r.onerror = rej;
+      r.readAsDataURL(f);
+    });
+    data.banner_url = data.banner_data;
+    data.banner_type = "image";
+    renderProfilePreview();
+    setProfileMsg("Upload Storage lỗi (" + (e.message || e) + "), tạm lưu ảnh nhỏ.", true);
+  }
+}
 
 function renderProfilePreview() {
   const box = $("profileLivePreviewCard"); if (!box) return;
   const name = ($("displayName")?.value ?? data.name) || user?.email?.split("@")[0] || "Member", status = ($("customStatusInput")?.value ?? data.custom_status) || "Ready to build", bio = ($("bio")?.value ?? data.bio) || "Serious about making money online.";
-  const banner = data.banner_type === "video" ? `<video src="${data.banner_data}" autoplay muted loop playsinline></video>` : (data.banner_data ? `<img src="${data.banner_data}" alt="Banner">` : "");
-  const avatar = data.avatar_data ? `<img class="profile-avatar" src="${data.avatar_data}" alt="Avatar">` : `<div class="profile-avatar placeholder">${esc(initials(name))}</div>`;
+  const bannerSrc = data.banner_url || data.banner_data || "";
+  const banner = data.banner_type === "video" && bannerSrc ? `<video src="${esc(bannerSrc)}" autoplay muted loop playsinline></video>` : (bannerSrc ? `<img src="${esc(bannerSrc)}" alt="Banner">` : "");
+  const avatar = data.avatar_data ? `<img class="profile-avatar" src="${esc(data.avatar_data)}" alt="Avatar">` : `<div class="profile-avatar placeholder">${esc(initials(name))}</div>`;
   box.innerHTML = `<div class="profile-showcase-card"><div class="profile-banner-box">${banner}</div><div class="profile-card-body"><div class="profile-card-top-row">${avatar}<span class="profile-status-pill">${esc(status)}</span></div><h3>${esc(name)} <span class="rank-chip">${hasCreatorPro() ? "CREATOR PRO" : (hasActivePro() ? "PRO" : "Member")}</span></h3><p class="muted" style="margin-top:6px">${esc(bio)}</p><div class="interest-pills">${(data.survey?.interests || []).map(i => `<span>${esc(i)}</span>`).join("")}</div></div></div>`;
 }
 function renderProfile() {
@@ -1331,7 +1456,16 @@ function renderProfile() {
   if ($("profileSurveyBox")) $("profileSurveyBox").innerHTML = `Age: <b>${esc(s.age||"—")}</b> · Parent support: <b>${esc(s.family||"—")}</b> · Rate: <b>${getsUnder18NoSupportYearly() ? "$1/year" : "$1/month"}</b> · Interests: <b>${esc((s.interests||[]).join(", ")||"—")}</b>`;
   renderProfilePreview();
 }
-async function saveProfile() { data.name = ($("displayName")?.value || "").trim(); data.custom_status = ($("customStatusInput")?.value || "").trim(); data.bio = ($("bio")?.value || "").trim(); await saveUserData(true); renderProfilePreview(); if ($("profileMsg")) $("profileMsg").textContent = "Profile saved."; }
+async function saveProfile() {
+  data.name = ($("displayName")?.value || "").trim();
+  data.custom_status = ($("customStatusInput")?.value || "").trim();
+  data.bio = ($("bio")?.value || "").trim();
+  setProfileMsg("Đang lưu profile...");
+  const ok = await saveUserData(true);
+  renderProfilePreview();
+  if (ok) setProfileMsg("Profile saved.");
+  else setProfileMsg("Lỗi lưu Supabase (kiểm tra RLS user_data hoặc dung lượng data).", true);
+}
 
 const readWins = () => { try { return JSON.parse(localStorage.getItem(WINS_KEY) || "[]"); } catch { return []; } };
 const writeWins = v => localStorage.setItem(WINS_KEY, JSON.stringify(v || []));
@@ -1358,11 +1492,15 @@ function renderSettings() { setTheme(data.ui_theme); setChatTheme(data.chat_them
 function dataSignature(d) { const { last_seen, ...rest } = d || {}; return JSON.stringify(rest); }
 
 async function saveUserData(forceRemote = false) {
-  if (!user) return;
+  if (!user) return false;
   data.last_seen = new Date().toISOString();
-  try { localStorage.setItem("mg_user_data_" + user.id, JSON.stringify(data)); } catch {}
+  try {
+    const slimLocal = { ...data };
+    if (String(slimLocal.banner_data || "").startsWith("data:video")) slimLocal.banner_data = "";
+    localStorage.setItem("mg_user_data_" + user.id, JSON.stringify(slimLocal));
+  } catch {}
   const sig = dataSignature(data);
-  if (!forceRemote && sig === lastSavedSignature) return;
+  if (!forceRemote && sig === lastSavedSignature) return true;
   try {
     const { data: existing } = await db.from("user_data").select("data").eq("user_id", user.id).maybeSingle();
     const remote = existing?.data || {};
@@ -1373,9 +1511,11 @@ async function saveUserData(forceRemote = false) {
       payloadData.owner_note = remoteNote;
       if (remote.owner_note_id != null) payloadData.owner_note_id = remote.owner_note_id;
     }
-    await db.from("user_data").upsert({ user_id: user.id, email: user.email, data: payloadData, updated_at: new Date().toISOString() });
+    const { error } = await db.from("user_data").upsert({ user_id: user.id, email: user.email, data: payloadData, updated_at: new Date().toISOString() });
+    if (error) { console.warn("saveUserData error:", error.message); return false; }
     lastSavedSignature = dataSignature(payloadData);
-  } catch (e) { console.warn(e); }
+    return true;
+  } catch (e) { console.warn(e); return false; }
 }
 
 async function loadUserData() {
