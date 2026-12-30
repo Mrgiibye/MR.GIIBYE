@@ -250,6 +250,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .lesson-block { background: #0b0b0e; border: 1px solid #282830; border-radius: 14px; padding: 18px; margin-bottom: 12px; }
 .lesson-block h4 { font-family: var(--display); font-size: 15.5px; font-weight: 800; margin-bottom: 8px; color: var(--accent-2); }
 .lesson-block p, .lesson-block li { font-size: 13.8px; color: #dcdce4; line-height: 1.7; }
+.lesson-block ul { padding-left: 18px; margin-top: 6px; }
 .example-box { background: #14120c; border-left: 3px solid var(--accent); border-radius: 10px; padding: 13px 15px; margin-top: 12px; font-size: 13.5px; color: #f5eed5; }
 .script-box { background: #09090d; border: 1px dashed rgba(212,175,55,0.45); border-radius: 10px; padding: 12px 14px; margin-top: 10px; font-size: 13px; color: var(--accent-2); white-space: pre-line; }
 
@@ -394,7 +395,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
       </div>
       <div class="hero">
         <h2>Learn real ways to make money online.</h2>
-        <p>Every path is taught like a real mentor curriculum: mechanics, math examples, scripts, 7-day drills, and fatal mistakes — unlocked with Learner PRO $1.</p>
+        <p>Every path is taught like a real mentor curriculum: market reality, math examples, step-by-step execution, pitfalls, and mentor rules — unlocked with Learner PRO $1.</p>
       </div>
       <div class="stat-row">
         <div class="stat"><div class="l">Your status</div><div class="v" id="homeSerious">—</div></div>
@@ -405,6 +406,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
         <h3>Start here</h3>
         <div class="grid cols-2 cols-3" id="homePathPreview"></div>
       </div>
+      <div class="panel" id="homeGeneralLessons"></div>
     </section>
 
     <section id="wins" class="page">
@@ -558,7 +560,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
           <div class="lesson-block" style="margin:0">
             <h4>Learner PRO</h4>
             <p class="muted" style="font-size:13.5px">
-              • Unlock <b>ALL 6 Money Paths</b> (mentor lessons, math, scripts, 7-day drills)<br>
+              • Unlock <b>ALL 6 Money Paths</b> (mentor lessons, math, step-by-step plans, pitfalls)<br>
               • Video banner on profile<br>
               • Under 18 <b>without</b> parent support: <b>$1 / year</b><br>
               • Everyone else: <b>$1 / month</b>
@@ -726,13 +728,190 @@ let activeBannerResize = null;
 
 const MONEY_KEYWORDS = ["money", "income", "profit", "revenue", "client", "gig", "order", "sale", "sales", "offer", "payout", "earn", "roi", "trade", "trading"];
 
+const GENERAL_LESSONS = {
+  title: "General Mentor Lessons",
+  rules: [
+    "Money comes from solving problems for other people, not from 'clever ideas.'",
+    "Start small, survive long. Winners are the ones still standing after 12 months.",
+    "Always calculate real profit after fees, taxes, refunds, and your own time.",
+    "Never use living expenses or borrowed money to gamble.",
+    "Anyone selling you a 'get-rich-quick' shortcut is making money off you.",
+    "Skills and discipline are the only assets no one can take away.",
+    "Suggested order for low capital: Fiverr or Buy & Resell first, Content on the side, then Dropshipping, Shopify, and Trading last."
+  ],
+  disclaimer: "All numbers in these lessons are illustrative examples to explain the math. Platform fees, taxes, and regulations change over time and by jurisdiction—always verify current rules."
+};
+
 const PATHS = [
-  { id: "fiverr", title: "Fiverr / Freelance", desc: "Sell one measurable skill. Fastest path to your first online dollar with $0 ad spend.", mentorIntro: "Class 1 — Why beginners fail at freelancing: they sell 'video editing' instead of '3 retention-cut TikToks in 24h'.", mechanics: "Open Seller account -> Gigs -> Create a New Gig.", tools: ["CapCut / DaVinci Resolve", "Google Drive samples", "Delivery checklist"], mathExample: "Base Gig $25 -> Net ~$20.", script: "Outreach DM template.", drill7Days: ["Day 1–2: Pick niche.", "Day 3–4: Publish Gig.", "Day 5–7: Send pitches."], mistakes: ["Too many gigs."] },
-  { id: "dropshipping", title: "Dropshipping", desc: "Validate demand with short-form traffic before buying inventory.", mentorIntro: "Class 1 — Distribution and cash-flow game.", mechanics: "Order -> Supplier -> Tracking -> Net profit.", tools: ["Supplier portal", "Ad library", "Sheet"], mathExample: "Sell $34 - COGS $11 = $23 gross.", script: "3s hook script.", drill7Days: ["Day 1–2: Shortlist.", "Day 3–5: Test hooks.", "Day 6–7: Cut losers."], mistakes: ["Scaling too early."] },
-  { id: "shopify", title: "Shopify Store", desc: "Own the storefront, conversion rate, AOV, and repeat buyers.", mentorIntro: "Class 1 — Own checkout and bundles.", mechanics: "Theme -> Product -> Upsell -> Recovery.", tools: ["Custom domain", "Bundle app", "Email flow"], mathExample: "1,000 visits @ 2% = 20 orders.", script: "Above-the-fold offer.", drill7Days: ["Day 1–2: Mobile page.", "Day 3–4: Bundles.", "Day 5–7: QA."], mistakes: ["Desktop-only design."] },
-  { id: "trading", title: "Trading", desc: "Trade probabilities with strict position sizing and journaled rules.", mentorIntro: "Class 1 — Cap risk per trade.", mechanics: "HTF bias -> Zone -> SL -> Journal.", tools: ["TradingView", "Risk calc", "Journal"], mathExample: "$1,000 @ 1% = $10/trade.", script: "Pre-trade checklist.", drill7Days: ["Day 1–2: Backtest.", "Day 3–5: 1 setup.", "Day 6–7: Review."], mistakes: ["Moving SL."] },
-  { id: "resell", title: "Buy & Resell", desc: "Arbitrage mispriced local or niche inventory.", mentorIntro: "Class 1 — Profit is locked when you buy.", mechanics: "Source -> Clean/Test -> Cross-list.", tools: ["Sold comps", "Supplies", "Labels"], mathExample: "Buy $90 -> Sell $195.", script: "Listing template.", drill7Days: ["Day 1–2: Comps.", "Day 3–4: Source.", "Day 5–7: List fast."], mistakes: ["Untested gear."] },
-  { id: "content", title: "Content → Offers", desc: "Turn attention and trust into recurring sales.", mentorIntro: "Class 1 — Qualified DMs beat vanity views.", mechanics: "Hook -> Proof -> CTA -> Offer.", tools: ["Topic bank", "Landing page", "Tracker"], mathExample: "150k views -> 15 sales @ $49.", script: "Comment-to-DM.", drill7Days: ["Day 1–2: Avatar.", "Day 3–6: Daily clips.", "Day 7: Retention audit."], mistakes: ["Weak CTAs."] }
+  {
+    id: "fiverr",
+    title: "Fiverr / Freelance",
+    desc: "Sell one measurable skill. Fastest path to your first online dollar with $0 ad spend.",
+    opening: "Sit down, kid. I’m going to say this once—listen closely.",
+    market: [
+      "Fiverr is a bazaar. Where there are lots of buyers, there are lots of sellers, and buyers mostly compare price and reviews. Newcomers without a name only have two levers: low price or a narrow niche. Low price is a race to the bottom—skip it. A narrow niche is how you survive.",
+      "The bottom is getting eaten by AI. Generic copywriting, raw translations, basic logos, simple data entry: buyers can generate those themselves in minutes. Don’t build there.",
+      "The middle and top still pay. Buyers pay for someone who owns the outcome: retention-focused video editing, on-brand design, industry-aware copy, reliable sites, workflow automation. AI is a tool to move faster, not a threat if you have judgment.",
+      "Clients pay for peace of mind. Someone who delivers on time, communicates clearly, and revises without attitude often gets paid more than a genius who’s hard to work with."
+    ],
+    horse: "Don’t ask 'what’s trending.' Ask: who has money and what headache are they paying to fix? Creators (YouTubers, TikTokers) need edits, thumbnails, and clips—weekly uploads make them retainers. Small stores need product photos, copy, and banners. Small businesses in higher-income markets need sites, social upkeep, reporting, and inbox handling. Narrow means '60-second gym-channel edits,' not 'video editing.'",
+    steps: [
+      "Weeks 1–4: Learn enough to sell, don’t wait to master. Pick 1 skill, study 1–2 hours daily.",
+      "Weeks 4–6: Build proof. Make 3 samples or do free work for 2–3 real channels/stores for feedback.",
+      "Week 6+: Launch a gig with an outcome headline, bold cover, 3-tier pricing (middle tier as the anchor), and clear deliverables."
+    ],
+    mathExample: "Example (illustrative): Platform takes ~20% (verify current terms). A $50 gig nets ~$40 before payout/FX fees and taxes. Months 1–2: 0 to a few orders. Months 3–6: steadier with a sharp niche. Escape the time-for-money trap by raising rates, packaging retainers, or delegating.",
+    pitfalls: [
+      "Underpricing out of fear—attracts nightmare buyers.",
+      "Taking scope you can’t deliver—one 1-star review hurts early.",
+      "Moving clients off-platform to dodge fees—risks account bans.",
+      "Arguing with buyers—stay polite, keep receipts, use support.",
+      "Falling for 'easy high-pay' scams—never pay deposits or gift cards.",
+      "Ignoring taxes—check local rules."
+    ],
+    whenNotToStart: "Wait if you can’t study consistently or need cash this week. Fiverr takes months to sprout; if urgent, start with Buy & Resell.",
+    closing: "You aren’t building a gig—you’re building the ability to sell value to strangers. Earn your first few hundred dollars through skill before testing riskier paths.",
+    quote: "The poor usually lose not from a lack of ideas, but from quitting three months earlier than the winner."
+  },
+  {
+    id: "dropshipping",
+    title: "Dropshipping",
+    desc: "Validate demand with short-form traffic before buying inventory.",
+    opening: "Want to know why most people lose at this? Listen.",
+    market: [
+      "Dropshipping sounds easy: no warehouse, no upfront stock. Because entry is easy, everyone enters—meaning brutal competition and thin margins.",
+      "Winning products die fast. By the time a clip goes viral, ad costs are already bid up.",
+      "Ads are your biggest expense, not the product. Better marketers win.",
+      "Buyers are sharper now—they spot overseas shipping and price-compare in seconds. Platforms penalize slow fulfillment, knockoffs, and misleading claims."
+    ],
+    horse: "Pick a niche with obsessive repeat buyers (pets, running, camping, hair care). Solve one clear problem at $20–$60, lightweight and durable, avoiding IP traps and sizing headaches.",
+    steps: [
+      "Source carefully: order samples, verify lead times, keep backups, favor regional warehouses.",
+      "Test demand organically with short-form videos before heavy ad spend.",
+      "Build a clean product page with real media, policies, and support details.",
+      "Run capped ad tests (e.g., $50–$100 max per SKU) and kill losers without 'one more push.'"
+    ],
+    mathExample: "Illustrative math: Profit = Price − COGS − Shipping − Gateway fee − Ad CPA. $35 price − $14 COGS/ship − $1.50 fee − $15 ads = ~$4.50 before refunds, chargebacks, apps, and taxes. Aim for ~50–60% room after COGS/ship.",
+    pitfalls: [
+      "Buying 'million-dollar dropshipping' courses with fake revenue screenshots.",
+      "Slow shipping leading to cancellations and chargebacks.",
+      "Selling counterfeits or stealing brand assets.",
+      "Overpromising medical/weight-loss claims.",
+      "Funding ads with rent or debt.",
+      "Ignoring cross-border tax/VAT rules."
+    ],
+    whenNotToStart: "Don’t start without a few hundred dollars you can afford to lose, immediate cash needs, or basic video/page skills.",
+    closing: "Dropshipping isn’t 'zero capital.' It’s buying customers via ads and reselling at a spread.",
+    quote: "The market owes you nothing. It pays people who do the right work long enough."
+  },
+  {
+    id: "shopify",
+    title: "Shopify Store",
+    desc: "Own the storefront, conversion rate, AOV, and repeat buyers.",
+    opening: "A pretty store won’t make you rich. Repeat buyers will.",
+    market: [
+      "Launching a Shopify store is easy, so millions look alike. Attention and trust are the real scarcity.",
+      "Customers buy trust, not just SKUs. Real faces, real reviews, and clear positioning beat clones.",
+      "Rising ad costs reward retention (email, SMS, community) over constant cold acquisition."
+    ],
+    horse: "Pick a tight sub-niche (e.g., small-space home gym gear) and build differentiation: bundles, guides, warranties, or better support.",
+    steps: [
+      "Validate margins and samples first.",
+      "Build a fast, trustworthy storefront with clear return policies and real 'About' proof.",
+      "Bring traffic via organic short-form, SEO, communities, and creators before scaling paid ads.",
+      "Capture email early and track one variable per week."
+    ],
+    mathExample: "Illustrative math: Revenue = Traffic × CVR × AOV (e.g., 10,000 × 2% × $40 = $8,000). True Profit = Revenue − COGS − Shipping − Fees − Ads − Subscriptions − Refunds − Taxes.",
+    pitfalls: [
+      "Spending 2 months on a logo with 0 customer acquisition.",
+      "Confusing revenue with profit.",
+      "Quitting at month 2 without data—or dragging a dead store forever.",
+      "Vague refund policies triggering chargebacks.",
+      "Fake reviews or tax/licensing neglect."
+    ],
+    whenNotToStart: "Skip if you have zero selling experience, no traffic channel, or are risking essential funds.",
+    closing: "The site is the easy part. Earning trust every single day is the asset.",
+    quote: "A brand isn’t a pretty name. It’s a promise you keep over and over."
+  },
+  {
+    id: "trading",
+    title: "Trading",
+    desc: "Trade probabilities with strict position sizing and journaled rules.",
+    opening: "I’ll warn you upfront so you don’t regret it: this is the easiest way to lose on this list.",
+    market: [
+      "Trading is zero-sum or negative-sum after fees. You’re up against faster machines, deeper data, and bigger balance sheets.",
+      "Most beginners lose. Leverage amplifies losses just as fast as gains.",
+      "Small accounts yield small dollar gains—chasing income on tiny capital pushes reckless leverage."
+    ],
+    horse: "Pick one market and one rule-based setup. Never treat trading as a paycheck replacement before proving consistency.",
+    steps: [
+      "Use only money you can afford to lose 100%.",
+      "Learn mechanics, spreads, fees, and stops first.",
+      "Demo/forward-test 1–3 months for rule compliance, not ego.",
+      "Size tiny on live money, pre-define stops, and journal every trade and emotion."
+    ],
+    mathExample: "Risk 1–2% per trade ($10–$20 on $1,000) so a 10-loss streak doesn’t wipe you. A 50% drawdown needs a 100% gain just to break even.",
+    pitfalls: [
+      "High leverage and revenge sizing.",
+      "Moving stop-losses to 'hope' price returns.",
+      "Paid signal groups, fake PnL screenshots, or unlicensed brokers.",
+      "Trading other people’s money illegally."
+    ],
+    whenNotToStart: "Don’t start while in debt, covering living costs, lacking reserves, or prone to gambling impulses.",
+    closing: "Survivors control downside and repeat boring rules.",
+    quote: "Don’t ask how much you can make. Ask how much you can lose and still sleep."
+  },
+  {
+    id: "resell",
+    title: "Buy & Resell",
+    desc: "Arbitrage mispriced local or niche inventory.",
+    opening: "It’s not glamorous, but it teaches real selling that textbooks never cover.",
+    market: [
+      "Price gaps exist because people trade convenience for cash (moves, clearances, estate sales). Specialist niches beat 'everything' stores.",
+      "Main risks are fakes, defects, and stolen goods—not lack of buyers. Lowest capital barrier of all 6 paths."
+    ],
+    horse: "Specialize in one category (audio gear, consoles, books, tools) and check sold comps—not asking prices.",
+    steps: [
+      "Inspect thoroughly before paying (ports, batteries, accounts, authenticity).",
+      "Start with $20–$50; sell before compounding.",
+      "Write honest listings and meet in safe public places or protected marketplaces.",
+      "Log every buy, fee, shipping cost, and days-to-sell."
+    ],
+    mathExample: "Illustrative math: Profit = Sale − Buy − Platform/Payment fees − Shipping − Prep. Buy $20, sell $40, ~$5 fees, $4 ship ≈ $11 before labor. Target ~30–40%+ net margin and fast turnover.",
+    pitfalls: [
+      "Hoarding dead inventory before proving sell-through.",
+      "Buying 'too good to be true' fakes or locked devices.",
+      "Ignoring fees and time; accepting fake payment screenshots."
+    ],
+    whenNotToStart: "Hold off if you lack storage space, time to reply to buyers, or safe local-meetup habits.",
+    closing: "Reselling teaches pricing, negotiation, customer care, and capital velocity.",
+    quote: "You’re not just buying an item. You’re buying sales education at the lowest cost."
+  },
+  {
+    id: "content",
+    title: "Content → Offers",
+    desc: "Turn attention and trust into recurring sales.",
+    opening: "Plenty of creators have millions of views and zero dollars. Know why?",
+    market: [
+      "Content builds familiarity and trust; offers capture revenue. A niche audience with an urgent problem converts better than broad viral reach.",
+      "AI floods generic posts—real stories, lived proof, and clear angles stand out."
+    ],
+    horse: "Pick a topic you can cover for 100+ posts without burning out (you only need to be one step ahead of your reader).",
+    steps: [
+      "Commit to one primary platform and alternate Teach, Story, and Proof posts.",
+      "Post consistently for 3–6 months and study retention curves.",
+      "Move audience to owned channels (email/list) and pitch clear, honest offers."
+    ],
+    mathExample: "Offer ladder (easiest to hardest): 1) 1-on-1 services, 2) Digital products, 3) Affiliate (only tools you use), 4) Paid community/own product. Start with services or small digital assets.",
+    pitfalls: [
+      "Quitting in 1–2 months or hopping niches weekly.",
+      "Chasing rage-bait views that never buy.",
+      "Hiding sponsorships, pushing bad affiliates, or selling fake 'guru' courses."
+    ],
+    whenNotToStart: "Pair with Fiverr or Buy & Resell if you need cashflow while waiting for organic compounding.",
+    closing: "Attention compounds into leverage once you pair it with real value.",
+    quote: "People’s attention is expensive. Don’t burn their trust for a cheap flip."
+  }
 ];
 
 const ALLOWED_COURSE_TAGS = ["trading", "dropshipping", "shopify", "fiverr", "resell", "content"];
@@ -921,11 +1100,24 @@ function isProUnexpired() { if (data.pro_until && new Date(data.pro_until).getTi
 const hasActivePro = () => isProUnexpired();
 const hasCreatorPro = () => isProUnexpired() && !!data.creator_pro;
 
+function renderGeneralLessons() {
+  const box = $("homeGeneralLessons");
+  if (!box) return;
+  box.innerHTML = `
+    <h3>${esc(GENERAL_LESSONS.title)}</h3>
+    <ul style="padding-left:18px;margin-top:6px">
+      ${GENERAL_LESSONS.rules.map(r => `<li style="margin-bottom:5px;color:#dcdce4;font-size:13.5px">${esc(r)}</li>`).join("")}
+    </ul>
+    <p class="muted" style="font-size:12px;margin-top:10px">${esc(GENERAL_LESSONS.disclaimer)}</p>
+  `;
+}
+
 function renderPaths() {
   const pro = hasActivePro(), rate = getsUnder18NoSupportYearly() ? "$1/yr" : "$1/mo";
   const cardHtml = p => `<div class="path-card" onclick="openPath('${p.id}')"><div class="kicker">Mentor Module</div><h4>${esc(p.title)}<span class="pro-badge">PRO</span></h4><p>${esc(p.desc)}</p><span class="soon">${pro ? "Open full lesson →" : `Unlock with PRO ${rate}`}</span></div>`;
   if ($("pathsGrid")) $("pathsGrid").innerHTML = PATHS.map(cardHtml).join("");
   if ($("homePathPreview")) $("homePathPreview").innerHTML = PATHS.map(cardHtml).join("");
+  renderGeneralLessons();
   if ($("homePathCount")) $("homePathCount").textContent = String(PATHS.length);
   if ($("homeSerious")) $("homeSerious").textContent = data.access_locked ? "Locked" : (pro ? "PRO" : "Free");
   if ($("homeProRate")) $("homeProRate").textContent = rate;
@@ -938,7 +1130,35 @@ function openPath(pathId) {
     const rate = getsUnder18NoSupportYearly() ? "$1 / year (under 18, no parent support)" : "$1 / month";
     $("pathDetailBody").innerHTML = `<div class="panel" style="text-align:center;padding:28px 18px"><span class="rank-chip" style="margin-bottom:10px">LOCKED · LEARNER PRO</span><h3 style="font-size:20px;margin:8px 0">${esc(p.title)}</h3><p class="muted" style="max-width:560px;margin:0 auto 14px">Requires <b>Learner PRO (${rate})</b> to unlock the full mentor lecture.</p><button class="btn" style="max-width:300px" onclick="page('premium')">Unlock all 6 paths</button></div>`;
   } else {
-    $("pathDetailBody").innerHTML = `<div class="panel"><h3>Mentor Lecture — ${esc(p.title)}</h3><p style="margin-bottom:10px">${esc(p.mentorIntro)}</p><div class="lesson-block" style="margin:0"><h4>Mechanics</h4><p>${esc(p.mechanics)}</p><div class="example-box">${esc(p.mathExample)}</div><div class="script-box">${esc(p.script)}</div></div></div>`;
+    $("pathDetailBody").innerHTML = `
+      <div class="panel">
+        <h3>${esc(p.title)} — Mentor Lecture</h3>
+        <div class="script-box" style="margin-top:0;margin-bottom:12px">“${esc(p.opening)}”</div>
+        <div class="lesson-block">
+          <h4>1. Market Reality</h4>
+          <ul>${p.market.map(m => `<li>${esc(m)}</li>`).join("")}</ul>
+        </div>
+        <div class="lesson-block">
+          <h4>2. Choosing Your Horse</h4>
+          <p>${esc(p.horse)}</p>
+        </div>
+        <div class="lesson-block">
+          <h4>3. Step-by-Step Execution</h4>
+          <ul>${p.steps.map(s => `<li>${esc(s)}</li>`).join("")}</ul>
+          <div class="example-box">${esc(p.mathExample)}</div>
+        </div>
+        <div class="lesson-block">
+          <h4>4. Pitfalls to Avoid</h4>
+          <ul>${p.pitfalls.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+        </div>
+        <div class="lesson-block">
+          <h4>5. When Not to Start &amp; Closing</h4>
+          <p>${esc(p.whenNotToStart)}</p>
+          <p style="margin-top:8px">${esc(p.closing)}</p>
+          <div class="script-box">“${esc(p.quote)}”</div>
+        </div>
+      </div>
+    `;
   }
   page("pathDetail");
 }
