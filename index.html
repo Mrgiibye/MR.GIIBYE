@@ -66,9 +66,22 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .chip.active { background: var(--accent); color: #09090b; border-color: var(--accent); }
 
 .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; width: 100%; }
+.topbar-actions { display: flex; align-items: center; gap: 8px; }
 .brand { display: flex; align-items: center; gap: 9px; font-family: var(--display); font-weight: 800; font-size: 16px; }
 .brand .mark { width: 34px; height: 34px; border-radius: 10px; background: #08080a; color: var(--accent-2); border: 1px solid var(--accent); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; }
 @media (min-width: 960px) { .brand { font-size: 19px; } .brand .mark { width: 40px; height: 40px; font-size: 13px; } }
+
+.notif-wrap { position: relative; }
+.notif-btn { position: relative; background: #121216; border: 1px solid var(--line); border-radius: 10px; padding: 7px 11px; cursor: pointer; font-size: 14px; display: inline-flex; align-items: center; gap: 5px; }
+.notif-btn:hover { border-color: var(--accent); }
+.notif-badge { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--accent); color: #09090b; font-size: 11px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
+.notif-menu { position: absolute; right: 0; top: 44px; width: min(340px, 90vw); background: #111116; border: 1px solid var(--accent); border-radius: 14px; padding: 10px; z-index: 80; box-shadow: 0 16px 40px rgba(0,0,0,0.65); }
+.notif-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.notif-clear { background: transparent; border: 0; color: var(--accent-2); font-size: 12px; font-weight: 700; cursor: pointer; }
+.notif-list { display: flex; flex-direction: column; gap: 7px; max-height: 300px; overflow-y: auto; }
+.notif-item { background: #09090d; border: 1px solid #262630; border-radius: 10px; padding: 9px 10px; font-size: 12.5px; }
+.notif-item.unread { border-color: var(--accent); }
+.notif-item .meta { font-size: 11px; color: var(--muted); margin-top: 3px; }
 
 .side-nav { display: none; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
 .side-nav button { background: #121216; border: 1px solid #2b2b33; color: #d4d4dc; border-radius: 999px; padding: 9px 15px; font-weight: 700; cursor: pointer; font-size: 13.5px; }
@@ -252,7 +265,21 @@ button, input, select, textarea { font: inherit; color: inherit; }
   <div class="wrap">
     <div class="topbar">
       <div class="brand"><span class="mark">MG</span><span>MR.GIIBYE</span></div>
-      <button class="btn secondary" style="width:auto;padding:7px 12px;font-size:12px;margin:0" onclick="signOut()">Log out</button>
+      <div class="topbar-actions">
+        <div class="notif-wrap">
+          <button id="notifBell" class="notif-btn" type="button" onclick="toggleNotifMenu()" aria-label="Notifications">
+            🔔 <span id="notifBadge" class="notif-badge hidden">0</span>
+          </button>
+          <div id="notifMenu" class="notif-menu hidden">
+            <div class="notif-head">
+              <b>Notifications</b>
+              <button type="button" class="notif-clear" onclick="clearMoneyAlerts()">Mark read</button>
+            </div>
+            <div id="notifList" class="notif-list"></div>
+          </div>
+        </div>
+        <button class="btn secondary" style="width:auto;padding:7px 12px;font-size:12px;margin:0" onclick="signOut()">Log out</button>
+      </div>
     </div>
 
     <nav class="side-nav">
@@ -517,149 +544,79 @@ const SUPABASE_URL = "https://jpusplueirbglxzjrldp.supabase.co";
 const SUPABASE_KEY = "sb_publishable_lpnwEbHtHKu14He5smdI-Q_CLdPrmot";
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const MEDIA_KEY = "mg_media_items_v1", FRIENDS_KEY = "mg_friends_v1", CHATS_KEY = "mg_chats_v1", BLOCKED_KEY = "mg_blocked_v1", WINS_KEY = "mg_wins_v1", HELP_KEY = "mg_help_v1";
+const MEDIA_KEY = "mg_media_items_v1", WINS_KEY = "mg_wins_v1", HELP_KEY = "mg_help_v1", NOTIF_READ_KEY = "mg_notif_read_v1_";
 
 let user = null;
 let data = { name: "", bio: "", custom_status: "", survey: null, survey_done: false, access_locked: false, ui_theme: "gold", ui_fs: "md", pro_active: false, creator_pro: false, pro_until: null, pro_plan: null, owner_note: "", starred_under18: false, avatar_data: "", banner_data: "", banner_type: "image" };
 
+let supaFriends = [];
+let supaBlockedIds = new Set();
+let chatPollTimer = null;
+let notifItems = [];
+let notifPollTimer = null;
+
+const MONEY_KEYWORDS = ["money", "income", "profit", "revenue", "client", "gig", "order", "sale", "sales", "offer", "payout", "earn", "roi", "trade", "trading", "kiếm tiền", "chốt đơn", "lãi", "doanh thu", "khách"];
+
 const PATHS = [
   {
-    id: "fiverr",
-    title: "Fiverr / Freelance",
-    desc: "Sell one measurable skill. Fastest path to your first online dollar with $0 ad spend.",
+    id: "fiverr", title: "Fiverr / Freelance", desc: "Sell one measurable skill. Fastest path to your first online dollar with $0 ad spend.",
     mentorIntro: "Class 1 — Why beginners fail at freelancing: they sell 'video editing' instead of '3 retention-cut TikToks in 24h'. Buyers pay for speed, certainty, and reduced risk.",
     mechanics: "Open Seller account -> Gigs -> Create a New Gig. Set one clear deliverable, turnaround time, and revision limit. Escrow holds funds until delivery is approved, then clears to your payout method.",
-    tools: [
-      "CapCut Desktop or DaVinci Resolve (short-form cuts), Canva/Figma (thumbnails), or Whisper/CapCut auto-captions",
-      "3 before/after samples stored in a clean Google Drive folder (no watermarks)",
-      "A 1-page delivery checklist so every order ships on time"
-    ],
+    tools: ["CapCut Desktop or DaVinci Resolve (short-form cuts), Canva/Figma (thumbnails), or Whisper/CapCut auto-captions", "3 before/after samples stored in a clean Google Drive folder (no watermarks)", "A 1-page delivery checklist so every order ships on time"],
     mathExample: "Math Example: Base Gig = $25. Platform fee (~20%) = $5 -> Net = $20. Add a $15 '24h Express' extra -> $35 gross (~$28 net). 3 orders/week = ~$84/week with zero ad budget.",
     script: "Outreach DM / Buyer Brief Reply:\n\"Saw your channel has strong hooks but pacing drops after second 6. I cut a free 15s test from your last clip below. If you like the retention, my 5-clip pack is $35 delivered in 24h.\"",
-    drill7Days: [
-      "Day 1–2: Pick 1 niche (shorts editing, YouTube thumbnails, Notion templates, or ad copy) and build 3 samples.",
-      "Day 3–4: Publish 1 focused Gig with 3 price tiers (Starter / Standard / Bulk) and clear FAQ.",
-      "Day 5–7: Send 10 tailored sample pitches/day to creators; log response rate and refine your hook."
-    ],
-    mistakes: [
-      "Publishing 6 unrelated gigs on day one and diluting trust.",
-      "Unlimited revisions — always cap to 1–2 scoped revisions."
-    ]
+    drill7Days: ["Day 1–2: Pick 1 niche (shorts editing, YouTube thumbnails, Notion templates, or ad copy) and build 3 samples.", "Day 3–4: Publish 1 focused Gig with 3 price tiers (Starter / Standard / Bulk) and clear FAQ.", "Day 5–7: Send 10 tailored sample pitches/day to creators; log response rate and refine your hook."],
+    mistakes: ["Publishing 6 unrelated gigs on day one and diluting trust.", "Unlimited revisions — always cap to 1–2 scoped revisions."]
   },
   {
-    id: "dropshipping",
-    title: "Dropshipping",
-    desc: "Validate demand with short-form traffic before buying inventory.",
+    id: "dropshipping", title: "Dropshipping", desc: "Validate demand with short-form traffic before buying inventory.",
     mentorIntro: "Class 1 — Dropshipping is a distribution and cash-flow game, not a 'get rich overnight' store. Your real job is matching a painful problem to a fast-shipping supplier.",
     mechanics: "Customer pays your checkout -> You verify fraud/address -> You place the supplier order (e.g. CJdropshipping / vetted agents) -> Tracking uploads -> Profit = Revenue - COGS - Shipping - Ad Spend - Refunds.",
-    tools: [
-      "Supplier portal with 5–10 day shipping lanes and QC photos",
-      "Ad library research (TikTok Creative Center / Meta Ad Library) to study winning angles",
-      "Spreadsheet tracking COGS, landed shipping, CPA, chargebacks, and net ROAS"
-    ],
+    tools: ["Supplier portal with 5–10 day shipping lanes and QC photos", "Ad library research (TikTok Creative Center / Meta Ad Library) to study winning angles", "Spreadsheet tracking COGS, landed shipping, CPA, chargebacks, and net ROAS"],
     mathExample: "Math Example: Sell price $34. Supplier product + shipping = $11. Payment fee (~3%) = $1.02. Break-even CPA = $34 - $11 - $1.02 = $21.98. If CPA is $14, net profit = $7.98/order.",
     script: "3-Second Video Hook Formula:\n\"Stop buying [common mistake] if [pain point]. Watch what happens when you test [product] for 10 seconds — link in bio for the exact batch.\"",
-    drill7Days: [
-      "Day 1–2: Shortlist 5 problem-solving items; reject anything fragile, heavy, or >14 days shipping.",
-      "Day 3–5: Cut 9 native UGC-style hooks (3 hooks x 3 angles) and test organic views first.",
-      "Day 6–7: Kill any creative with <20% 3-second hold; keep only the angle with saves/comments."
-    ],
-    mistakes: [
-      "Scaling ad spend before confirming tracking reliability and refund rate.",
-      "Confusing gross revenue with cash in the bank after ad spend."
-    ]
+    drill7Days: ["Day 1–2: Shortlist 5 problem-solving items; reject anything fragile, heavy, or >14 days shipping.", "Day 3–5: Cut 9 native UGC-style hooks (3 hooks x 3 angles) and test organic views first.", "Day 6–7: Kill any creative with <20% 3-second hold; keep only the angle with saves/comments."],
+    mistakes: ["Scaling ad spend before confirming tracking reliability and refund rate.", "Confusing gross revenue with cash in the bank after ad spend."]
   },
   {
-    id: "shopify",
-    title: "Shopify Store",
-    desc: "Own the storefront, conversion rate, average order value, and repeat buyers.",
+    id: "shopify", title: "Shopify Store", desc: "Own the storefront, conversion rate, average order value, and repeat buyers.",
     mentorIntro: "Class 1 — Marketplaces rent you customers; your own store lets you engineer conversion. Small improvements in checkout clarity often beat doubling ad spend.",
     mechanics: "Online Store -> Themes -> Customize -> Products -> Checkout. Traffic lands on a focused product page or bundle -> Adds to cart -> Upsell raises AOV -> Email/SMS recovers abandoned checkouts.",
-    tools: [
-      "Custom domain (.com), clean mobile-first theme, fast compressed WebP media",
-      "Trust stack: real shipping timeline, return policy, FAQ, payment badges",
-      "Post-purchase upsell + 2-step abandoned cart recovery flow"
-    ],
+    tools: ["Custom domain (.com), clean mobile-first theme, fast compressed WebP media", "Trust stack: real shipping timeline, return policy, FAQ, payment badges", "Post-purchase upsell + 2-step abandoned cart recovery flow"],
     mathExample: "Math Example: 1,000 visitors at 2.0% conversion = 20 orders. At $30 AOV = $600. Raise AOV to $42 with a 2-pack bundle = $840 (+40% revenue from the exact same traffic).",
     script: "Above-the-Fold Offer Structure:\nHeadline: Exact outcome in 1 line.\nSubhead: Who it's for + shipping speed.\nBullets: 3 proof-backed benefits.\nCTA: Clear price + guarantee right above the fold.",
-    drill7Days: [
-      "Day 1–2: Build 1 high-clarity product page on mobile first; remove distracting popups.",
-      "Day 3–4: Add quantity breaks / bundle discount and verify Apple Pay / Shop Pay checkout.",
-      "Day 5–7: Run 20 real mobile checkout tests; fix every friction point and enable recovery emails."
-    ],
-    mistakes: [
-      "Designing for desktop monitors while 80%+ of buyers shop on phones.",
-      "Hiding shipping times until after the customer clicks checkout."
-    ]
+    drill7Days: ["Day 1–2: Build 1 high-clarity product page on mobile first; remove distracting popups.", "Day 3–4: Add quantity breaks / bundle discount and verify Apple Pay / Shop Pay checkout.", "Day 5–7: Run 20 real mobile checkout tests; fix every friction point and enable recovery emails."],
+    mistakes: ["Designing for desktop monitors while 80%+ of buyers shop on phones.", "Hiding shipping times until after the customer clicks checkout."]
   },
   {
-    id: "trading",
-    title: "Trading",
-    desc: "Trade probabilities with strict position sizing, stop losses, and journaled rules.",
+    id: "trading", title: "Trading", desc: "Trade probabilities with strict position sizing, stop losses, and journaled rules.",
     mentorIntro: "Class 1 — Your first enemy in trading is not the market; it is oversized leverage. A strategy with 45% winrate prints money if R:R is 1:2.5 and risk per trade is capped.",
     mechanics: "Higher-timeframe bias (H4/D1) -> Key liquidity/structure zone -> Wait for confirmation -> Calculate lot size from Stop Loss distance -> Execute -> Record screenshot in journal.",
-    tools: [
-      "Charting platform (TradingView) + economic calendar (avoiding blind news spikes)",
-      "Position size calculator: Risk Amount = Account x Risk% (0.5%–1%)",
-      "Trade journal with entry reason, emotions, R-multiple, and weekly review"
-    ],
+    tools: ["Charting platform (TradingView) + economic calendar (avoiding blind news spikes)", "Position size calculator: Risk Amount = Account x Risk% (0.5%–1%)", "Trade journal with entry reason, emotions, R-multiple, and weekly review"],
     mathExample: "Math Example: $1,000 account, 1% risk = $10/trade. 10 trades: 4 wins at +2.5R (+$100), 6 losses at -1R (-$60) -> Net = +$40 (+4%) without ever risking ruin.",
     script: "Pre-Trade Checklist (Say No If Any Fails):\n1. HTF bias aligned?\n2. Exact invalidation (SL) placed before entry?\n3. Position size <= 1% account?\n4. Not revenge-trading a prior loss?",
-    drill7Days: [
-      "Day 1–2: Mark 20 historical setups on demo; measure MAE/MFE before touching live size.",
-      "Day 3–5: Execute only 1 session window and 1 setup; hard stop after 2 losses/day.",
-      "Day 6–7: Tag every winner and loser by mistake type; delete your #1 recurring error."
-    ],
-    mistakes: [
-      "Moving stop losses wider to 'give the trade room'.",
-      "Sizing up after a winning streak and giving back a month in one afternoon."
-    ]
+    drill7Days: ["Day 1–2: Mark 20 historical setups on demo; measure MAE/MFE before touching live size.", "Day 3–5: Execute only 1 session window and 1 setup; hard stop after 2 losses/day.", "Day 6–7: Tag every winner and loser by mistake type; delete your #1 recurring error."],
+    mistakes: ["Moving stop losses wider to 'give the trade room'.", "Sizing up after a winning streak and giving back a month in one afternoon."]
   },
   {
-    id: "resell",
-    title: "Buy & Resell",
-    desc: "Arbitrage mispriced local or niche inventory with fast cash turnover.",
+    id: "resell", title: "Buy & Resell", desc: "Arbitrage mispriced local or niche inventory with fast cash turnover.",
     mentorIntro: "Class 1 — Reselling teaches pricing psychology faster than any textbook. Profit is locked in when you buy, not when you list.",
     mechanics: "Source underpriced items (clearances, estate sales, bundle liquidations) -> Test, clean, photograph -> Cross-list where buyers pay top dollar -> Reinvest cash velocity.",
-    tools: [
-      "Sold-comps check (filter by completed/sold listings, never asking prices)",
-      "Microfiber cloths, isopropyl/safe cleaners, shipping boxes, scale, thermal labels",
-      "Photo setup: bright neutral background, 6 angles, serial/defect transparency"
-    ],
+    tools: ["Sold-comps check (filter by completed/sold listings, never asking prices)", "Microfiber cloths, isopropyl/safe cleaners, shipping boxes, scale, thermal labels", "Photo setup: bright neutral background, 6 angles, serial/defect transparency"],
     mathExample: "Math Example: Buy 3 audio/tech units for $90 total ($30 each). Sell at $65 each = $195 gross. After fees/shipping (~$25) -> Net = $80 profit (~89% ROI on cash cycle).",
     script: "Listing Description Template:\n\"Tested & working. [Condition grade]. Includes [exact items]. No hidden faults — happy to show quick video test before pickup/ship. Firm/fair pricing.\"",
-    drill7Days: [
-      "Day 1–2: Track 25 sold comps in 1 narrow category (keyboards, audio, cameras, tools).",
-      "Day 3–4: Buy 2–3 low-risk items at <=50% of verified sold value; inspect thoroughly.",
-      "Day 5–7: Photograph, list within 2 hours of sourcing, reply in <15m, and track days-to-sell."
-    ],
-    mistakes: [
-      "Buying untested electronics with dead batteries or locked accounts.",
-      "Hoarding slow 'someday' inventory that starves working capital."
-    ]
+    drill7Days: ["Day 1–2: Track 25 sold comps in 1 narrow category (keyboards, audio, cameras, tools).", "Day 3–4: Buy 2–3 low-risk items at <=50% of verified sold value; inspect thoroughly.", "Day 5–7: Photograph, list within 2 hours of sourcing, reply in <15m, and track days-to-sell."],
+    mistakes: ["Buying untested electronics with dead batteries or locked accounts.", "Hoarding slow 'someday' inventory that starves working capital."]
   },
   {
-    id: "content",
-    title: "Content → Offers",
-    desc: "Turn attention and trust into recurring sales without waiting for ad-sense pennies.",
+    id: "content", title: "Content → Offers", desc: "Turn attention and trust into recurring sales without waiting for ad-sense pennies.",
     mentorIntro: "Class 1 — Views are a vanity metric; qualified DMs and email/offer clicks pay bills. One clear transformation beats 100 viral jokes.",
     mechanics: "Hook (0–3s) -> Proof/Mechanism -> Specific Takeaway -> Single CTA -> DM/Landing Page -> Low-ticket offer, service, or affiliate commission.",
-    tools: [
-      "Topic bank organized by Pain, Myth-Busting, Tear-Downs, and Case Studies",
-      "Clean link-in-bio or 1-page offer with clear deliverables",
-      "DM qualification tracker (problem, budget, next step)"
-    ],
+    tools: ["Topic bank organized by Pain, Myth-Busting, Tear-Downs, and Case Studies", "Clean link-in-bio or 1-page offer with clear deliverables", "DM qualification tracker (problem, budget, next step)"],
     mathExample: "Math Example: 30 short videos/month -> 150,000 total views -> 0.5% CTA click = 750 clicks -> 2% close on a $49 digital system/audit = 15 sales = $735.",
     script: "Comment-to-DM Conversion:\n\"Reply 'PLAN' if you want the 3-step checklist I used to audit this — I'll send the exact breakdown and ask 2 quick questions to see if it fits.\"",
-    drill7Days: [
-      "Day 1–2: Define 1 avatar and 3 core problems you can solve in under 15 minutes.",
-      "Day 3–6: Publish 1 short post/day; write 3 hooks per post and keep the strongest.",
-      "Day 7: Audit retention graphs; double down on the exact sentence where viewers stopped swiping."
-    ],
-    mistakes: [
-      "Changing niches every week before any audience pattern forms.",
-      "Ending every video with 'like & follow' instead of a concrete next step."
-    ]
+    drill7Days: ["Day 1–2: Define 1 avatar and 3 core problems you can solve in under 15 minutes.", "Day 3–6: Publish 1 short post/day; write 3 hooks per post and keep the strongest.", "Day 7: Audit retention graphs; double down on the exact sentence where viewers stopped swiping."],
+    mistakes: ["Changing niches every week before any audience pattern forms.", "Ending every video with 'like & follow' instead of a concrete next step."]
   }
 ];
 
@@ -673,18 +630,8 @@ const isSurveyUnder18 = () => surveyState.age === "under16" || surveyState.age =
 const isUserUnder18 = () => ["under16", "16-17"].includes(data.survey?.age || "");
 const getsUnder18NoSupportYearly = () => isUserUnder18() && data.survey?.family === "no";
 
-function resetSurveyUI() {
-  surveyState.age = ""; surveyState.family = ""; surveyState.warrior = ""; surveyState.interests = []; surveyState.refused = false;
-  document.querySelectorAll("#survey .chip").forEach(c => c.classList.remove("active"));
-  showStep("stepAge");
-}
-function comeBackToSurvey() {
-  resetSurveyUI();
-  $("auth").classList.add("hidden");
-  $("app").classList.add("hidden");
-  $("survey").classList.remove("hidden");
-}
-
+function resetSurveyUI() { surveyState.age = ""; surveyState.family = ""; surveyState.warrior = ""; surveyState.interests = []; surveyState.refused = false; document.querySelectorAll("#survey .chip").forEach(c => c.classList.remove("active")); showStep("stepAge"); }
+function comeBackToSurvey() { resetSurveyUI(); $("auth").classList.add("hidden"); $("app").classList.add("hidden"); $("survey").classList.remove("hidden"); }
 function showStep(id) { document.querySelectorAll(".survey-step").forEach(s => s.classList.add("hidden")); $(id)?.classList.remove("hidden"); if ($("surveyMsg")) $("surveyMsg").textContent = ""; }
 function pickChip(groupId, btn) { document.querySelectorAll(`#${groupId} .chip`).forEach(b => b.classList.remove("active")); btn.classList.add("active"); const map = { qAge: "age", qFamily: "family", qWarrior: "warrior" }; if (map[groupId]) surveyState[map[groupId]] = btn.dataset.v; }
 function pickAge(btn) { pickChip("qAge", btn); }
@@ -713,12 +660,7 @@ function page(id) {
   if (id === "help") renderHelp(); if (id === "premium") renderPremiumBox();
 }
 
-function renderLockControls() {
-  const locked = !!data.access_locked;
-  $("lockedNoticeBanner")?.classList.toggle("hidden", !locked);
-  $("sideComeBackBtn")?.classList.toggle("hidden", !locked);
-  $("moreComeBackBtn")?.classList.toggle("hidden", !locked);
-}
+function renderLockControls() { const locked = !!data.access_locked; $("lockedNoticeBanner")?.classList.toggle("hidden", !locked); $("sideComeBackBtn")?.classList.toggle("hidden", !locked); $("moreComeBackBtn")?.classList.toggle("hidden", !locked); }
 function renderOwnerNotice() { const el = $("ownerNoticeBanner"); if (!el) return; if (data.owner_note) { el.classList.remove("hidden"); el.textContent = "Admin notice: " + data.owner_note; } else el.classList.add("hidden"); }
 function isProUnexpired() { if (data.pro_until && new Date(data.pro_until).getTime() < Date.now()) { data.pro_active = false; data.creator_pro = false; return false; } return !!(data.pro_active || data.creator_pro); }
 const hasActivePro = () => isProUnexpired();
@@ -739,41 +681,9 @@ function openPath(pathId) {
   $("pathDetailTitle").textContent = p.title;
   if (!hasActivePro()) {
     const rate = getsUnder18NoSupportYearly() ? "$1 / year (under 18, no parent support)" : "$1 / month";
-    $("pathDetailBody").innerHTML = `
-      <div class="panel" style="text-align:center;padding:28px 18px">
-        <span class="rank-chip" style="margin-bottom:10px">LOCKED · LEARNER PRO</span>
-        <h3 style="font-size:20px;margin:8px 0">${esc(p.title)}</h3>
-        <p class="muted" style="max-width:560px;margin:0 auto 14px">
-          Requires <b>Learner PRO (${rate})</b> to unlock the full mentor lecture, unit-economics math, outreach/offer script, 7-day drill, and risk checklist.
-        </p>
-        <button class="btn" style="max-width:300px" onclick="page('premium')">Unlock all 6 paths — ${getsUnder18NoSupportYearly() ? "$1/year" : "$1/month"}</button>
-      </div>`;
+    $("pathDetailBody").innerHTML = `<div class="panel" style="text-align:center;padding:28px 18px"><span class="rank-chip" style="margin-bottom:10px">LOCKED · LEARNER PRO</span><h3 style="font-size:20px;margin:8px 0">${esc(p.title)}</h3><p class="muted" style="max-width:560px;margin:0 auto 14px">Requires <b>Learner PRO (${rate})</b> to unlock the full mentor lecture, unit-economics math, outreach/offer script, 7-day drill, and risk checklist.</p><button class="btn" style="max-width:300px" onclick="page('premium')">Unlock all 6 paths — ${getsUnder18NoSupportYearly() ? "$1/year" : "$1/month"}</button></div>`;
   } else {
-    $("pathDetailBody").innerHTML = `
-      <div class="panel">
-        <h3>Mentor Lecture — ${esc(p.title)}</h3>
-        <p style="margin-bottom:10px">${esc(p.mentorIntro)}</p>
-        <div class="lesson-block" style="margin:0">
-          <h4>How the Mechanics Actually Work</h4>
-          <p>${esc(p.mechanics)}</p>
-          <div class="example-box">${esc(p.mathExample)}</div>
-          <div class="script-box">${esc(p.script)}</div>
-        </div>
-      </div>
-      <div class="grid cols-2">
-        <div class="lesson-block" style="margin:0">
-          <h4>Required Tools &amp; Setup</h4>
-          <ul>${p.tools.map(t => `<li>${esc(t)}</li>`).join("")}</ul>
-        </div>
-        <div class="lesson-block" style="margin:0">
-          <h4>7-Day Execution Drill</h4>
-          <ol>${p.drill7Days.map(d => `<li>${esc(d)}</li>`).join("")}</ol>
-        </div>
-      </div>
-      <div class="panel" style="margin-top:12px">
-        <h3>Common Mistakes That Blow Accounts</h3>
-        <ul>${p.mistakes.map(m => `<li class="muted" style="margin-left:18px;font-size:13.5px">${esc(m)}</li>`).join("")}</ul>
-      </div>`;
+    $("pathDetailBody").innerHTML = `<div class="panel"><h3>Mentor Lecture — ${esc(p.title)}</h3><p style="margin-bottom:10px">${esc(p.mentorIntro)}</p><div class="lesson-block" style="margin:0"><h4>How the Mechanics Actually Work</h4><p>${esc(p.mechanics)}</p><div class="example-box">${esc(p.mathExample)}</div><div class="script-box">${esc(p.script)}</div></div></div><div class="grid cols-2"><div class="lesson-block" style="margin:0"><h4>Required Tools &amp; Setup</h4><ul>${p.tools.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div><div class="lesson-block" style="margin:0"><h4>7-Day Execution Drill</h4><ol>${p.drill7Days.map(d => `<li>${esc(d)}</li>`).join("")}</ol></div></div><div class="panel" style="margin-top:12px"><h3>Common Mistakes That Blow Accounts</h3><ul>${p.mistakes.map(m => `<li class="muted" style="margin-left:18px;font-size:13.5px">${esc(m)}</li>`).join("")}</ul></div>`;
   }
   page("pathDetail");
 }
@@ -814,42 +724,121 @@ function publishMedia() {
   if (!keywordMap[category].some(k => (title + " " + summary).toLowerCase().includes(k))) return ($("mediaPublishMsg").textContent = "Tag mismatch: content must match " + TAG_LABELS[category]);
   const list = readLocalMedia(); list.unshift({ id: "m_" + Date.now(), title, category, category_label: TAG_LABELS[category], link, price, summary, author: data.name || user?.email?.split("@")[0] || "Member", author_id: user?.id || null });
   writeLocalMedia(list); $("mediaTitle").value = $("mediaLink").value = $("mediaPrice").value = $("mediaSummary").value = ""; $("mediaCategory").value = "";
-  $("mediaPublishMsg").textContent = "Published under " + TAG_LABELS[category]; renderMedia();
+  $("mediaPublishMsg").textContent = "Published under " + TAG_LABELS[category]; renderMedia(); refreshNotifications();
 }
 function deleteMedia(idx) { const list = readLocalMedia(); list.splice(idx, 1); writeLocalMedia(list); renderMedia(); }
 
-function readFriends() { try { return (JSON.parse(localStorage.getItem(FRIENDS_KEY + "_" + (user?.id || "x")) || "[]")).filter(f => (f.email || "").toLowerCase() !== "alex@demo.com"); } catch { return []; } }
-const writeFriends = v => localStorage.setItem(FRIENDS_KEY + "_" + (user?.id || "x"), JSON.stringify(v || []));
-const readBlocked = () => { try { return JSON.parse(localStorage.getItem(BLOCKED_KEY + "_" + (user?.id || "x")) || "[]"); } catch { return []; } };
-const writeBlocked = v => localStorage.setItem(BLOCKED_KEY + "_" + (user?.id || "x"), JSON.stringify(v || []));
-const readChats = () => { try { return JSON.parse(localStorage.getItem(CHATS_KEY + "_" + (user?.id || "x")) || "{}"); } catch { return {}; } };
-const writeChats = v => localStorage.setItem(CHATS_KEY + "_" + (user?.id || "x"), JSON.stringify(v || {}));
-
-function renderFriendSearch() { const q = ($("friendSearchInput")?.value || "").trim().toLowerCase(), box = $("friendSearchResults"); if (!box) return; if (!q) return (box.innerHTML = `<p class="muted" style="font-size:13px">Search by name or email to add real friends.</p>`); const exists = readFriends().some(f => (f.email || "").toLowerCase() === q || (f.name || "").toLowerCase() === q); box.innerHTML = `<div class="friend-row"><div><b>${esc(q)}</b></div>${exists ? `<span class="muted">Added</span>` : `<button class="btn" style="width:auto;margin:0;padding:8px 12px" onclick="addFriend('u_'+Date.now(),'${esc(q)}','${esc(q.includes('@')?q:'')}')">Add</button>`}</div>`; }
-function addFriend(id, name, email) { const list = readFriends(); if (!list.some(f => f.id === id)) { list.push({ id, name, email }); writeFriends(list); } renderFriendsPage(); }
+async function searchUsersByQuery(q) {
+  const needle = q.trim().toLowerCase(); if (!needle || !user) return [];
+  const { data: rows, error } = await db.from("user_data").select("user_id, email, data").limit(30);
+  if (error || !rows) return [];
+  return rows.filter(r => r.user_id && r.user_id !== user.id).map(r => ({ id: r.user_id, email: r.email || r.data?.email || "", name: r.data?.name || (r.email ? r.email.split("@")[0] : "Member") })).filter(u => u.name.toLowerCase().includes(needle) || u.email.toLowerCase().includes(needle));
+}
+async function loadFriendsFromSupabase() {
+  if (!user) return;
+  const { data: rows, error } = await db.from("friendships").select("id, requester_id, addressee_id, status").or(`requester_id.eq.${user.id},addressee_id.eq.${user.id}`);
+  if (error) return console.warn("loadFriends error:", error.message);
+  const otherIds = [...new Set((rows || []).map(r => r.requester_id === user.id ? r.addressee_id : r.requester_id))];
+  const profileMap = new Map();
+  if (otherIds.length) { const { data: users } = await db.from("user_data").select("user_id, email, data").in("user_id", otherIds); (users || []).forEach(u => profileMap.set(u.user_id, u)); }
+  supaBlockedIds = new Set();
+  supaFriends = (rows || []).map(r => {
+    const otherId = r.requester_id === user.id ? r.addressee_id : r.requester_id;
+    if (r.status === "blocked" && r.requester_id === user.id) supaBlockedIds.add(otherId);
+    const prof = profileMap.get(otherId);
+    return { friendship_id: r.id, id: otherId, requester_id: r.requester_id, addressee_id: r.addressee_id, status: r.status, email: prof?.email || "", name: prof?.data?.name || (prof?.email ? prof.email.split("@")[0] : otherId.slice(0, 8)) };
+  });
+}
+async function renderFriendSearch() {
+  const q = ($("friendSearchInput")?.value || "").trim(), box = $("friendSearchResults"); if (!box) return;
+  if (!q) return (box.innerHTML = `<p class="muted" style="font-size:13px">Search by name or email to add real friends.</p>`);
+  const matches = await searchUsersByQuery(q);
+  if (!matches.length) return (box.innerHTML = `<p class="muted" style="font-size:13px">No matching user found in user_data.</p>`);
+  box.innerHTML = matches.map(m => {
+    const rel = supaFriends.find(f => f.id === m.id);
+    let action = `<button class="btn" style="width:auto;margin:0;padding:8px 12px" onclick="sendFriendRequest('${esc(m.id)}')">Add</button>`;
+    if (rel?.status === "accepted") action = `<span class="muted">Friends</span>`;
+    else if (rel?.status === "pending" && rel.requester_id === user.id) action = `<span class="muted">Pending</span>`;
+    else if (rel?.status === "pending" && rel.addressee_id === user.id) action = `<button class="btn" style="width:auto;margin:0;padding:8px 12px" onclick="acceptFriendRequest('${esc(rel.friendship_id)}')">Accept</button>`;
+    else if (rel?.status === "blocked") action = `<span class="pro-badge">BLOCKED</span>`;
+    return `<div class="friend-row"><div><b>${esc(m.name)}</b><div class="muted" style="font-size:12px">${esc(m.email)}</div></div>${action}</div>`;
+  }).join("");
+}
+async function sendFriendRequest(targetId) { if (!user || !targetId || targetId === user.id) return; const { error } = await db.from("friendships").insert({ requester_id: user.id, addressee_id: targetId, status: "pending" }); if (error) return alert("Cannot send request: " + error.message); await loadFriendsFromSupabase(); renderFriendsPage(); }
+async function acceptFriendRequest(friendshipId) { const { error } = await db.from("friendships").update({ status: "accepted" }).eq("id", friendshipId).eq("addressee_id", user.id); if (error) return alert("Cannot accept: " + error.message); await loadFriendsFromSupabase(); renderFriendsPage(); refreshNotifications(); }
 function toggleFriendMenu(id) { const el = $("fmenu_" + id); document.querySelectorAll(".friend-menu").forEach(m => { if (m !== el) m.classList.add("hidden"); }); el?.classList.toggle("hidden"); }
-function unfriend(id) { writeFriends(readFriends().filter(f => f.id !== id)); renderFriendsPage(); }
-function toggleBlock(id) { let b = readBlocked(); b = b.includes(id) ? b.filter(x => x !== id) : [...b, id]; writeBlocked(b); renderFriendsPage(); }
-function renderFriendsPage() {
-  renderFriendSearch(); const list = readFriends(), blocked = readBlocked();
-  if ($("friendsList")) $("friendsList").innerHTML = list.length ? list.map(f => { const isB = blocked.includes(f.id); return `<div class="friend-row"><div><b>${esc(f.name)} ${isB ? '<span class="pro-badge">BLOCKED</span>' : ""}</b><div class="muted" style="font-size:12px">${esc(f.email || "")}</div></div><div style="display:flex;gap:6px"><button class="btn secondary" style="width:auto;margin:0;padding:7px 11px;font-size:12.5px" ${isB ? "disabled" : ""} onclick="openChatWith('${esc(f.id)}')">Chat</button><button class="btn secondary" style="width:auto;margin:0;padding:7px 10px;font-size:12.5px" onclick="toggleFriendMenu('${esc(f.id)}')">...</button></div><div id="fmenu_${esc(f.id)}" class="friend-menu hidden"><button class="btn secondary" style="margin:0;padding:6px 10px;font-size:12px" onclick="unfriend('${esc(f.id)}')">Unfriend</button><button class="btn secondary" style="margin:0;padding:6px 10px;font-size:12px" onclick="toggleBlock('${esc(f.id)}')">${isB ? "Unblock" : "Block"}</button></div></div>`; }).join("") : `<p class="muted">No friends yet.</p>`;
-  const sel = $("chatFriendSelect"); if (sel) { const avail = list.filter(f => !blocked.includes(f.id)); sel.innerHTML = avail.map(f => `<option value="${esc(f.id)}">${esc(f.name)}</option>`).join("") || `<option value="">No available friends</option>`; }
-  renderChatThread();
+async function unfriend(targetId) { const rel = supaFriends.find(f => f.id === targetId); if (!rel) return; await db.from("friendships").delete().eq("id", rel.friendship_id); await loadFriendsFromSupabase(); renderFriendsPage(); }
+async function toggleBlock(targetId) { const rel = supaFriends.find(f => f.id === targetId); if (!rel) return; await db.from("friendships").update({ status: rel.status === "blocked" ? "accepted" : "blocked" }).eq("id", rel.friendship_id); await loadFriendsFromSupabase(); renderFriendsPage(); }
+async function renderFriendsPage() {
+  await loadFriendsFromSupabase(); await renderFriendSearch();
+  const accepted = supaFriends.filter(f => f.status === "accepted" || f.status === "blocked");
+  const incoming = supaFriends.filter(f => f.status === "pending" && f.addressee_id === user.id);
+  if ($("friendsList")) {
+    const incomingHtml = incoming.map(f => `<div class="friend-row"><div><b>${esc(f.name)} <span class="pro-badge">REQUEST</span></b><div class="muted" style="font-size:12px">${esc(f.email)}</div></div><button class="btn" style="width:auto;margin:0;padding:7px 11px;font-size:12.5px" onclick="acceptFriendRequest('${esc(f.friendship_id)}')">Accept</button></div>`).join("");
+    const rowsHtml = accepted.map(f => { const isB = f.status === "blocked"; return `<div class="friend-row"><div><b>${esc(f.name)} ${isB ? '<span class="pro-badge">BLOCKED</span>' : ""}</b><div class="muted" style="font-size:12px">${esc(f.email)}</div></div><div style="display:flex;gap:6px"><button class="btn secondary" style="width:auto;margin:0;padding:7px 11px;font-size:12.5px" ${isB ? "disabled" : ""} onclick="openChatWith('${esc(f.id)}')">Chat</button><button class="btn secondary" style="width:auto;margin:0;padding:7px 10px;font-size:12.5px" onclick="toggleFriendMenu('${esc(f.id)}')">...</button></div><div id="fmenu_${esc(f.id)}" class="friend-menu hidden"><button class="btn secondary" style="margin:0;padding:6px 10px;font-size:12px" onclick="unfriend('${esc(f.id)}')">Unfriend</button><button class="btn secondary" style="margin:0;padding:6px 10px;font-size:12px" onclick="toggleBlock('${esc(f.id)}')">${isB ? "Unblock" : "Block"}</button></div></div>`; }).join("");
+    $("friendsList").innerHTML = (incomingHtml + rowsHtml) || `<p class="muted">No friends yet.</p>`;
+  }
+  const sel = $("chatFriendSelect");
+  if (sel) { const prev = sel.value; const avail = supaFriends.filter(f => f.status === "accepted"); sel.innerHTML = avail.map(f => `<option value="${esc(f.id)}">${esc(f.name)}</option>`).join("") || `<option value="">No available friends</option>`; if (prev && avail.some(f => f.id === prev)) sel.value = prev; }
+  await renderChatThread();
+  clearInterval(chatPollTimer);
+  chatPollTimer = setInterval(() => { if ($("friends")?.classList.contains("active")) renderChatThread(); }, 4000);
 }
 function openChatWith(id) { $("chatFriendSelect").value = id; page("friends"); renderChatThread(); }
-function purgeExpiredMedia(msgs) { const now = Date.now(); return (msgs || []).map(m => (m.media && m.media_expires && new Date(m.media_expires).getTime() < now) ? { ...m, media: null, media_type: null, media_expired: true } : m); }
-function renderChatThread() {
-  const fid = $("chatFriendSelect")?.value, box = $("chatThread"); if (!box) return; if (!fid) return (box.innerHTML = `<p class="muted">Select a friend</p>`);
-  const chats = readChats(), msgs = purgeExpiredMedia(chats[fid] || []); chats[fid] = msgs; writeChats(chats);
-  box.innerHTML = msgs.length ? msgs.map(m => `<div class="chat-msg ${m.mine ? "mine" : ""}"><div class="meta">${m.mine ? "You" : "Friend"} · ${new Date(m.at).toLocaleString()}</div><div>${esc(m.text || "")}</div>${m.media && !m.media_expired ? (m.media_type === "video" ? `<video src="${m.media}" controls playsinline></video>` : `<img src="${m.media}" alt="media">`) : ""}${m.media_expired ? `<div class="ephemeral">Media expired (24h)</div>` : (m.media ? `<div class="ephemeral">Expires ${new Date(m.media_expires).toLocaleString()}</div>` : "")}</div>`).join("") : `<p class="muted">No messages yet</p>`;
+async function renderChatThread() {
+  const fid = $("chatFriendSelect")?.value, box = $("chatThread"); if (!box || !user) return;
+  if (!fid) return (box.innerHTML = `<p class="muted">Select a friend</p>`);
+  const { data: rows, error } = await db.from("direct_messages").select("id, sender_id, receiver_id, body, media_url, media_type, media_expires_at, created_at").or(`and(sender_id.eq.${user.id},receiver_id.eq.${fid}),and(sender_id.eq.${fid},receiver_id.eq.${user.id})`).order("created_at", { ascending: true }).limit(100);
+  if (error) return (box.innerHTML = `<p class="muted">Chat error: ${esc(error.message)}</p>`);
+  const now = Date.now();
+  box.innerHTML = (rows || []).length ? rows.map(m => { const mine = m.sender_id === user.id; const expired = m.media_url && m.media_expires_at && new Date(m.media_expires_at).getTime() < now; return `<div class="chat-msg ${mine ? "mine" : ""}"><div class="meta">${mine ? "You" : "Friend"} · ${new Date(m.created_at).toLocaleString()}</div><div>${esc(m.body || "")}</div>${m.media_url && !expired ? (m.media_type === "video" ? `<video src="${esc(m.media_url)}" controls playsinline></video>` : `<img src="${esc(m.media_url)}" alt="media">`) : ""}${expired ? `<div class="ephemeral">Media expired (24h)</div>` : (m.media_url && m.media_expires_at ? `<div class="ephemeral">Expires ${new Date(m.media_expires_at).toLocaleString()}</div>` : "")}</div>`; }).join("") : `<p class="muted">No messages yet</p>`;
   box.scrollTop = box.scrollHeight;
 }
-function sendChat() {
-  const fid = $("chatFriendSelect")?.value; if (!fid || readBlocked().includes(fid)) return;
+async function sendChat() {
+  const fid = $("chatFriendSelect")?.value; if (!fid || !user || supaBlockedIds.has(fid)) return;
   const textMsg = ($("chatText")?.value || "").trim(), file = $("chatMediaFile")?.files?.[0]; if (!textMsg && !file) return;
-  const push = (media, mediaType) => { const chats = readChats(); chats[fid] = chats[fid] || []; chats[fid].push({ mine: true, text: textMsg, at: new Date().toISOString(), media: media || null, media_type: mediaType || null, media_expires: media ? new Date(Date.now() + 86400000).toISOString() : null }); writeChats(chats); $("chatText").value = ""; $("chatMediaFile").value = ""; $("chatMediaName").textContent = "No file"; renderChatThread(); };
-  if (file) { const r = new FileReader(); r.onload = () => push(r.result, file.type.startsWith("video/") ? "video" : "image"); r.readAsDataURL(file); } else push(null, null);
+  let mediaUrl = null, mediaType = null, mediaExpiresAt = null;
+  if (file) {
+    if (file.size > 1.5 * 1024 * 1024) return alert("File too large for DB demo (max 1.5MB).");
+    mediaType = file.type.startsWith("video/") ? "video" : "image";
+    mediaExpiresAt = new Date(Date.now() + 86400000).toISOString();
+    mediaUrl = await new Promise((resolve, reject) => { const r = new FileReader(); r.onload = () => resolve(r.result); r.onerror = reject; r.readAsDataURL(file); });
+  }
+  const { error } = await db.from("direct_messages").insert({ sender_id: user.id, receiver_id: fid, body: textMsg, media_url: mediaUrl, media_type: mediaType, media_expires_at: mediaExpiresAt });
+  if (error) return alert("Send failed: " + error.message);
+  $("chatText").value = ""; $("chatMediaFile").value = ""; $("chatMediaName").textContent = "No file"; await renderChatThread();
 }
+
+function getReadNotifIds() { try { return new Set(JSON.parse(localStorage.getItem(NOTIF_READ_KEY + (user?.id || "x")) || "[]")); } catch { return new Set(); } }
+function saveReadNotifIds(set) { localStorage.setItem(NOTIF_READ_KEY + (user?.id || "x"), JSON.stringify([...set])); }
+function isMoneyPostRelatedToUser(text, tag = "") { const interests = (data.survey?.interests || []).map(x => String(x).toLowerCase()); const hay = `${tag} ${text}`.toLowerCase(); return interests.some(t => t && hay.includes(t)) || MONEY_KEYWORDS.some(k => hay.includes(k)); }
+async function refreshNotifications() {
+  if (!user) return;
+  const readIds = getReadNotifIds(), items = [];
+  const { data: reqs } = await db.from("friendships").select("id, requester_id, created_at").eq("addressee_id", user.id).eq("status", "pending").order("created_at", { ascending: false }).limit(15);
+  if (reqs?.length) {
+    const ids = [...new Set(reqs.map(r => r.requester_id))];
+    const { data: users } = await db.from("user_data").select("user_id, email, data").in("user_id", ids);
+    const map = new Map((users || []).map(u => [u.user_id, u]));
+    reqs.forEach(r => { const prof = map.get(r.requester_id); const who = prof?.data?.name || prof?.email || r.requester_id.slice(0, 8); const id = "fr_" + r.id; items.push({ id, type: "friend", friendshipId: r.id, title: `${who} sent you a friend request`, meta: new Date(r.created_at).toLocaleString(), unread: !readIds.has(id) }); });
+  }
+  readHelp().slice(0, 15).forEach((h, i) => { if (isMoneyPostRelatedToUser(h.text || "", h.tag || "")) { const id = `help_${h.at || i}_${(h.text || "").slice(0, 16)}`; items.push({ id, type: "money", targetPage: "help", title: `Help (${h.tag || "money"}): ${(h.text || "").slice(0, 75)}`, meta: h.author || "Member", unread: !readIds.has(id) }); } });
+  readWins().slice(0, 15).forEach((w, i) => { if (isMoneyPostRelatedToUser(w.text || "", "win")) { const id = `win_${w.at || i}_${(w.text || "").slice(0, 16)}`; items.push({ id, type: "money", targetPage: "wins", title: `Win: ${(w.text || "").slice(0, 75)}`, meta: w.author || "Member", unread: !readIds.has(id) }); } });
+  readLocalMedia().slice(0, 15).forEach(m => { if (isMoneyPostRelatedToUser(`${m.title || ""} ${m.summary || ""}`, m.category || "")) { const id = `media_${m.id}`; items.push({ id, type: "money", targetPage: "media", title: `Course (${m.category_label || m.category}): ${m.title || ""}`, meta: m.author || "Creator", unread: !readIds.has(id) }); } });
+  notifItems = items; renderNotifBell();
+}
+function renderNotifBell() {
+  const unreadCount = notifItems.filter(n => n.unread).length, badge = $("notifBadge");
+  if (badge) { badge.textContent = String(unreadCount); badge.classList.toggle("hidden", unreadCount === 0); }
+  const list = $("notifList"); if (!list) return;
+  if (!notifItems.length) return (list.innerHTML = `<div class="muted" style="font-size:12.5px;padding:8px">No friend requests or money posts yet.</div>`);
+  list.innerHTML = notifItems.map(n => `<div class="notif-item ${n.unread ? "unread" : ""}"><div>${esc(n.title)}</div><div class="meta">${esc(n.meta)}</div>${n.type === "friend" ? `<button class="btn" style="margin-top:6px;padding:5px 10px;font-size:12px" onclick="acceptFriendFromBell('${esc(n.friendshipId)}')">Accept</button>` : `<button class="btn secondary" style="margin-top:6px;padding:5px 10px;font-size:12px" onclick="openNotifPage('${esc(n.targetPage)}')">Open</button>`}</div>`).join("");
+}
+function toggleNotifMenu() { $("notifMenu")?.classList.toggle("hidden"); refreshNotifications(); }
+function openNotifPage(targetPage) { $("notifMenu")?.classList.add("hidden"); if (targetPage) page(targetPage); }
+async function acceptFriendFromBell(friendshipId) { await acceptFriendRequest(friendshipId); await refreshNotifications(); }
+function clearMoneyAlerts() { const set = getReadNotifIds(); notifItems.forEach(n => set.add(n.id)); saveReadNotifIds(set); refreshNotifications(); }
+function startNotifWatcher() { refreshNotifications(); clearInterval(notifPollTimer); notifPollTimer = setInterval(refreshNotifications, 10000); }
 
 function syncFileName(i, l) { const f = $(i)?.files?.[0]; if ($(l)) $(l).textContent = f ? f.name : "No file"; }
 function onAvatarPicked() { const f = $("avatarFile")?.files?.[0]; $("avatarFileName").textContent = f ? f.name : "No file chosen"; if (!f) return; const r = new FileReader(); r.onload = () => { data.avatar_data = r.result; renderProfilePreview(); }; r.readAsDataURL(f); }
@@ -868,9 +857,9 @@ const readWins = () => { try { return JSON.parse(localStorage.getItem(WINS_KEY) 
 const writeWins = v => localStorage.setItem(WINS_KEY, JSON.stringify(v || []));
 const readHelp = () => { try { return JSON.parse(localStorage.getItem(HELP_KEY) || "[]"); } catch { return []; } };
 const writeHelp = v => localStorage.setItem(HELP_KEY, JSON.stringify(v || []));
-function postWin() { const t = ($("winText")?.value || "").trim(); if (!t) return; const list = readWins(); list.unshift({ text: t, author: data.name || user?.email?.split("@")[0] || "Member", at: new Date().toISOString() }); writeWins(list); $("winText").value = ""; renderWins(); }
+function postWin() { const t = ($("winText")?.value || "").trim(); if (!t) return; const list = readWins(); list.unshift({ text: t, author: data.name || user?.email?.split("@")[0] || "Member", at: new Date().toISOString() }); writeWins(list); $("winText").value = ""; renderWins(); refreshNotifications(); }
 function renderWins() { const box = $("winsList"); if (!box) return; const list = readWins(); box.innerHTML = list.length ? list.map(w => `<div class="friend-row" style="flex-direction:column;align-items:flex-start"><b>${esc(w.author)}</b><div style="margin-top:4px">${esc(w.text)}</div></div>`).join("") : `<p class="muted">No wins yet.</p>`; }
-function postHelp() { const t = ($("helpText")?.value || "").trim(); const tag = $("helpTag")?.value || "other"; if (!t) return; const list = readHelp(); list.unshift({ text: t, tag, author: data.name || user?.email?.split("@")[0] || "Member", at: new Date().toISOString() }); writeHelp(list); $("helpText").value = ""; renderHelp(); }
+function postHelp() { const t = ($("helpText")?.value || "").trim(); const tag = $("helpTag")?.value || "other"; if (!t) return; const list = readHelp(); list.unshift({ text: t, tag, author: data.name || user?.email?.split("@")[0] || "Member", at: new Date().toISOString() }); writeHelp(list); $("helpText").value = ""; renderHelp(); refreshNotifications(); }
 function renderHelp() { const box = $("helpList"); if (!box) return; const list = readHelp(); box.innerHTML = list.length ? list.map(h => `<div class="friend-row" style="flex-direction:column;align-items:flex-start"><span class="rank-chip">${esc(h.tag)}</span><div style="margin-top:6px">${esc(h.text)}</div></div>`).join("") : `<p class="muted">No questions yet.</p>`; }
 
 function setTheme(name) { document.documentElement.setAttribute("data-theme", name || "gold"); data.ui_theme = name || "gold"; document.querySelectorAll(".theme-btn").forEach(b => b.classList.toggle("active", b.dataset.theme === data.ui_theme)); localStorage.setItem("mg_ui_theme", data.ui_theme); }
@@ -882,13 +871,13 @@ async function loadUserData() { if (!user) return; try { const local = localStor
 
 function showAuth() { $("auth").classList.remove("hidden"); $("survey").classList.add("hidden"); $("app").classList.add("hidden"); }
 function showSurvey() { $("auth").classList.add("hidden"); $("survey").classList.remove("hidden"); $("app").classList.add("hidden"); resetSurveyUI(); }
-function showApp() { $("auth").classList.add("hidden"); $("survey").classList.add("hidden"); $("app").classList.remove("hidden"); setTheme(data.ui_theme || localStorage.getItem("mg_ui_theme") || "gold"); setFontSize(data.ui_fs || localStorage.getItem("mg_ui_fs") || "md"); renderLockControls(); renderOwnerNotice(); renderPaths(); renderMedia(); renderProfile(); renderPremiumBox(); }
+function showApp() { $("auth").classList.add("hidden"); $("survey").classList.add("hidden"); $("app").classList.remove("hidden"); setTheme(data.ui_theme || localStorage.getItem("mg_ui_theme") || "gold"); setFontSize(data.ui_fs || localStorage.getItem("mg_ui_fs") || "md"); renderLockControls(); renderOwnerNotice(); renderPaths(); renderMedia(); renderProfile(); renderPremiumBox(); startNotifWatcher(); }
 function showAppLocked() { data.access_locked = true; showApp(); page("home"); }
 
 async function afterLogin() { await loadUserData(); if (!data.survey_done) showSurvey(); else showApp(); }
 async function signUp() { const { error } = await db.auth.signUp({ email: $("email").value.trim(), password: $("password").value }); $("authMsg").textContent = error ? error.message : "Account created. Log in now."; }
 async function signIn() { const { data: res, error } = await db.auth.signInWithPassword({ email: $("email").value.trim(), password: $("password").value }); if (error) return ($("authMsg").textContent = error.message); user = res.user; await afterLogin(); }
-async function signOut() { await db.auth.signOut(); user = null; showAuth(); }
+async function signOut() { clearInterval(chatPollTimer); clearInterval(notifPollTimer); await db.auth.signOut(); user = null; showAuth(); }
 
 (async function init() { const { data: { session } } = await db.auth.getSession(); if (session?.user) { user = session.user; await afterLogin(); } else showAuth(); })();
 </script>
