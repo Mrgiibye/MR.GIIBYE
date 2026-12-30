@@ -24,7 +24,7 @@ html[data-theme="gold"] { --accent: #d4af37; --accent-2: #f5e6a8; --glow: rgba(2
 html[data-theme="platinum"] { --accent: #e8e8ea; --accent-2: #ffffff; --glow: rgba(255,255,255,0.22); --line: #3a3a42; }
 html[data-theme="emerald"] { --accent: #34d399; --accent-2: #a7f3d0; --glow: rgba(52, 211, 153, 0.32); }
 html[data-theme="crimson"] { --accent: #fb7185; --accent-2: #fecdd3; --glow: rgba(251, 113, 133, 0.28); }
-html[data-theme="cyber"] { --accent: #22d3ee; --accent-2: #a5f3fc; --glow: rgba(34, 211, 238, 0.32); }
+html[data-theme="cyber"] { --accent: #22d3ee; --accent-2: #a5f3fc; --glow: rgba(34, 211, 153, 0.32); }
 html[data-fs="sm"] { --fs: 14px; } html[data-fs="md"] { --fs: 15px; } html[data-fs="lg"] { --fs: 17px; } html[data-fs="xl"] { --fs: 19px; }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -586,9 +586,12 @@ let dmSupportsRecipientCol = null;
 let typingChannel = null;
 let typingRoomId = null;
 let typingReady = false;
+let pendingTypingPayload = null;
 let typingClearTimer = null;
 let typingFallbackTimer = null;
 let lastTypingSentAt = 0;
+let lastDbTypingWriteAt = 0;
+let friendTypingVideoCache = new Map();
 
 const MONEY_KEYWORDS = ["money", "income", "profit", "revenue", "client", "gig", "order", "sale", "sales", "offer", "payout", "earn", "roi", "trade", "trading", "kiếm tiền", "chốt đơn", "lãi", "doanh thu", "khách"];
 
@@ -810,6 +813,7 @@ async function loadFriendsFromSupabase() {
   supaFriends = mineRows.map(x => {
     if (x.status === "blocked" && x.requester_id === myId) supaBlockedIds.add(x.id);
     const prof = profileMap.get(x.id);
+    if (prof?.data?.typing_video_data) friendTypingVideoCache.set(x.id, prof.data.typing_video_data);
     return { ...x, email: prof?.email || "", name: prof?.data?.name || (prof?.email ? prof.email.split("@")[0] : x.id.slice(0, 8)) };
   });
 }
@@ -871,7 +875,7 @@ async function renderFriendsPage() {
   if (sel) { const prev = sel.value; const avail = supaFriends.filter(f => f.status === "accepted"); sel.innerHTML = avail.map(f => `<option value="${esc(f.id)}">${esc(f.name)}</option>`).join("") || `<option value="">No available friends</option>`; if (prev && avail.some(f => f.id === prev)) sel.value = prev; }
   await renderChatThread();
   clearInterval(chatPollTimer);
-  chatPollTimer = setInterval(() => { if ($("friends")?.classList.contains("active")) renderChatThread(); }, 4000);
+  chatPollTimer = setInterval(() => { if ($("friends")?.classList.contains("active")) renderChatThread(); }, 2500);
 }
 
 function openChatWith(id) { $("chatFriendSelect").value = id; page("friends"); renderChatThread(); }
@@ -905,27 +909,43 @@ async function setupTypingChannel(fid) {
 
   typingRoomId = roomId;
   typingChannel = db
-    .channel(roomId, { config: { broadcast: { self: false } } })
+    .channel(roomId, { config: { broadcast: { self: false, ack: false } } })
     .on("broadcast", { event: "typing" }, ({ payload }) => {
       if (!payload || !user) return;
       if (String(payload.user_id) === String(user.id)) return;
       if (payload.to_id && String(payload.to_id) !== String(user.id)) return;
 
       const who = payload.name || "Friend";
-      const vid = payload.is_typing ? (payload.typing_video || "") : "";
+      const vid = payload.is_typing ? (friendTypingVideoCache.get(String(payload.user_id)) || "") : "";
       setTypingText(payload.is_typing ? `${who} is typing...` : "", vid);
 
       clearTimeout(typingClearTimer);
       if (payload.is_typing) {
-        typingClearTimer = setTimeout(() => setTypingText(""), 2600);
+        typingClearTimer = setTimeout(() => setTypingText(""), 3000);
       }
     })
     .subscribe((status) => {
       typingReady = status === "SUBSCRIBED";
-      if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
-        console.warn("Typing channel status:", status);
+      if (typingReady && pendingTypingPayload) {
+        typingChannel.send({ type: "broadcast", event: "typing", payload: pendingTypingPayload });
+        pendingTypingPayload = null;
       }
     });
+}
+
+async function syncDbTypingHeartbeat(fid, isTyping) {
+  if (!user || !fid) return;
+  const now = Date.now();
+  if (isTyping && now - lastDbTypingWriteAt < 1800) return;
+  lastDbTypingWriteAt = now;
+  const nextTyping = {
+    to: String(fid),
+    until: isTyping ? new Date(now + 4500).toISOString() : null
+  };
+  try {
+    const merged = { ...data, typing_state: nextTyping };
+    await db.from("user_data").upsert({ user_id: user.id, email: user.email, data: merged, updated_at: new Date().toISOString() });
+  } catch {}
 }
 
 function sendTypingBroadcast(isTyping) {
@@ -933,22 +953,26 @@ function sendTypingBroadcast(isTyping) {
   if (!user || !fid) return;
 
   const now = Date.now();
-  if (isTyping && now - lastTypingSentAt < 650) return;
+  if (isTyping && now - lastTypingSentAt < 500) return;
   lastTypingSentAt = now;
 
   const payload = {
     user_id: user.id,
     to_id: fid,
     name: data.name || user.email?.split("@")[0] || "Member",
-    is_typing: !!isTyping,
-    typing_video: (isTyping && hasCreatorPro()) ? (data.typing_video_data || "") : ""
+    is_typing: !!isTyping
   };
 
-  if (typingChannel && typingReady) {
+  if (!typingChannel || typingRoomId !== getDmRoomId(user.id, fid)) {
+    pendingTypingPayload = payload;
+    setupTypingChannel(fid);
+  } else if (typingReady) {
     typingChannel.send({ type: "broadcast", event: "typing", payload });
-  } else if (typingChannel) {
-    typingChannel.send({ type: "broadcast", event: "typing", payload }).catch?.(() => {});
+  } else {
+    pendingTypingPayload = payload;
   }
+
+  syncDbTypingHeartbeat(fid, isTyping);
 }
 
 function handleChatTyping() {
@@ -956,14 +980,32 @@ function handleChatTyping() {
   sendTypingBroadcast(!!val);
   clearTimeout(typingFallbackTimer);
   if (val) {
-    typingFallbackTimer = setTimeout(() => sendTypingBroadcast(false), 2000);
+    typingFallbackTimer = setTimeout(() => sendTypingBroadcast(false), 2200);
   }
+}
+
+async function pollFriendTypingFallback(fid) {
+  if (!user || !fid) return;
+  try {
+    const { data: row } = await db.from("user_data").select("data").eq("user_id", fid).maybeSingle();
+    const d = row?.data || {};
+    if (d.typing_video_data) friendTypingVideoCache.set(String(fid), d.typing_video_data);
+    const ts = d.typing_state;
+    const active = ts && String(ts.to) === String(user.id) && ts.until && new Date(ts.until).getTime() > Date.now();
+    if (active) {
+      const who = d.name || "Friend";
+      setTypingText(`${who} is typing...`, d.typing_video_data || "");
+      clearTimeout(typingClearTimer);
+      typingClearTimer = setTimeout(() => setTypingText(""), 3200);
+    }
+  } catch {}
 }
 
 async function renderChatThread() {
   const fid = $("chatFriendSelect")?.value, box = $("chatThread"); if (!box || !user) return;
   await setupTypingChannel(fid);
   if (!fid) return (box.innerHTML = `<p class="muted">Select a friend</p>`);
+  pollFriendTypingFallback(fid);
   const myId = String(user.id), targetId = String(fid);
   const { data: rows, error } = await db.from("direct_messages").select("*").order("created_at", { ascending: true }).limit(200);
   if (error) return (box.innerHTML = `<p class="muted">Chat error: ${esc(error.message)}</p>`);
@@ -1002,6 +1044,7 @@ async function sendChat() {
   if (res.error) return alert("Send failed: " + res.error.message);
   $("chatText").value = ""; $("chatMediaFile").value = ""; $("chatMediaName").textContent = "No file";
   clearTimeout(typingFallbackTimer);
+  lastDbTypingWriteAt = 0;
   sendTypingBroadcast(false);
   setTypingText("");
   await renderChatThread();
