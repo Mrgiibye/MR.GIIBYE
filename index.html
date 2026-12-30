@@ -160,6 +160,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .friend-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; position: relative; }
 .friend-menu { position: absolute; right: 10px; top: 50px; background: #141419; border: 1px solid var(--accent); border-radius: 11px; padding: 6px; z-index: 25; display: flex; flex-direction: column; gap: 4px; min-width: 126px; box-shadow: 0 12px 30px rgba(0,0,0,0.55); }
 .chat-thread { max-height: 360px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; padding: 2px; width: 100%; }
+.typing-indicator { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--accent-2); min-height: 22px; margin: 0 0 8px; font-style: italic; }
+.typing-video { width: 58px; height: 34px; border-radius: 7px; object-fit: cover; border: 1px solid var(--accent); background: #09090d; flex-shrink: 0; }
 .chat-msg.mine { border-color: var(--accent); background: #14120d; }
 .chat-msg .meta { font-size: 11px; color: var(--muted); margin-bottom: 3px; }
 .chat-msg img, .chat-msg video { max-width: 100%; border-radius: 10px; margin-top: 6px; max-height: 220px; object-fit: cover; }
@@ -415,7 +417,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
           <p class="muted" style="font-size:12.5px;margin-bottom:8px">Photos &amp; videos auto-expire after <b>24 hours</b>.</p>
           <select id="chatFriendSelect" onchange="renderChatThread()"></select>
           <div class="chat-thread" id="chatThread"></div>
-          <textarea id="chatText" maxlength="500" placeholder="Message..." style="min-height:70px"></textarea>
+          <div id="chatTypingIndicator" class="typing-indicator"></div>
+          <textarea id="chatText" maxlength="500" placeholder="Message..." style="min-height:70px" oninput="handleChatTyping()"></textarea>
           <input id="chatMediaFile" class="file-input-hidden" type="file" accept="image/*,video/mp4,video/webm" onchange="syncFileName('chatMediaFile','chatMediaName')">
           <div class="file-picker">
             <label for="chatMediaFile" class="file-choose-btn">Photo / Video (24h)</label>
@@ -444,8 +447,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
             <h4>$10 / month — Creator PRO</h4>
             <p class="muted" style="font-size:13.5px">
               • Publish tagged courses in Media (Free or paid)<br>
-              • Strict tag validation (Trading = Trading only)<br>
-              • Includes all Learner PRO perks
+              • Custom <b>typing animation video (≤ 5s)</b> in chat<br>
+              • Strict tag validation &amp; all Learner PRO perks
             </p>
           </div>
         </div>
@@ -474,6 +477,15 @@ button, input, select, textarea { font: inherit; color: inherit; }
             <label for="bannerFile" class="file-choose-btn">Choose Banner</label>
             <span id="bannerFileName" class="file-name-text">No file chosen</span>
           </div>
+          <div class="shine-line"></div>
+          <h3>Typing Animation Video (Creator PRO $10/mo)</h3>
+          <p class="muted" style="font-size:12.5px;margin-bottom:6px">Max <b>5 seconds</b>. Shown to friends when you are typing.</p>
+          <input id="typingVideoFile" class="file-input-hidden" type="file" accept="video/mp4,video/webm" onchange="onTypingVideoPicked()">
+          <div class="file-picker">
+            <label for="typingVideoFile" class="file-choose-btn">Upload Typing Video (≤ 5s)</label>
+            <span id="typingVideoName" class="file-name-text">No video</span>
+          </div>
+          <p id="typingVideoMsg" class="muted" style="font-size:12.5px"></p>
         </div>
         <div class="panel">
           <h3>Identity</h3>
@@ -548,7 +560,7 @@ const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const MEDIA_KEY = "mg_media_items_v1", WINS_KEY = "mg_wins_v1", HELP_KEY = "mg_help_v1", NOTIF_READ_KEY = "mg_notif_read_v1_";
 
 let user = null;
-let data = { name: "", bio: "", custom_status: "", survey: null, survey_done: false, access_locked: false, ui_theme: "gold", ui_fs: "md", pro_active: false, creator_pro: false, pro_until: null, pro_plan: null, owner_note: "", starred_under18: false, avatar_data: "", banner_data: "", banner_type: "image" };
+let data = { name: "", bio: "", custom_status: "", survey: null, survey_done: false, access_locked: false, ui_theme: "gold", ui_fs: "md", pro_active: false, creator_pro: false, pro_until: null, pro_plan: null, owner_note: "", starred_under18: false, avatar_data: "", banner_data: "", banner_type: "image", typing_video_data: "" };
 
 let supaFriends = [];
 let supaBlockedIds = new Set();
@@ -556,6 +568,11 @@ let chatPollTimer = null;
 let notifItems = [];
 let notifPollTimer = null;
 let dmSupportsRecipientCol = null;
+
+let typingChannel = null;
+let typingRoomId = null;
+let typingClearTimer = null;
+let lastTypingSentAt = 0;
 
 const MONEY_KEYWORDS = ["money", "income", "profit", "revenue", "client", "gig", "order", "sale", "sales", "offer", "payout", "earn", "roi", "trade", "trading", "kiếm tiền", "chốt đơn", "lãi", "doanh thu", "khách"];
 
@@ -843,8 +860,77 @@ async function renderFriendsPage() {
 
 function openChatWith(id) { $("chatFriendSelect").value = id; page("friends"); renderChatThread(); }
 
+function getDmRoomId(a, b) {
+  return "dm_typing_" + [String(a), String(b)].sort().join("_");
+}
+
+function setTypingText(text, videoUrl = "") {
+  const el = $("chatTypingIndicator");
+  if (!el) return;
+  if (!text) return (el.innerHTML = "");
+  const vidHtml = videoUrl
+    ? `<video class="typing-video" src="${esc(videoUrl)}" autoplay muted loop playsinline></video>`
+    : "";
+  el.innerHTML = `${vidHtml}<span>${esc(text)}</span>`;
+}
+
+async function setupTypingChannel(fid) {
+  const roomId = fid && user ? getDmRoomId(user.id, fid) : null;
+  if (typingRoomId === roomId) return;
+
+  if (typingChannel) {
+    try { await db.removeChannel(typingChannel); } catch {}
+    typingChannel = null;
+    typingRoomId = null;
+  }
+  setTypingText("");
+  if (!roomId) return;
+
+  typingRoomId = roomId;
+  typingChannel = db
+    .channel(roomId, { config: { broadcast: { self: false } } })
+    .on("broadcast", { event: "typing" }, ({ payload }) => {
+      if (!payload || String(payload.user_id) === String(user.id)) return;
+      if (String(payload.to_id) !== String(user.id)) return;
+      const who = payload.name || "Friend";
+      const vid = payload.is_typing ? (payload.typing_video || "") : "";
+      setTypingText(payload.is_typing ? `${who} is typing...` : "", vid);
+      clearTimeout(typingClearTimer);
+      if (payload.is_typing) {
+        typingClearTimer = setTimeout(() => setTypingText(""), 2400);
+      }
+    })
+    .subscribe();
+}
+
+function sendTypingBroadcast(isTyping) {
+  const fid = $("chatFriendSelect")?.value;
+  if (!typingChannel || !user || !fid) return;
+  const now = Date.now();
+  if (isTyping && now - lastTypingSentAt < 900) return;
+  lastTypingSentAt = now;
+  const typingVideo = (isTyping && hasCreatorPro()) ? (data.typing_video_data || "") : "";
+  typingChannel.send({
+    type: "broadcast",
+    event: "typing",
+    payload: {
+      user_id: user.id,
+      to_id: fid,
+      name: data.name || user.email?.split("@")[0] || "Member",
+      is_typing: !!isTyping,
+      typing_video: typingVideo
+    }
+  });
+}
+
+function handleChatTyping() {
+  const hasText = !!($("chatText")?.value || "").trim();
+  sendTypingBroadcast(hasText);
+}
+
 async function renderChatThread() {
   const fid = $("chatFriendSelect")?.value, box = $("chatThread"); if (!box || !user) return;
+  await setupTypingChannel(fid);
   if (!fid) return (box.innerHTML = `<p class="muted">Select a friend</p>`);
   const myId = String(user.id), targetId = String(fid);
   const { data: rows, error } = await db.from("direct_messages").select("*").order("created_at", { ascending: true }).limit(200);
@@ -882,7 +968,10 @@ async function sendChat() {
     res = await db.from("direct_messages").insert(basePayload);
   }
   if (res.error) return alert("Send failed: " + res.error.message);
-  $("chatText").value = ""; $("chatMediaFile").value = ""; $("chatMediaName").textContent = "No file"; await renderChatThread();
+  $("chatText").value = ""; $("chatMediaFile").value = ""; $("chatMediaName").textContent = "No file";
+  sendTypingBroadcast(false);
+  setTypingText("");
+  await renderChatThread();
 }
 
 function getReadNotifIds() { try { return new Set(JSON.parse(localStorage.getItem(NOTIF_READ_KEY + (user?.id || "x")) || "[]")); } catch { return new Set(); } }
@@ -930,14 +1019,71 @@ function startNotifWatcher() { refreshNotifications(); clearInterval(notifPollTi
 function syncFileName(i, l) { const f = $(i)?.files?.[0]; if ($(l)) $(l).textContent = f ? f.name : "No file"; }
 function onAvatarPicked() { const f = $("avatarFile")?.files?.[0]; $("avatarFileName").textContent = f ? f.name : "No file chosen"; if (!f) return; const r = new FileReader(); r.onload = () => { data.avatar_data = r.result; renderProfilePreview(); }; r.readAsDataURL(f); }
 function onBannerPicked() { const f = $("bannerFile")?.files?.[0]; $("bannerFileName").textContent = f ? f.name : "No file chosen"; if (!f) return; const isVid = f.type.startsWith("video/"); if (isVid && !hasActivePro()) { alert("Video banner requires PRO."); $("bannerFile").value = ""; return page("premium"); } const r = new FileReader(); r.onload = () => { data.banner_data = r.result; data.banner_type = isVid ? "video" : "image"; renderProfilePreview(); }; r.readAsDataURL(f); }
+
+function validateVideoDuration(file, maxSec = 5) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const vid = document.createElement("video");
+    vid.preload = "metadata";
+    vid.onloadedmetadata = () => {
+      const dur = vid.duration;
+      URL.revokeObjectURL(url);
+      if (!Number.isFinite(dur) || dur <= 0) return reject(new Error("Cannot read video duration."));
+      if (dur > maxSec) return reject(new Error(`Video must be ${maxSec} seconds or shorter.`));
+      resolve(dur);
+    };
+    vid.onerror = () => { URL.revokeObjectURL(url); reject(new Error("Invalid video file.")); };
+    vid.src = url;
+  });
+}
+
+async function onTypingVideoPicked() {
+  const file = $("typingVideoFile")?.files?.[0];
+  const msg = $("typingVideoMsg");
+  if (!file) return;
+  if (!hasCreatorPro()) {
+    $("typingVideoFile").value = "";
+    if (msg) msg.textContent = "Creator PRO ($10/month) is required.";
+    return page("premium");
+  }
+  if (file.size > 2 * 1024 * 1024) {
+    $("typingVideoFile").value = "";
+    if (msg) msg.textContent = "Video too large (max 2MB).";
+    return;
+  }
+  try {
+    const dur = await validateVideoDuration(file, 5);
+    const dataUrl = await new Promise((resolve, reject) => {
+      const r = new FileReader();
+      r.onload = () => resolve(r.result);
+      r.onerror = reject;
+      r.readAsDataURL(file);
+    });
+    data.typing_video_data = dataUrl;
+    $("typingVideoName").textContent = `${file.name} (${dur.toFixed(1)}s)`;
+    if (msg) msg.textContent = "Ready — tap Save Profile to sync.";
+  } catch (err) {
+    $("typingVideoFile").value = "";
+    if (msg) msg.textContent = err.message;
+  }
+}
+
 function renderProfilePreview() {
   const box = $("profileLivePreviewCard"); if (!box) return;
   const name = ($("displayName")?.value ?? data.name) || user?.email?.split("@")[0] || "Member", status = ($("customStatusInput")?.value ?? data.custom_status) || "Ready to build", bio = ($("bio")?.value ?? data.bio) || "Serious about making money online.";
   const banner = data.banner_type === "video" ? `<video src="${data.banner_data}" autoplay muted loop playsinline></video>` : (data.banner_data ? `<img src="${data.banner_data}" alt="Banner">` : "");
   const avatar = data.avatar_data ? `<img class="profile-avatar" src="${data.avatar_data}" alt="Avatar">` : `<div class="profile-avatar placeholder">${esc((name[0]||"M").toUpperCase())}</div>`;
-  box.innerHTML = `<div class="profile-showcase-card"><div class="profile-banner-box">${banner}</div><div class="profile-card-body"><div class="profile-card-top-row">${avatar}<span class="profile-status-pill">${esc(status)}</span></div><h3>${esc(name)} <span class="rank-chip">${hasActivePro() ? "PRO" : "Member"}</span></h3><p class="muted" style="margin-top:6px">${esc(bio)}</p><div class="interest-pills">${(data.survey?.interests || []).map(i => `<span>${esc(i)}</span>`).join("")}</div></div></div>`;
+  box.innerHTML = `<div class="profile-showcase-card"><div class="profile-banner-box">${banner}</div><div class="profile-card-body"><div class="profile-card-top-row">${avatar}<span class="profile-status-pill">${esc(status)}</span></div><h3>${esc(name)} <span class="rank-chip">${hasCreatorPro() ? "CREATOR PRO" : (hasActivePro() ? "PRO" : "Member")}</span></h3><p class="muted" style="margin-top:6px">${esc(bio)}</p><div class="interest-pills">${(data.survey?.interests || []).map(i => `<span>${esc(i)}</span>`).join("")}</div></div></div>`;
 }
-function renderProfile() { if ($("displayName")) $("displayName").value = data.name || ""; if ($("customStatusInput")) $("customStatusInput").value = data.custom_status || ""; if ($("bio")) $("bio").value = data.bio || ""; const s = data.survey || {}; if ($("profileSurveyBox")) $("profileSurveyBox").innerHTML = `Age: <b>${esc(s.age||"—")}</b> · Parent support: <b>${esc(s.family||"—")}</b> · Rate: <b>${getsUnder18NoSupportYearly() ? "$1/year" : "$1/month"}</b> · Interests: <b>${esc((s.interests||[]).join(", ")||"—")}</b>`; renderProfilePreview(); }
+function renderProfile() {
+  if ($("displayName")) $("displayName").value = data.name || "";
+  if ($("customStatusInput")) $("customStatusInput").value = data.custom_status || "";
+  if ($("bio")) $("bio").value = data.bio || "";
+  if ($("typingVideoName")) $("typingVideoName").textContent = data.typing_video_data ? "Custom typing video set (≤ 5s)" : "No video";
+  const s = data.survey || {};
+  if ($("profileSurveyBox")) $("profileSurveyBox").innerHTML = `Age: <b>${esc(s.age||"—")}</b> · Parent support: <b>${esc(s.family||"—")}</b> · Rate: <b>${getsUnder18NoSupportYearly() ? "$1/year" : "$1/month"}</b> · Interests: <b>${esc((s.interests||[]).join(", ")||"—")}</b>`;
+  renderProfilePreview();
+}
 async function saveProfile() { data.name = ($("displayName")?.value || "").trim(); data.custom_status = ($("customStatusInput")?.value || "").trim(); data.bio = ($("bio")?.value || "").trim(); await saveUserData(); renderProfilePreview(); if ($("profileMsg")) $("profileMsg").textContent = "Profile saved."; }
 
 const readWins = () => { try { return JSON.parse(localStorage.getItem(WINS_KEY) || "[]"); } catch { return []; } };
@@ -964,7 +1110,11 @@ function showAppLocked() { data.access_locked = true; showApp(); page("home"); }
 async function afterLogin() { await loadUserData(); if (!data.survey_done) showSurvey(); else showApp(); }
 async function signUp() { const { error } = await db.auth.signUp({ email: $("email").value.trim(), password: $("password").value }); $("authMsg").textContent = error ? error.message : "Account created. Log in now."; }
 async function signIn() { const { data: res, error } = await db.auth.signInWithPassword({ email: $("email").value.trim(), password: $("password").value }); if (error) return ($("authMsg").textContent = error.message); user = res.user; await afterLogin(); }
-async function signOut() { clearInterval(chatPollTimer); clearInterval(notifPollTimer); await db.auth.signOut(); user = null; showAuth(); }
+async function signOut() {
+  clearInterval(chatPollTimer); clearInterval(notifPollTimer);
+  if (typingChannel) { try { await db.removeChannel(typingChannel); } catch {} typingChannel = null; typingRoomId = null; }
+  await db.auth.signOut(); user = null; showAuth();
+}
 
 (async function init() { const { data: { session } } = await db.auth.getSession(); if (session?.user) { user = session.user; await afterLogin(); } else showAuth(); })();
 </script>
