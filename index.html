@@ -14,103 +14,42 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root {
-  --bg: #050505;
-  --panel: #0e0e11;
-  --line: #2b2b33;
-  --muted: #b4b4bd;
-  --white: #f7f7f9;
-  --accent: #d4af37;
-  --accent-2: #f5e6a8;
-  --glow: rgba(212, 175, 55, 0.34);
+  --bg: #050505; --panel: #0e0e11; --line: #2b2b33; --muted: #b4b4bd; --white: #f7f7f9;
+  --accent: #d4af37; --accent-2: #f5e6a8; --glow: rgba(212, 175, 55, 0.34);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --font: "Instrument Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --display: "Plus Jakarta Sans", "Instrument Sans", sans-serif;
-  --fs: 15px;
+  --display: "Plus Jakarta Sans", "Instrument Sans", sans-serif; --fs: 15px;
 }
 html[data-theme="gold"] { --accent: #d4af37; --accent-2: #f5e6a8; --glow: rgba(212, 175, 55, 0.36); }
 html[data-theme="platinum"] { --accent: #e8e8ea; --accent-2: #ffffff; --glow: rgba(255,255,255,0.22); --line: #3a3a42; }
 html[data-theme="emerald"] { --accent: #34d399; --accent-2: #a7f3d0; --glow: rgba(52, 211, 153, 0.32); }
 html[data-theme="crimson"] { --accent: #fb7185; --accent-2: #fecdd3; --glow: rgba(251, 113, 133, 0.28); }
 html[data-theme="cyber"] { --accent: #22d3ee; --accent-2: #a5f3fc; --glow: rgba(34, 211, 238, 0.32); }
-html[data-fs="sm"] { --fs: 14px; }
-html[data-fs="md"] { --fs: 15px; }
-html[data-fs="lg"] { --fs: 17px; }
-html[data-fs="xl"] { --fs: 19px; }
+html[data-fs="sm"] { --fs: 14px; } html[data-fs="md"] { --fs: 15px; } html[data-fs="lg"] { --fs: 17px; } html[data-fs="xl"] { --fs: 19px; }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; }
-html, body {
-  background: var(--bg);
-  color: var(--white);
-  font: var(--fs)/1.6 var(--font);
-  min-height: 100%;
-  width: 100%;
-  overflow-x: hidden;
-  -webkit-font-smoothing: antialiased;
-}
+html, body { background: var(--bg); color: var(--white); font: var(--fs)/1.6 var(--font); min-height: 100%; width: 100%; overflow-x: hidden; -webkit-font-smoothing: antialiased; }
 button, input, select, textarea { font: inherit; color: inherit; }
 .hidden { display: none !important; }
 
-.ambient {
-  position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
-  background:
-    radial-gradient(ellipse 90% 55% at 50% -15%, var(--glow), transparent 55%),
-    radial-gradient(ellipse 40% 30% at 10% 85%, var(--glow), transparent 45%),
-    #050505;
-}
-.ambient-grid {
-  position: absolute; inset: 0;
-  background-image:
-    linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
-  background-size: 52px 52px;
-  mask-image: radial-gradient(ellipse at center, black 15%, transparent 72%);
-}
+.ambient { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; background: radial-gradient(ellipse 90% 55% at 50% -15%, var(--glow), transparent 55%), radial-gradient(ellipse 40% 30% at 10% 85%, var(--glow), transparent 45%), #050505; }
+.ambient-grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px); background-size: 52px 52px; mask-image: radial-gradient(ellipse at center, black 15%, transparent 72%); }
 
-.wrap {
-  position: relative; z-index: 1;
-  width: 100%;
-  max-width: 1360px;
-  margin: 0 auto;
-  padding: 14px 14px 92px;
-}
-@media (min-width: 960px) {
-  .wrap { padding: 28px 36px 56px; }
-}
+.wrap { position: relative; z-index: 1; width: 100%; max-width: 1360px; margin: 0 auto; padding: 14px 14px 92px; }
+@media (min-width: 960px) { .wrap { padding: 28px 36px 56px; } }
 
-.auth-screen, .survey-screen {
-  min-height: 100vh; display: flex; align-items: center; justify-content: center;
-  padding: 20px 14px; position: relative; z-index: 2;
-}
-.auth-card, .survey-card {
-  width: 100%; max-width: 420px;
-  background: rgba(14,14,17,0.94); border: 1px solid var(--line); border-radius: 20px;
-  padding: 28px 22px; text-align: center; backdrop-filter: blur(12px);
-  box-shadow: 0 20px 60px rgba(0,0,0,0.48);
-}
+.auth-screen, .survey-screen { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px 14px; position: relative; z-index: 2; }
+.auth-card, .survey-card { width: 100%; max-width: 420px; background: rgba(14,14,17,0.94); border: 1px solid var(--line); border-radius: 20px; padding: 28px 22px; text-align: center; backdrop-filter: blur(12px); box-shadow: 0 20px 60px rgba(0,0,0,0.48); }
 .survey-card { max-width: 540px; text-align: left; }
-.logo-mark {
-  width: 62px; height: 62px; margin: 0 auto 14px;
-  background: #08080a; color: var(--accent-2); border: 1.5px solid var(--accent);
-  border-radius: 16px; display: flex; align-items: center; justify-content: center;
-  font-family: var(--display); font-weight: 800; font-size: 21px;
-}
+.logo-mark { width: 62px; height: 62px; margin: 0 auto 14px; background: #08080a; color: var(--accent-2); border: 1.5px solid var(--accent); border-radius: 16px; display: flex; align-items: center; justify-content: center; font-family: var(--display); font-weight: 800; font-size: 21px; }
 .auth-card h1, .survey-card h2, .page-title h1, .hero h2, .brand span:last-child { font-family: var(--display); }
 .auth-card h1 { font-size: 26px; font-weight: 800; margin-bottom: 4px; }
 .auth-card .tag { color: var(--muted); font-size: 11px; letter-spacing: 2.2px; text-transform: uppercase; margin-bottom: 16px; font-weight: 600; }
-.auth-card input, .survey-card input, .panel input, .panel textarea, .panel select {
-  width: 100%; background: #09090b; border: 1px solid #32323b; border-radius: 11px;
-  padding: 11px 13px; margin: 6px 0; outline: none;
-}
+.auth-card input, .survey-card input, .panel input, .panel textarea, .panel select { width: 100%; background: #09090b; border: 1px solid #32323b; border-radius: 11px; padding: 11px 13px; margin: 6px 0; outline: none; }
 .auth-card input:focus, .panel input:focus, .panel textarea:focus, .panel select:focus { border-color: var(--accent); }
 
-.btn {
-  display: inline-flex; align-items: center; justify-content: center; width: 100%;
-  padding: 11px 15px; border: 0; border-radius: 11px;
-  background: linear-gradient(135deg, var(--accent-2), var(--accent)); color: #09090b;
-  font-family: var(--display); font-weight: 700; cursor: pointer; margin-top: 8px;
-  transition: transform .18s var(--ease), opacity .18s;
-}
+.btn { display: inline-flex; align-items: center; justify-content: center; width: 100%; padding: 11px 15px; border: 0; border-radius: 11px; background: linear-gradient(135deg, var(--accent-2), var(--accent)); color: #09090b; font-family: var(--display); font-weight: 700; cursor: pointer; margin-top: 8px; transition: transform .18s var(--ease), opacity .18s; }
 .btn:hover:not(:disabled) { transform: translateY(-1px); }
 .btn:disabled { opacity: 0.55; cursor: not-allowed; }
 .btn.secondary { background: #121216; color: var(--white); border: 1px solid var(--line); }
@@ -123,99 +62,50 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .q { margin-bottom: 14px; }
 .q label { display: block; font-weight: 700; font-size: 13.5px; margin-bottom: 8px; }
 .q .opts { display: flex; flex-wrap: wrap; gap: 8px; }
-.chip {
-  border: 1px solid #32323b; background: #0d0d10; color: #e2e2e8; border-radius: 999px;
-  padding: 8px 13px; cursor: pointer; font-size: 13px; font-weight: 600;
-}
+.chip { border: 1px solid #32323b; background: #0d0d10; color: #e2e2e8; border-radius: 999px; padding: 8px 13px; cursor: pointer; font-size: 13px; font-weight: 600; }
 .chip.active { background: var(--accent); color: #09090b; border-color: var(--accent); }
 
-.topbar {
-  display: flex; align-items: center; justify-content: space-between;
-  gap: 10px; margin-bottom: 14px; width: 100%;
-}
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; width: 100%; }
 .brand { display: flex; align-items: center; gap: 9px; font-family: var(--display); font-weight: 800; font-size: 16px; }
-.brand .mark {
-  width: 34px; height: 34px; border-radius: 10px; background: #08080a; color: var(--accent-2);
-  border: 1px solid var(--accent); display: flex; align-items: center; justify-content: center;
-  font-size: 12px; font-weight: 800;
-}
-@media (min-width: 960px) {
-  .brand { font-size: 19px; }
-  .brand .mark { width: 40px; height: 40px; font-size: 13px; }
-}
+.brand .mark { width: 34px; height: 34px; border-radius: 10px; background: #08080a; color: var(--accent-2); border: 1px solid var(--accent); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; }
+@media (min-width: 960px) { .brand { font-size: 19px; } .brand .mark { width: 40px; height: 40px; font-size: 13px; } }
 
 .side-nav { display: none; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
-.side-nav button {
-  background: #121216; border: 1px solid #2b2b33; color: #d4d4dc;
-  border-radius: 999px; padding: 9px 15px; font-weight: 700; cursor: pointer; font-size: 13.5px;
-}
+.side-nav button { background: #121216; border: 1px solid #2b2b33; color: #d4d4dc; border-radius: 999px; padding: 9px 15px; font-weight: 700; cursor: pointer; font-size: 13.5px; }
 .side-nav button.active { background: var(--accent); color: #09090b; border-color: var(--accent); }
 @media (min-width: 960px) { .side-nav { display: flex; } }
 
-.bottom-nav {
-  position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
-  background: rgba(8,8,11,0.96); border-top: 1px solid #24242c; backdrop-filter: blur(14px);
-  display: grid; grid-template-columns: repeat(5, 1fr);
-  padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
-}
-.bottom-nav button {
-  background: transparent; border: 0; color: #8c8c96; font-size: 10px; font-weight: 700;
-  display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 5px 2px; cursor: pointer;
-}
+.bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; background: rgba(8,8,11,0.96); border-top: 1px solid #24242c; backdrop-filter: blur(14px); display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); }
+.bottom-nav button { background: transparent; border: 0; color: #8c8c96; font-size: 10px; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 5px 2px; cursor: pointer; }
 .bottom-nav button.active { color: var(--accent-2); }
 .bottom-nav svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 1.8; }
 @media (min-width: 960px) { .bottom-nav { display: none; } }
 
 .page { display: none; width: 100%; }
 .page.active { display: block; width: 100%; }
-.page-title { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.page-title { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
 .page-title h1 { font-size: 22px; font-weight: 800; }
 @media (min-width: 960px) { .page-title h1 { font-size: 28px; } }
 
-.hero {
-  border: 1px solid var(--line); border-radius: 18px; padding: 20px 16px;
-  background: linear-gradient(145deg, rgba(212,175,55,0.09), transparent 50%), rgba(14,14,17,0.94);
-  margin-bottom: 14px; width: 100%;
-}
+.hero { border: 1px solid var(--line); border-radius: 18px; padding: 20px 16px; background: linear-gradient(145deg, rgba(212,175,55,0.09), transparent 50%), rgba(14,14,17,0.94); margin-bottom: 14px; width: 100%; }
 @media (min-width: 960px) { .hero { padding: 34px 30px; border-radius: 22px; margin-bottom: 18px; } }
 .hero h2 { font-family: var(--display); font-size: clamp(22px, 4.2vw, 38px); font-weight: 800; line-height: 1.15; margin-bottom: 8px; }
 .hero p { color: var(--muted); max-width: 680px; font-size: 14px; }
 
-.panel {
-  width: 100%;
-  background: rgba(14,14,17,0.92); border: 1px solid var(--line);
-  border-radius: 16px; padding: 15px; margin-bottom: 12px;
-}
+.panel { width: 100%; background: rgba(14,14,17,0.92); border: 1px solid var(--line); border-radius: 16px; padding: 15px; margin-bottom: 12px; }
 @media (min-width: 960px) { .panel { border-radius: 18px; padding: 20px; margin-bottom: 16px; } }
 .panel h3 { font-family: var(--display); font-size: 15.5px; font-weight: 800; margin-bottom: 8px; }
 
-/* Fix lỗi Friends bị co 1 cột nhỏ trên mobile */
-.grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
-  width: 100%;
-}
+.grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; width: 100%; }
 @media (min-width: 960px) {
   .grid { gap: 16px; }
   .grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
-.friends-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
-  width: 100%;
-}
-@media (min-width: 960px) {
-  .friends-layout { grid-template-columns: 380px minmax(0, 1fr); gap: 16px; align-items: start; }
-}
+.friends-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; width: 100%; }
+@media (min-width: 960px) { .friends-layout { grid-template-columns: 380px minmax(0, 1fr); gap: 16px; align-items: start; } }
 
-.path-card, .media-card {
-  width: 100%;
-  background: #0b0b0e; border: 1px solid #282830; border-radius: 14px; padding: 15px; cursor: pointer;
-  transition: border-color .2s, transform .2s;
-}
+.path-card, .media-card { width: 100%; background: #0b0b0e; border: 1px solid #282830; border-radius: 14px; padding: 15px; cursor: pointer; transition: border-color .2s, transform .2s; }
 .path-card:hover, .media-card:hover { border-color: var(--accent); transform: translateY(-2px); }
 .path-card .kicker { font-size: 10.5px; letter-spacing: 1.4px; color: var(--muted); text-transform: uppercase; margin-bottom: 5px; font-weight: 700; }
 .path-card h4, .media-card h4 { font-family: var(--display); font-size: 16px; font-weight: 700; margin-bottom: 5px; }
@@ -229,15 +119,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .stat .v { font-family: var(--display); font-size: 20px; font-weight: 800; margin-top: 2px; }
 .empty { text-align: center; color: var(--muted); padding: 24px 12px; }
 
-.pro-badge {
-  display: inline-block; font-size: 10px; font-weight: 800; letter-spacing: 0.8px;
-  border: 1px solid var(--accent); color: var(--accent-2); border-radius: 999px;
-  padding: 2px 7px; margin-left: 5px; vertical-align: middle;
-}
-.rank-chip {
-  display: inline-flex; align-items: center; border: 1px solid var(--accent); color: var(--accent-2);
-  border-radius: 999px; padding: 3px 10px; font-size: 11px; font-weight: 700;
-}
+.pro-badge { display: inline-block; font-size: 10px; font-weight: 800; letter-spacing: 0.8px; border: 1px solid var(--accent); color: var(--accent-2); border-radius: 999px; padding: 2px 7px; margin-left: 5px; vertical-align: middle; }
+.rank-chip { display: inline-flex; align-items: center; border: 1px solid var(--accent); color: var(--accent-2); border-radius: 999px; padding: 3px 10px; font-size: 11px; font-weight: 700; }
 
 .profile-showcase-card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; margin-bottom: 12px; }
 .profile-banner-box { height: 135px; background: linear-gradient(135deg, #1a1710 0%, #09090b 55%, var(--glow)); overflow: hidden; }
@@ -260,11 +143,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .chat-list, .friend-list { display: flex; flex-direction: column; gap: 8px; width: 100%; }
 .friend-row, .chat-msg { background: #0b0b0e; border: 1px solid #282830; border-radius: 13px; padding: 11px 12px; width: 100%; }
 .friend-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; position: relative; }
-.friend-menu {
-  position: absolute; right: 10px; top: 50px; background: #141419; border: 1px solid var(--accent);
-  border-radius: 11px; padding: 6px; z-index: 25; display: flex; flex-direction: column; gap: 4px; min-width: 126px;
-  box-shadow: 0 12px 30px rgba(0,0,0,0.55);
-}
+.friend-menu { position: absolute; right: 10px; top: 50px; background: #141419; border: 1px solid var(--accent); border-radius: 11px; padding: 6px; z-index: 25; display: flex; flex-direction: column; gap: 4px; min-width: 126px; box-shadow: 0 12px 30px rgba(0,0,0,0.55); }
 .chat-thread { max-height: 360px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; padding: 2px; width: 100%; }
 .chat-msg.mine { border-color: var(--accent); background: #14120d; }
 .chat-msg .meta { font-size: 11px; color: var(--muted); margin-bottom: 3px; }
@@ -273,13 +152,11 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 .lesson-block { background: #0b0b0e; border: 1px solid #282830; border-radius: 14px; padding: 16px; margin-bottom: 12px; }
 .lesson-block h4 { font-family: var(--display); font-size: 15.5px; font-weight: 800; margin-bottom: 8px; color: var(--accent-2); }
-.lesson-block p, .lesson-block li { font-size: 13.5px; color: #dcdce4; line-height: 1.6; }
-.lesson-block ul { padding-left: 18px; margin-top: 6px; }
-.lesson-illus {
-  width: 100%; border-radius: 12px; border: 1px solid rgba(212,175,55,0.35); background: #0f0e0a;
-  padding: 12px; margin: 10px 0 6px; overflow: hidden;
-}
+.lesson-block p, .lesson-block li { font-size: 13.5px; color: #dcdce4; line-height: 1.65; }
+.lesson-block ul, .lesson-block ol { padding-left: 18px; margin-top: 6px; }
+.lesson-illus { width: 100%; border-radius: 12px; border: 1px solid rgba(212,175,55,0.35); background: #0f0e0a; padding: 12px; margin: 10px 0 6px; overflow: hidden; }
 .lesson-illus svg { width: 100%; height: auto; display: block; }
+.example-box { background: #14120c; border-left: 3px solid var(--accent); border-radius: 10px; padding: 12px 14px; margin-top: 10px; font-size: 13px; color: #f3eed8; }
 
 .theme-grid, .fs-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
 @media (min-width: 600px) { .theme-grid { grid-template-columns: repeat(5, 1fr); } .fs-grid { grid-template-columns: repeat(4, 1fr); } }
@@ -394,7 +271,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
       <div id="ownerNoticeBanner" class="notice-banner hidden"></div>
       <div class="hero">
         <h2>Learn real ways to make money online.</h2>
-        <p>All 6 execution paths come with step-by-step practice, workflow diagrams, and required tools — unlocked with Learner PRO $1.</p>
+        <p>All 6 execution paths include UI click-guides, real examples, required tools, and 7-day checklists — unlocked with Learner PRO $1.</p>
       </div>
       <div class="stat-row">
         <div class="stat"><div class="l">Your status</div><div class="v" id="homeSerious">—</div></div>
@@ -523,7 +400,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
           <div class="lesson-block" style="margin:0">
             <h4>Learner PRO</h4>
             <p class="muted" style="font-size:13.5px">
-              • Unlock <b>ALL 6 Money Paths</b> with full guides &amp; visuals<br>
+              • Unlock <b>ALL 6 Money Paths</b> with UI click guides &amp; examples<br>
               • Video banner on profile<br>
               • Under 18 <b>without</b> parent support: <b>$1 / year</b><br>
               • Everyone else: <b>$1 / month</b>
@@ -633,125 +510,89 @@ const SUPABASE_URL = "https://jpusplueirbglxzjrldp.supabase.co";
 const SUPABASE_KEY = "sb_publishable_lpnwEbHtHKu14He5smdI-Q_CLdPrmot";
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const MEDIA_KEY = "mg_media_items_v1";
-const FRIENDS_KEY = "mg_friends_v1";
-const CHATS_KEY = "mg_chats_v1";
-const BLOCKED_KEY = "mg_blocked_v1";
-const WINS_KEY = "mg_wins_v1";
-const HELP_KEY = "mg_help_v1";
+const MEDIA_KEY = "mg_media_items_v1", FRIENDS_KEY = "mg_friends_v1", CHATS_KEY = "mg_chats_v1", BLOCKED_KEY = "mg_blocked_v1", WINS_KEY = "mg_wins_v1", HELP_KEY = "mg_help_v1";
 
 let user = null;
-let data = {
-  name: "", bio: "", custom_status: "", survey: null, survey_done: false,
-  access_locked: false, ui_theme: "gold", ui_fs: "md",
-  pro_active: false, creator_pro: false, pro_until: null, pro_plan: null,
-  owner_note: "", starred_under18: false, avatar_data: "", banner_data: "", banner_type: "image"
-};
+let data = { name: "", bio: "", custom_status: "", survey: null, survey_done: false, access_locked: false, ui_theme: "gold", ui_fs: "md", pro_active: false, creator_pro: false, pro_until: null, pro_plan: null, owner_note: "", starred_under18: false, avatar_data: "", banner_data: "", banner_type: "image" };
 
-function flowSvg(steps) {
-  const boxes = steps.map((s, i) => {
-    const x = 14 + i * 168;
-    const arrow = i < steps.length - 1 ? `<path d="M${x+142} 50 L${x+164} 50" stroke="#d4af37" stroke-width="2.5" stroke-linecap="round"/><polygon points="${x+164},45 ${x+172},50 ${x+164},55" fill="#d4af37"/>` : "";
-    return `<rect x="${x}" y="22" width="142" height="56" rx="12" fill="#141310" stroke="#d4af37" stroke-width="1.5"/>
-      <text x="${x+71}" y="46" text-anchor="middle" fill="#f5e6a8" font-size="11.5" font-weight="800" font-family="Arial">${s[0]}</text>
-      <text x="${x+71}" y="64" text-anchor="middle" fill="#b4b4bd" font-size="10.5" font-family="Arial">${s[1]}</text>${arrow}`;
-  }).join("");
-  return `<svg viewBox="0 0 ${14 + steps.length * 168} 100" xmlns="http://www.w3.org/2000/svg">${boxes}</svg>`;
+// SVG mockup chỉ đúng chỗ bấm trên giao diện web
+function uiClickMock(headerTitle, buttonLabel, noteText) {
+  return `<svg viewBox="0 0 640 165" xmlns="http://www.w3.org/2000/svg">
+    <rect x="4" y="4" width="632" height="157" rx="14" fill="#09090d" stroke="#2f2e3a" stroke-width="1.5"/>
+    <rect x="4" y="4" width="632" height="34" rx="14" fill="#14131a"/>
+    <circle cx="24" cy="21" r="5" fill="#f87171"/><circle cx="40" cy="21" r="5" fill="#facc15"/><circle cx="56" cy="21" r="5" fill="#34d399"/>
+    <text x="82" y="25" fill="#f5e6a8" font-size="12" font-weight="700" font-family="Arial">${headerTitle}</text>
+    <rect x="24" y="56" width="330" height="16" rx="6" fill="#1b1a22"/>
+    <rect x="24" y="82" width="240" height="12" rx="5" fill="#15141b"/>
+    <rect x="24" y="104" width="290" height="12" rx="5" fill="#15141b"/>
+    <rect x="425" y="64" width="182" height="44" rx="10" fill="#d4af37"/>
+    <text x="516" y="91" text-anchor="middle" fill="#09090b" font-size="12.5" font-weight="800" font-family="Arial">CLICK: ${buttonLabel}</text>
+    <circle cx="598" cy="104" r="14" fill="none" stroke="#f5e6a8" stroke-width="2.5"/>
+    <circle cx="598" cy="104" r="5" fill="#f5e6a8"/>
+    <path d="M558 134 L586 116" stroke="#f5e6a8" stroke-width="2.2" stroke-linecap="round"/>
+    <text x="24" y="143" fill="#b4b4bd" font-size="11.5" font-family="Arial">👉 ${noteText}</text>
+  </svg>`;
 }
 
 const PATHS = [
   {
-    id: "fiverr",
-    title: "Fiverr / Freelance",
-    desc: "Sell skills. Start with one service people already pay for.",
-    how: "Khách hàng tìm người làm việc cụ thể (chỉnh video ngắn, thiết kế thumbnail, dịch thuật, viết caption). Bạn tạo 1 Gig rõ ràng, giao nhanh, nhận tiền sau khi đơn hoàn thành.",
-    needs: ["1 kỹ năng cơ bản (CapCut, Canva, AI Prompting, Edit PDF)", "Tài khoản Fiverr + 3 mẫu sản phẩm tự làm để làm portfolio", "Khả năng trả lời khách nhanh và giao đúng hẹn"],
-    steps: [
-      "Chọn đúng 1 dịch vụ dễ ra đơn đầu tiên (VD: Edit 3 video TikTok 60s giá $10).",
-      "Tạo ảnh bìa Gig sắc nét + mô tả ngắn gọn 3 gạch đầu dòng: Khách nhận được gì.",
-      "Gửi 5–10 mẫu demo miễn phí cho kênh nhỏ để xin review 5 sao đầu tiên.",
-      "Khi có 5 review tốt, nâng giá từ $10 lên $25–$50 và bán gói tháng."
-    ],
-    svg: flowSvg([["1. PICK SKILL","CapCut / Canva"],["2. BUILD GIG","Clear $10 offer"],["3. FIRST ORDER","Deliver fast"],["4. SCALE","Raise to $30+"]])
+    id: "fiverr", title: "Fiverr / Freelance", desc: "Sell skills. Start with one service people already pay for.",
+    how: "Khách vào Fiverr tìm người làm việc gấp (cắt video ngắn, làm thumbnail, dịch/viết). Bạn tạo 1 Gig rõ ràng, giao đúng hẹn, nền tảng giữ tiền rồi chuyển về cho bạn.",
+    clickMock: uiClickMock("Fiverr Seller Dashboard → Gigs", "Create a New Gig", "Vào tab Gigs → bấm nút xanh lá 'Create a New Gig', điền Scope & Pricing rồi Publish."),
+    needs: ["1 kỹ năng ngắn (CapCut, Canva, AI edit)", "3 ảnh/video mẫu tự làm (portfolio)", "Tài khoản Payoneer/PayPal hoặc ngân hàng nhận tiền"],
+    steps: ["Tạo 1 Gig: 'I will edit 3 TikTok/Reels with captions in 24h' ($15).", "Chèn ảnh bìa có chữ to + 3 gạch đầu dòng lợi ích.", "Gửi tin nhắn chào mời kèm 1 bản demo cắt sẵn cho 10 kênh nhỏ.", "Sau 5 đơn 5 sao, nâng giá gói cơ bản lên $25–$40."],
+    example: "Ví dụ thực tế: Khách đặt gói $20 → Fiverr phí 20% còn $16 (~400kđ). Nếu 1 ngày làm 2 đơn = $32/ngày, không cần chạy quảng cáo.",
+    mistakes: ["Tạo 5 dịch vụ lan man cùng lúc khiến khách không nhớ bạn giỏi gì.", "Giao trễ deadline hoặc hứa quá sức rồi hủy đơn."]
   },
   {
-    id: "dropshipping",
-    title: "Dropshipping",
-    desc: "Sell products without holding inventory. Focus on offers and traffic.",
-    how: "Bạn không nhập hàng về nhà. Bạn đăng sản phẩm có giá $29 lên web, khi khách mua bạn mới đặt từ nhà cung cấp (CJ/AliExpress) giá $9 và nhập địa chỉ khách. Lợi nhuận = chênh lệch sau trừ quảng cáo.",
-    needs: ["Tìm 1 sản phẩm giải quyết vấn đề rõ ràng, dễ quay video demo", "Tài khoản nhà cung cấp uy tín giao nhanh (7–12 ngày)", "Video ngắn TikTok/Reels test nhu cầu miễn phí trước khi chạy ads"],
-    steps: [
-      "Lướt TikTok/Meta Ad Library tìm sản phẩm có nhiều bình luận hỏi mua.",
-      "Kiểm tra giá vốn + phí ship ≤ 35% giá bán để đảm bảo biên lợi nhuận.",
-      "Quay/dựng 3 video ngắn kiểu 'vấn đề → giải pháp' mỗi ngày trong 14 ngày.",
-      "Khi có đơn tự nhiên đầu tiên, mới tối ưu landing page và scale quảng cáo."
-    ],
-    svg: flowSvg([["1. FIND PRODUCT","Solve 1 pain"],["2. VIDEO TRAFFIC","TikTok / Reels"],["3. CUSTOMER BUYS","Pay you $29"],["4. SUPPLIER SHIPS","Cost $9"]])
+    id: "dropshipping", title: "Dropshipping", desc: "Sell products without holding inventory. Focus on offers and traffic.",
+    how: "Bạn bán sản phẩm trên web/kênh của mình nhưng không ôm hàng. Khi khách thanh toán, bạn mới đặt từ nhà cung cấp (CJ/AliExpress) gửi thẳng tới địa chỉ khách.",
+    clickMock: uiClickMock("Supplier / Sourcing App → Product List", "Import to Store", "Chọn sản phẩm có kho gần khách → bấm 'Import to Store' → chỉnh giá bán & bật đồng bộ đơn."),
+    needs: ["1 sản phẩm giải quyết vấn đề rõ (dễ quay video 5s)", "Nhà cung cấp có thời gian ship 7–12 ngày + tracking", "Vốn test nhỏ (từ $30–$100) + tài khoản quảng cáo/video"],
+    steps: ["Tìm 1 món đồ có bình luận hỏi mua trên TikTok/Meta Ads.", "Tính biên lợi nhuận: Giá bán phải ≥ 2.5x–3x (giá vốn + ship).", "Quay 3 video ngắn mỗi ngày: 2s đầu lỗi/nỗi đau → demo → CTA.", "Có đơn đều mới tăng ngân sách, lỗ 3 ngày liên tiếp thì tắt test."],
+    example: "Ví dụ thực tế: Đèn LED kẹp bàn giá vốn $6 + ship $3 = $9. Bán $29 → lãi gộp $20/đơn. Nếu CPA ads là $11 → lãi ròng $9/đơn.",
+    mistakes: ["Bán đồ dễ vỡ hoặc ship 30 ngày khiến tỷ lệ hoàn/khiếu nại cao.", "Chưa có video thuyết phục đã đổ tiền chạy ads."]
   },
   {
-    id: "shopify",
-    title: "Shopify Store",
-    desc: "Build a storefront, product pages, and checkout flow.",
-    how: "Shopify là 'cửa hàng riêng' của bạn trên internet. Khác với sàn thương mại, bạn tự sở hữu dữ liệu khách hàng, tự thiết kế trang sản phẩm uy tín và tăng giá trị đơn hàng bằng upsell.",
-    needs: ["Tên miền ngắn gọn, dễ nhớ (.com)", "1 trang sản phẩm tối ưu mobile (ảnh thật, mô tả lợi ích, review)", "Cổng thanh toán (Stripe/PayPal) và chính sách đổi trả rõ ràng"],
-    steps: [
-      "Chọn theme sạch, tối đa 2 màu chủ đạo, tốc độ tải nhanh trên điện thoại.",
-      "Viết trang sản phẩm theo cấu trúc: Hook → 3 lợi ích → Ảnh thực tế → FAQ → Nút Buy.",
-      "Thêm ưu đãi Bundle (Mua 2 giảm 15%) để tăng giá trị trung bình mỗi đơn.",
-      "Cài email tự động nhắc giỏ hàng bỏ quên để thu hồi 10–15% doanh số."
-    ],
-    svg: flowSvg([["1. STORE SETUP","Clean theme"],["2. PRODUCT PAGE","Benefits + FAQ"],["3. CHECKOUT","Upsell bundle"],["4. RETAIN","Email follow-up"]])
+    id: "shopify", title: "Shopify Store", desc: "Build a storefront, product pages, and checkout flow.",
+    how: "Shopify là cửa hàng riêng của bạn. Khác với sàn TMĐT, bạn tự làm trang bán hàng, gắn upsell tăng giá trị giỏ hàng và giữ danh sách khách để bán lại.",
+    clickMock: uiClickMock("Shopify Admin → Online Store → Themes", "Customize", "Vào Products → Add product → sau đó qua Themes bấm 'Customize' để sửa nút Buy & Checkout."),
+    needs: ["Tên miền .com ngắn gọn", "Trang sản phẩm có ảnh thật, bảng size/thông số, FAQ", "Cổng thanh toán (Stripe/PayPal/Shop Pay) + email nhắc giỏ hàng"],
+    steps: ["Dùng 1 theme gọn, tối đa 2 màu, kiểm tra tốc độ trên mobile.", "Viết trang sản phẩm: Hook → 3 lợi ích → Ảnh/GIF → Bảng so sánh → FAQ.", "Bật Bundle/Upsell (Mua 2 giảm 15%) để nâng AOV.", "Bật Abandoned Checkout email sau 1h và 24h."],
+    example: "Ví dụ thực tế: Khách mua 1 áo $25 (lãi $8). Nhờ ô 'Mua 2 giảm 15%', 30% khách lấy combo $42.5 → lãi tăng gần gấp đôi trên cùng 1 lượt click.",
+    mistakes: ["Nhét quá nhiều popup/banner làm rối nút thanh toán trên điện thoại.", "Thiếu chính sách đổi trả & liên hệ rõ ràng."]
   },
   {
-    id: "trading",
-    title: "Trading",
-    desc: "Learn risk, charts, and systems — not gambling.",
-    how: "Trading không phải đoán mò. Lợi nhuận đến từ xác suất thắng (Winrate) nhân với tỷ lệ lời/lỗ (R:R), cộng với kỷ luật cắt lỗ trước khi vào lệnh để không bao giờ cháy tài khoản.",
-    needs: ["Tài khoản Demo để luyện tập ít nhất 30–60 ngày trước khi dùng tiền thật", "Biểu đồ TradingView + sổ nhật ký giao dịch (ghi lý do vào/ra lệnh)", "Quy tắc sắt: rủi ro tối đa 0.5–1% tài khoản cho mỗi lệnh"],
-    steps: [
-      "Học cấu trúc xu hướng (đỉnh/đáy cao dần hoặc thấp dần) trên khung H1/H4.",
-      "Xác định Stop Loss trước, sau đó mới tính khối lượng lệnh — cấm dùng đòn bẩy bừa.",
-      "Chỉ giao dịch 1 cặp tiền/tài sản và 1 mô hình duy nhất trong 30 lệnh đầu.",
-      "Tổng kết nhật ký mỗi cuối tuần để loại bỏ lỗi vào lệnh theo cảm xúc."
-    ],
-    svg: flowSvg([["1. TREND","H1/H4 structure"],["2. STOP LOSS","Risk 0.5–1%"],["3. EXECUTE","1 setup only"],["4. JOURNAL","Review weekly"]])
+    id: "trading", title: "Trading", desc: "Learn risk, charts, and systems — not gambling.",
+    how: "Trading kiếm tiền từ xác suất và quản trị rủi ro. Bạn chỉ vào lệnh khi đủ điều kiện trong kế hoạch, đặt Stop Loss trước, và cắt lỗ nhỏ để giữ vốn sống sót.",
+    clickMock: uiClickMock("TradingView / Broker → Order Panel", "Set SL & Buy", "Bật khung H1/H4 → kéo vùng cản → nhập Stop Loss trước → mới bấm Buy/Sell theo % rủi ro."),
+    needs: ["Tài khoản Demo luyện ít nhất 30–60 ngày", "Chart TradingView + bảng ghi nhật ký lệnh (Entry/SL/TP/Lý do)", "Quy tắc rủi ro 0.5–1% vốn mỗi lệnh"],
+    steps: ["Xác định xu hướng chính trên H4, chờ giá hồi về vùng hỗ trợ/kháng cự.", "Đo khoảng cách tới SL, tính lot sao cho thua lệnh này chỉ mất 1% vốn.", "Chọn điểm chốt lời tối thiểu 1:2 (R:R).", "Đóng chart khi chạm giới hạn lỗ ngày (ví dụ -2% dừng hẳn)."],
+    example: "Ví dụ thực tế: Vốn $500, rủi ro 1% = $5/lệnh. Thắng 4 lệnh 1:2 (+$40), thua 4 lệnh (-$20) → vẫn lời +$20 dù winrate chỉ 50%.",
+    mistakes: ["Dời SL xa hơn khi giá đi ngược chiều (gồng lỗ).", "Vào lệnh trả thù ngay sau khi vừa dính SL."]
   },
   {
-    id: "resell",
-    title: "Buy & Resell",
-    desc: "Source underpriced items and sell where demand is higher.",
-    how: "Mua món đồ đang bị định giá thấp (hàng thanh lý, đồ cũ còn mới, sneaker/phụ kiện công nghệ) rồi làm sạch, chụp ảnh đẹp, viết mô tả rõ ràng và bán lại với giá thị trường.",
-    needs: ["Vốn nhỏ khởi đầu ($20–$100 hoặc 500k–2tr VNĐ)", "Hiểu giá thị trường của 1 ngách hẹp (tai nghe, bàn phím, giày, đồng hồ)", "Nơi mua/bán địa phương (Facebook Marketplace, Chợ Tốt, nhóm cộng đồng)"],
-    steps: [
-      "Theo dõi giá bán thực tế của 10 món hàng cùng loại trong 3 ngày để nắm giá chuẩn.",
-      "Canh bài đăng cần bán gấp thấp hơn giá thị trường ít nhất 25–30%.",
-      "Kiểm tra kỹ ngoại hình, chụp lại ảnh đủ sáng trên nền gọn gàng.",
-      "Đăng bán lại đúng giá thị trường, quay vòng vốn nhanh để nhân số lượng."
-    ],
-    svg: flowSvg([["1. KNOW PRICE","Track 10 comps"],["2. BUY LOW","30% below mkt"],["3. CLEAN & PHOTO","Bright shots"],["4. FLIP FAST","Reinvest profit"]])
+    id: "resell", title: "Buy & Resell", desc: "Source underpriced items and sell where demand is higher.",
+    how: "Mua lại đồ đang bán rẻ hơn giá trị thật (người cần dọn nhà, thanh lý lô, đồ còn mới), làm sạch + chụp ảnh đẹp rồi đăng bán lại ở nơi có người mua sẵn.",
+    clickMock: uiClickMock("Marketplace → Create New Listing", "Publish Listing", "Chụp 4–6 ảnh đủ sáng → ghi rõ tình trạng & giá fix nhẹ → bấm 'Publish Listing'."),
+    needs: ["Vốn xoay vòng nhỏ (500k–2tr VNĐ hoặc $30–$100)", "Nắm giá bán thực tế của 1 ngách (tai nghe, bàn phím, giày, đồng hồ)", "Dụng cụ vệ sinh cơ bản + hộp/túi đóng gói"],
+    steps: ["Xem 15 tin đăng cùng món, lọc ra mức giá người mua thật sự chốt.", "Trả giá hoặc săn tin thanh lý thấp hơn giá thị trường ≥ 25–30%.", "Test chức năng kỹ, lau sạch, chụp ảnh nền sáng rõ nét.", "Đăng bán lại, trả lời nhanh, quay vòng vốn thay vì om hàng lâu."],
+    example: "Ví dụ thực tế: Mua 1 bàn phím cơ cũ còn tốt giá 650k, vệ sinh + thay keycap gọn, bán lại 1.050k → lời 400k sau 2 ngày.",
+    mistakes: ["Ham rẻ mua đồ lỗi main/pin khó sửa.", "Chụp ảnh mờ, thiếu góc nên bị ép giá sâu."]
   },
   {
-    id: "content",
-    title: "Content → Offers",
-    desc: "Build attention, then sell a product or service.",
-    how: "Thay vì trả tiền mua quảng cáo, bạn tạo nội dung hữu ích (video ngắn, bài chia sẻ) để thu hút đúng nhóm người có nhu cầu, rồi dẫn họ về 1 offer (khóa học, dịch vụ, affiliate, sản phẩm số).",
-    needs: ["1 chủ đề chính giải quyết đúng 1 nỗi đau (fitness, học tập, kiếm tiền, edit)", "Điện thoại quay/chỉnh video cơ bản (CapCut)", "1 trang đích hoặc link bio đơn giản để thu khách/chốt đơn"],
-    steps: [
-      "Đăng đều 1 video ngắn mỗi ngày trong 30 ngày xoay quanh 1 chủ đề duy nhất.",
-      "Mở đầu 2 giây đầu bằng câu Hook chạm đúng vấn đề người xem đang gặp.",
-      "Cuối mỗi video có 1 lời kêu gọi hành động (CTA) rõ ràng: 'Nhắn tin/Vào bio nhận hướng dẫn'.",
-      "Chuyển người quan tâm thành khách hàng qua dịch vụ, sản phẩm số hoặc link affiliate."
-    ],
-    svg: flowSvg([["1. HOOK","First 2 seconds"],["2. VALUE","Solve 1 issue"],["3. TRUST","Post 30 days"],["4. OFFER","Convert viewers"]])
+    id: "content", title: "Content → Offers", desc: "Build attention, then sell a product or service.",
+    how: "Dùng video ngắn/bài viết giải quyết đúng 1 bài toán để kéo người xem về kênh của bạn, sau đó chuyển đổi thành dịch vụ, affiliate, khóa học hoặc sản phẩm số.",
+    clickMock: uiClickMock("Profile Edit → Bio Link / CTA", "Save Link", "Gắn 1 link Offer vào Bio → trong video nói rõ CTA ('Gõ từ khóa / bấm link ở Bio') rồi đăng."),
+    needs: ["1 chủ đề cố định (fitness, edit, học tập, kiếm tiền)", "App quay/dựng đơn giản (CapCut) + ánh sáng tự nhiên", "1 Offer cụ thể (checklist, coaching, affiliate, course)"],
+    steps: ["Lên 30 ý tưởng theo 3 dạng: Lỗi phổ biến, So sánh, Case study ngắn.", "2 giây đầu dùng Hook cụ thể, bỏ lời chào dài dòng.", "Cuối clip chỉ đưa 1 hành động duy nhất (1 CTA).", "Trả lời bình luận bằng video/DM để chốt khách đầu tiên."],
+    example: "Ví dụ thực tế: Video 25s chỉ ra 3 lỗi CV hay bị loại → 12.000 view → 45 người bấm Bio → 4 người mua gói sửa CV $15 = $60.",
+    mistakes: ["Đổi chủ đề liên tục khiến thuật toán không biết đẩy video cho ai.", "Có view nhưng không gắn Offer rõ ràng để thu tiền."]
   }
 ];
 
 const ALLOWED_COURSE_TAGS = ["trading", "dropshipping", "shopify", "fiverr", "resell", "content"];
-const TAG_LABELS = {
-  trading: "Trading", dropshipping: "Dropshipping", shopify: "Shopify",
-  fiverr: "Fiverr / Freelance", resell: "Buy & Resell", content: "Content → Offers"
-};
-
+const TAG_LABELS = { trading: "Trading", dropshipping: "Dropshipping", shopify: "Shopify", fiverr: "Fiverr / Freelance", resell: "Buy & Resell", content: "Content → Offers" };
 const surveyState = { age: "", family: "", warrior: "", interests: [], refused: false };
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -760,102 +601,42 @@ const isSurveyUnder18 = () => surveyState.age === "under16" || surveyState.age =
 const isUserUnder18 = () => ["under16", "16-17"].includes(data.survey?.age || "");
 const getsUnder18NoSupportYearly = () => isUserUnder18() && data.survey?.family === "no";
 
-function showStep(id) {
-  document.querySelectorAll(".survey-step").forEach(s => s.classList.add("hidden"));
-  $(id)?.classList.remove("hidden");
-  if ($("surveyMsg")) $("surveyMsg").textContent = "";
-}
-function pickChip(groupId, btn) {
-  document.querySelectorAll(`#${groupId} .chip`).forEach(b => b.classList.remove("active"));
-  btn.classList.add("active");
-  const map = { qAge: "age", qFamily: "family", qWarrior: "warrior" };
-  if (map[groupId]) surveyState[map[groupId]] = btn.dataset.v;
-}
+function showStep(id) { document.querySelectorAll(".survey-step").forEach(s => s.classList.add("hidden")); $(id)?.classList.remove("hidden"); if ($("surveyMsg")) $("surveyMsg").textContent = ""; }
+function pickChip(groupId, btn) { document.querySelectorAll(`#${groupId} .chip`).forEach(b => b.classList.remove("active")); btn.classList.add("active"); const map = { qAge: "age", qFamily: "family", qWarrior: "warrior" }; if (map[groupId]) surveyState[map[groupId]] = btn.dataset.v; }
 function pickAge(btn) { pickChip("qAge", btn); }
-function toggleInterest(btn) {
-  const v = btn.dataset.v;
-  btn.classList.toggle("active");
-  surveyState.interests = btn.classList.contains("active")
-    ? [...new Set([...surveyState.interests, v])]
-    : surveyState.interests.filter(x => x !== v);
-}
-function goFromAge() {
-  if (!surveyState.age) return ($("surveyMsg").textContent = "Please select your age.");
-  showStep(isSurveyUnder18() ? "stepParents" : "stepInterests");
-}
-function goFromParents() {
-  if (!surveyState.family) return ($("surveyMsg").textContent = "Please answer about family support.");
-  showStep(surveyState.family === "yes" ? "stepInterests" : "stepWarrior");
-}
-function goFromWarrior() {
-  if (!surveyState.warrior) return ($("surveyMsg").textContent = "Please choose Yes or No.");
-  showStep(surveyState.warrior === "yes" ? "stepStory" : "stepExit");
-}
+function toggleInterest(btn) { const v = btn.dataset.v; btn.classList.toggle("active"); surveyState.interests = btn.classList.contains("active") ? [...new Set([...surveyState.interests, v])] : surveyState.interests.filter(x => x !== v); }
+function goFromAge() { if (!surveyState.age) return ($("surveyMsg").textContent = "Please select your age."); showStep(isSurveyUnder18() ? "stepParents" : "stepInterests"); }
+function goFromParents() { if (!surveyState.family) return ($("surveyMsg").textContent = "Please answer about family support."); showStep(surveyState.family === "yes" ? "stepInterests" : "stepWarrior"); }
+function goFromWarrior() { if (!surveyState.warrior) return ($("surveyMsg").textContent = "Please choose Yes or No."); showStep(surveyState.warrior === "yes" ? "stepStory" : "stepExit"); }
 function goFromStory() { showStep("stepInterests"); }
 
-async function finishRefused() {
-  data.survey = { age: surveyState.age, family: surveyState.family, warrior: "no", interests: [], refused: true };
-  data.survey_done = true; data.access_locked = true;
-  await saveUserData(); showAppLocked();
-}
+async function finishRefused() { data.survey = { age: surveyState.age, family: surveyState.family, warrior: "no", interests: [], refused: true }; data.survey_done = true; data.access_locked = true; await saveUserData(); showAppLocked(); }
 async function finishSurveySuccess() {
   if (!surveyState.interests.length) return ($("surveyMsg").textContent = "Pick at least one money path.");
   const under18 = isSurveyUnder18();
-  data.survey = {
-    age: surveyState.age,
-    family: surveyState.family || (under18 ? "" : "n/a"),
-    warrior: surveyState.warrior || "n/a",
-    interests: [...surveyState.interests],
-    refused: false
-  };
+  data.survey = { age: surveyState.age, family: surveyState.family || (under18 ? "" : "n/a"), warrior: surveyState.warrior || "n/a", interests: [...surveyState.interests], refused: false };
   data.survey_done = true; data.access_locked = false;
   if (under18 && data.survey.family === "no") data.starred_under18 = true;
-  await saveUserData();
-  await syncSubscriptionToSupabase();
-  showApp();
+  await saveUserData(); await syncSubscriptionToSupabase(); showApp();
 }
 
 function page(id) {
   if (data.access_locked && id !== "home") { alert("Access is locked."); id = "home"; }
-  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
-  $(id)?.classList.add("active");
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active")); $(id)?.classList.add("active");
   document.querySelectorAll("[data-nav]").forEach(b => b.classList.toggle("active", b.dataset.nav === id));
-  if (id === "media") renderMedia();
-  if (id === "profile") renderProfile();
-  if (id === "home" || id === "paths") renderPaths();
-  if (id === "settings") renderSettings();
-  if (id === "friends") renderFriendsPage();
-  if (id === "wins") renderWins();
-  if (id === "help") renderHelp();
-  if (id === "premium") renderPremiumBox();
+  if (id === "media") renderMedia(); if (id === "profile") renderProfile(); if (id === "home" || id === "paths") renderPaths();
+  if (id === "settings") renderSettings(); if (id === "friends") renderFriendsPage(); if (id === "wins") renderWins();
+  if (id === "help") renderHelp(); if (id === "premium") renderPremiumBox();
 }
 
-function renderOwnerNotice() {
-  const el = $("ownerNoticeBanner");
-  if (!el) return;
-  if (data.owner_note) { el.classList.remove("hidden"); el.textContent = "Admin notice: " + data.owner_note; }
-  else el.classList.add("hidden");
-}
-
-function isProUnexpired() {
-  if (data.pro_until && new Date(data.pro_until).getTime() < Date.now()) {
-    data.pro_active = false; data.creator_pro = false; return false;
-  }
-  return !!(data.pro_active || data.creator_pro);
-}
+function renderOwnerNotice() { const el = $("ownerNoticeBanner"); if (!el) return; if (data.owner_note) { el.classList.remove("hidden"); el.textContent = "Admin notice: " + data.owner_note; } else el.classList.add("hidden"); }
+function isProUnexpired() { if (data.pro_until && new Date(data.pro_until).getTime() < Date.now()) { data.pro_active = false; data.creator_pro = false; return false; } return !!(data.pro_active || data.creator_pro); }
 const hasActivePro = () => isProUnexpired();
 const hasCreatorPro = () => isProUnexpired() && !!data.creator_pro;
 
 function renderPaths() {
-  const pro = hasActivePro();
-  const rate = getsUnder18NoSupportYearly() ? "$1/yr" : "$1/mo";
-  const cardHtml = p => `
-    <div class="path-card" onclick="openPath('${p.id}')">
-      <div class="kicker">PRO Path</div>
-      <h4>${esc(p.title)}<span class="pro-badge">PRO</span></h4>
-      <p>${esc(p.desc)}</p>
-      <span class="soon">${pro ? "Open full guide →" : `Unlock with PRO ${rate}`}</span>
-    </div>`;
+  const pro = hasActivePro(), rate = getsUnder18NoSupportYearly() ? "$1/yr" : "$1/mo";
+  const cardHtml = p => `<div class="path-card" onclick="openPath('${p.id}')"><div class="kicker">PRO Path</div><h4>${esc(p.title)}<span class="pro-badge">PRO</span></h4><p>${esc(p.desc)}</p><span class="soon">${pro ? "Open full guide →" : `Unlock with PRO ${rate}`}</span></div>`;
   if ($("pathsGrid")) $("pathsGrid").innerHTML = PATHS.map(cardHtml).join("");
   if ($("homePathPreview")) $("homePathPreview").innerHTML = PATHS.map(cardHtml).join("");
   if ($("homePathCount")) $("homePathCount").textContent = String(PATHS.length);
@@ -864,384 +645,136 @@ function renderPaths() {
 }
 
 function openPath(pathId) {
-  const p = PATHS.find(x => x.id === pathId);
-  if (!p) return;
+  const p = PATHS.find(x => x.id === pathId); if (!p) return;
   $("pathDetailTitle").textContent = p.title;
   if (!hasActivePro()) {
     const rate = getsUnder18NoSupportYearly() ? "$1 / year (under 18, no parent support)" : "$1 / month";
-    $("pathDetailBody").innerHTML = `
-      <div class="panel" style="text-align:center;padding:30px 20px">
-        <span class="rank-chip" style="margin-bottom:12px">LOCKED · LEARNER PRO</span>
-        <h3 style="font-size:20px;margin:8px 0">${esc(p.title)}</h3>
-        <p class="muted" style="max-width:520px;margin:0 auto 14px">
-          You need <b>Learner PRO (${rate})</b> to unlock the full step-by-step guide, workflow diagram, required tools, and execution playbook.
-        </p>
-        <div class="lesson-illus" style="max-width:620px;margin:0 auto 16px;opacity:0.65">${p.svg}</div>
-        <button class="btn" style="max-width:280px" onclick="page('premium')">Unlock all 6 paths — ${getsUnder18NoSupportYearly() ? "$1/year" : "$1/month"}</button>
-      </div>`;
+    $("pathDetailBody").innerHTML = `<div class="panel" style="text-align:center;padding:28px 18px"><span class="rank-chip" style="margin-bottom:10px">LOCKED · LEARNER PRO</span><h3 style="font-size:20px;margin:8px 0">${esc(p.title)}</h3><p class="muted" style="max-width:540px;margin:0 auto 14px">Cần <b>Learner PRO (${rate})</b> để mở sơ đồ chỉ chỗ ấn, ví dụ chốt tiền và checklist thực hành.</p><div class="lesson-illus" style="max-width:660px;margin:0 auto 16px;opacity:0.75">${p.clickMock}</div><button class="btn" style="max-width:300px" onclick="page('premium')">Unlock all 6 paths — ${getsUnder18NoSupportYearly() ? "$1/year" : "$1/month"}</button></div>`;
   } else {
     $("pathDetailBody").innerHTML = `
-      <div class="panel">
-        <h3>${esc(p.title)} — How it works</h3>
-        <p class="muted">${esc(p.how)}</p>
-        <div class="lesson-illus">${p.svg}</div>
-      </div>
+      <div class="panel"><h3>${esc(p.title)} — Cách hoạt động &amp; chỗ ấn trên web</h3><p class="muted">${esc(p.how)}</p><div class="lesson-illus">${p.clickMock}</div><div class="example-box">${esc(p.example)}</div></div>
       <div class="grid cols-2">
-        <div class="lesson-block" style="margin:0">
-          <h4>What you need first</h4>
-          <ul>${p.needs.map(n => `<li>${esc(n)}</li>`).join("")}</ul>
-        </div>
-        <div class="lesson-block" style="margin:0">
-          <h4>Step-by-step to earn</h4>
-          <ul>${p.steps.map(s => `<li>${esc(s)}</li>`).join("")}</ul>
-        </div>
-      </div>`;
+        <div class="lesson-block" style="margin:0"><h4>Cần chuẩn bị gì</h4><ul>${p.needs.map(n => `<li>${esc(n)}</li>`).join("")}</ul></div>
+        <div class="lesson-block" style="margin:0"><h4>Các bước thực hành kiếm tiền</h4><ol>${p.steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol></div>
+      </div>
+      <div class="panel" style="margin-top:12px"><h3>Lỗi thường gặp cần tránh</h3><ul>${p.mistakes.map(m => `<li class="muted" style="margin-left:18px;font-size:13.5px">${esc(m)}</li>`).join("")}</ul></div>`;
   }
   page("pathDetail");
 }
 
 function renderPremiumBox() {
-  const yearlyEligible = getsUnder18NoSupportYearly();
-  const box = $("premiumPriceBox");
-  if (box) {
-    box.innerHTML = yearlyEligible
-      ? `<h4>Your eligible rate</h4><p class="muted" style="font-size:13.5px">Under 18 without parent support: <b>$1 / year</b> (Learner PRO) · Creator PRO: <b>$10 / month</b></p>`
-      : `<h4>Your eligible rate</h4><p class="muted" style="font-size:13.5px">Standard Learner PRO: <b>$1 / month</b> · Creator PRO: <b>$10 / month</b><br><span style="font-size:12px">($1 / year is strictly for under-18 members without parent support.)</span></p>`;
-  }
+  const yearlyEligible = getsUnder18NoSupportYearly(), box = $("premiumPriceBox");
+  if (box) box.innerHTML = yearlyEligible ? `<h4>Your eligible rate</h4><p class="muted" style="font-size:13.5px">Under 18 without parent support: <b>$1 / year</b> (Learner PRO) · Creator PRO: <b>$10 / month</b></p>` : `<h4>Your eligible rate</h4><p class="muted" style="font-size:13.5px">Standard Learner PRO: <b>$1 / month</b> · Creator PRO: <b>$10 / month</b><br><span style="font-size:12px">($1 / year is strictly for under-18 members without parent support.)</span></p>`;
   const active = isProUnexpired();
-  if ($("premiumBuyBtn")) {
-    $("premiumBuyBtn").disabled = active && !!data.pro_active;
-    $("premiumBuyBtn").textContent = active && data.pro_active
-      ? "Learner PRO Active"
-      : (yearlyEligible ? "Get Learner PRO — $1 / year" : "Get Learner PRO — $1 / month");
-  }
-  if ($("premiumCreatorBtn")) {
-    $("premiumCreatorBtn").disabled = active && !!data.creator_pro;
-    $("premiumCreatorBtn").textContent = active && data.creator_pro ? "Creator PRO Active" : "Get Creator PRO — $10 / month";
-  }
-  if ($("premiumMsg")) {
-    const plans = [data.pro_active ? "Learner PRO" : "", data.creator_pro ? "Creator PRO $10/mo" : ""].filter(Boolean);
-    $("premiumMsg").textContent = plans.length
-      ? `${plans.join(" + ")}${data.pro_until ? " · until " + new Date(data.pro_until).toLocaleDateString() : ""}`
-      : "You are on Free.";
-  }
+  if ($("premiumBuyBtn")) { $("premiumBuyBtn").disabled = active && !!data.pro_active; $("premiumBuyBtn").textContent = active && data.pro_active ? "Learner PRO Active" : (yearlyEligible ? "Get Learner PRO — $1 / year" : "Get Learner PRO — $1 / month"); }
+  if ($("premiumCreatorBtn")) { $("premiumCreatorBtn").disabled = active && !!data.creator_pro; $("premiumCreatorBtn").textContent = active && data.creator_pro ? "Creator PRO Active" : "Get Creator PRO — $10 / month"; }
+  if ($("premiumMsg")) { const plans = [data.pro_active ? "Learner PRO" : "", data.creator_pro ? "Creator PRO $10/mo" : ""].filter(Boolean); $("premiumMsg").textContent = plans.length ? `${plans.join(" + ")}${data.pro_until ? " · until " + new Date(data.pro_until).toLocaleDateString() : ""}` : "You are on Free."; }
 }
 
 async function activatePremiumDemo(plan) {
   const until = new Date();
-  if (plan === "creator") {
-    until.setMonth(until.getMonth() + 1);
-    data.creator_pro = true; data.pro_active = true; data.pro_plan = "creator_10_mo";
-  } else {
-    if (getsUnder18NoSupportYearly()) {
-      until.setFullYear(until.getFullYear() + 1);
-      data.pro_plan = "under18_no_support_1y";
-      data.starred_under18 = true;
-    } else {
-      until.setMonth(until.getMonth() + 1);
-      data.pro_plan = "learner_1_mo";
-    }
-    data.pro_active = true;
-  }
+  if (plan === "creator") { until.setMonth(until.getMonth() + 1); data.creator_pro = true; data.pro_active = true; data.pro_plan = "creator_10_mo"; }
+  else { if (getsUnder18NoSupportYearly()) { until.setFullYear(until.getFullYear() + 1); data.pro_plan = "under18_no_support_1y"; data.starred_under18 = true; } else { until.setMonth(until.getMonth() + 1); data.pro_plan = "learner_1_mo"; } data.pro_active = true; }
   data.pro_until = until.toISOString();
-  await saveUserData();
-  await syncSubscriptionToSupabase();
-  renderPremiumBox();
-  renderPaths();
+  await saveUserData(); await syncSubscriptionToSupabase(); renderPremiumBox(); renderPaths();
 }
 
 async function syncSubscriptionToSupabase() {
   if (!user) return;
-  try {
-    await db.from("pro_subscriptions").upsert({
-      user_id: user.id,
-      email: user.email,
-      plan: data.pro_plan || "free",
-      status: isProUnexpired() ? "active" : "free",
-      under_18: isUserUnder18(),
-      starred: !!data.starred_under18,
-      expires_at: data.pro_until,
-      updated_at: new Date().toISOString()
-    }, { onConflict: "user_id" });
-  } catch (e) { console.warn(e); }
+  try { await db.from("pro_subscriptions").upsert({ user_id: user.id, email: user.email, plan: data.pro_plan || "free", status: isProUnexpired() ? "active" : "free", under_18: isUserUnder18(), starred: !!data.starred_under18, expires_at: data.pro_until, updated_at: new Date().toISOString() }, { onConflict: "user_id" }); } catch (e) { console.warn(e); }
 }
 
 function readLocalMedia() { try { return JSON.parse(localStorage.getItem(MEDIA_KEY) || "[]"); } catch { return []; } }
 function writeLocalMedia(v) { localStorage.setItem(MEDIA_KEY, JSON.stringify(v || [])); }
 function renderMedia() {
-  const list = readLocalMedia();
-  if ($("mediaCount")) $("mediaCount").textContent = list.length + " items";
-  if (!$("mediaList")) return;
-  $("mediaList").innerHTML = list.length ? list.map((item, idx) => `
-    <div class="media-card">
-      <h4>${esc(item.title)} <span class="pro-badge">COURSE</span></h4>
-      <div class="media-meta">Tag: <b>${esc(item.category_label)}</b> · ${esc(item.author)} · ${esc(item.price)}</div>
-      <p class="muted" style="font-size:12.5px;margin:6px 0">${esc(item.summary || "")}</p>
-      <div style="display:flex;gap:8px">
-        <button class="btn" style="margin:0" onclick="window.open('${esc(item.link)}','_blank','noopener')">Open</button>
-        ${item.author_id === user?.id ? `<button class="btn secondary" style="margin:0" onclick="deleteMedia(${idx})">Delete</button>` : ""}
-      </div>
-    </div>`).join("") : `<div class="empty">No courses yet.</div>`;
+  const list = readLocalMedia(); if ($("mediaCount")) $("mediaCount").textContent = list.length + " items"; if (!$("mediaList")) return;
+  $("mediaList").innerHTML = list.length ? list.map((item, idx) => `<div class="media-card"><h4>${esc(item.title)} <span class="pro-badge">COURSE</span></h4><div class="media-meta">Tag: <b>${esc(item.category_label)}</b> · ${esc(item.author)} · ${esc(item.price)}</div><p class="muted" style="font-size:12.5px;margin:6px 0">${esc(item.summary || "")}</p><div style="display:flex;gap:8px"><button class="btn" style="margin:0" onclick="window.open('${esc(item.link)}','_blank','noopener')">Open</button>${item.author_id === user?.id ? `<button class="btn secondary" style="margin:0" onclick="deleteMedia(${idx})">Delete</button>` : ""}</div></div>`).join("") : `<div class="empty">No courses yet.</div>`;
 }
 function publishMedia() {
   if (!hasCreatorPro()) { alert("Creator PRO ($10/month) required to publish courses."); return page("premium"); }
-  const title = ($("mediaTitle")?.value || "").trim();
-  const category = ($("mediaCategory")?.value || "").trim().toLowerCase();
-  const link = ($("mediaLink")?.value || "").trim();
-  const price = ($("mediaPrice")?.value || "").trim() || "Free";
-  const summary = ($("mediaSummary")?.value || "").trim();
-  if (!title || !link || !ALLOWED_COURSE_TAGS.includes(category) || !summary) {
-    return ($("mediaPublishMsg").textContent = "Fill title, valid tag, link, and summary.");
-  }
-  const keywordMap = {
-    trading: ["trad", "forex", "chart", "risk", "lever", "candle"],
-    dropshipping: ["dropship", "supplier", "order", "product", "ads"],
-    shopify: ["shopify", "store", "checkout"],
-    fiverr: ["fiverr", "freelance", "gig", "client"],
-    resell: ["resell", "flip", "buy", "sell", "source"],
-    content: ["content", "video", "tiktok", "audience", "offer"]
-  };
-  const blob = (title + " " + summary).toLowerCase();
-  if (!keywordMap[category].some(k => blob.includes(k))) {
-    return ($("mediaPublishMsg").textContent = "Tag mismatch: content must match " + TAG_LABELS[category]);
-  }
-  const list = readLocalMedia();
-  list.unshift({ id: "m_" + Date.now(), title, category, category_label: TAG_LABELS[category], link, price, summary, author: data.name || user?.email?.split("@")[0] || "Member", author_id: user?.id || null });
-  writeLocalMedia(list);
-  $("mediaTitle").value = $("mediaLink").value = $("mediaPrice").value = $("mediaSummary").value = "";
-  $("mediaCategory").value = "";
-  $("mediaPublishMsg").textContent = "Published under " + TAG_LABELS[category];
-  renderMedia();
+  const title = ($("mediaTitle")?.value || "").trim(), category = ($("mediaCategory")?.value || "").trim().toLowerCase(), link = ($("mediaLink")?.value || "").trim(), price = ($("mediaPrice")?.value || "").trim() || "Free", summary = ($("mediaSummary")?.value || "").trim();
+  if (!title || !link || !ALLOWED_COURSE_TAGS.includes(category) || !summary) return ($("mediaPublishMsg").textContent = "Fill title, valid tag, link, and summary.");
+  const keywordMap = { trading: ["trad", "forex", "chart", "risk", "lever", "candle"], dropshipping: ["dropship", "supplier", "order", "product", "ads"], shopify: ["shopify", "store", "checkout"], fiverr: ["fiverr", "freelance", "gig", "client"], resell: ["resell", "flip", "buy", "sell", "source"], content: ["content", "video", "tiktok", "audience", "offer"] };
+  if (!keywordMap[category].some(k => (title + " " + summary).toLowerCase().includes(k))) return ($("mediaPublishMsg").textContent = "Tag mismatch: content must match " + TAG_LABELS[category]);
+  const list = readLocalMedia(); list.unshift({ id: "m_" + Date.now(), title, category, category_label: TAG_LABELS[category], link, price, summary, author: data.name || user?.email?.split("@")[0] || "Member", author_id: user?.id || null });
+  writeLocalMedia(list); $("mediaTitle").value = $("mediaLink").value = $("mediaPrice").value = $("mediaSummary").value = ""; $("mediaCategory").value = "";
+  $("mediaPublishMsg").textContent = "Published under " + TAG_LABELS[category]; renderMedia();
 }
 function deleteMedia(idx) { const list = readLocalMedia(); list.splice(idx, 1); writeLocalMedia(list); renderMedia(); }
 
-function readFriends() {
-  try {
-    const raw = JSON.parse(localStorage.getItem(FRIENDS_KEY + "_" + (user?.id || "x")) || "[]");
-    return raw.filter(f => (f.email || "").toLowerCase() !== "alex@demo.com");
-  } catch { return []; }
-}
+function readFriends() { try { return (JSON.parse(localStorage.getItem(FRIENDS_KEY + "_" + (user?.id || "x")) || "[]")).filter(f => (f.email || "").toLowerCase() !== "alex@demo.com"); } catch { return []; } }
 const writeFriends = v => localStorage.setItem(FRIENDS_KEY + "_" + (user?.id || "x"), JSON.stringify(v || []));
 const readBlocked = () => { try { return JSON.parse(localStorage.getItem(BLOCKED_KEY + "_" + (user?.id || "x")) || "[]"); } catch { return []; } };
 const writeBlocked = v => localStorage.setItem(BLOCKED_KEY + "_" + (user?.id || "x"), JSON.stringify(v || []));
 const readChats = () => { try { return JSON.parse(localStorage.getItem(CHATS_KEY + "_" + (user?.id || "x")) || "{}"); } catch { return {}; } };
 const writeChats = v => localStorage.setItem(CHATS_KEY + "_" + (user?.id || "x"), JSON.stringify(v || {}));
 
-function renderFriendSearch() {
-  const q = ($("friendSearchInput")?.value || "").trim().toLowerCase();
-  const box = $("friendSearchResults");
-  if (!box) return;
-  if (!q) return (box.innerHTML = `<p class="muted" style="font-size:13px">Search by name or email to add real friends.</p>`);
-  const exists = readFriends().some(f => (f.email || "").toLowerCase() === q || (f.name || "").toLowerCase() === q);
-  box.innerHTML = `<div class="friend-row"><div><b>${esc(q)}</b></div>${exists ? `<span class="muted">Added</span>` : `<button class="btn" style="width:auto;margin:0;padding:8px 12px" onclick="addFriend('u_'+Date.now(),'${esc(q)}','${esc(q.includes('@')?q:'')}')">Add</button>`}</div>`;
-}
-function addFriend(id, name, email) {
-  const list = readFriends();
-  if (!list.some(f => f.id === id)) { list.push({ id, name, email }); writeFriends(list); }
-  renderFriendsPage();
-}
-function toggleFriendMenu(id) {
-  const el = $("fmenu_" + id);
-  document.querySelectorAll(".friend-menu").forEach(m => { if (m !== el) m.classList.add("hidden"); });
-  el?.classList.toggle("hidden");
-}
+function renderFriendSearch() { const q = ($("friendSearchInput")?.value || "").trim().toLowerCase(), box = $("friendSearchResults"); if (!box) return; if (!q) return (box.innerHTML = `<p class="muted" style="font-size:13px">Search by name or email to add real friends.</p>`); const exists = readFriends().some(f => (f.email || "").toLowerCase() === q || (f.name || "").toLowerCase() === q); box.innerHTML = `<div class="friend-row"><div><b>${esc(q)}</b></div>${exists ? `<span class="muted">Added</span>` : `<button class="btn" style="width:auto;margin:0;padding:8px 12px" onclick="addFriend('u_'+Date.now(),'${esc(q)}','${esc(q.includes('@')?q:'')}')">Add</button>`}</div>`; }
+function addFriend(id, name, email) { const list = readFriends(); if (!list.some(f => f.id === id)) { list.push({ id, name, email }); writeFriends(list); } renderFriendsPage(); }
+function toggleFriendMenu(id) { const el = $("fmenu_" + id); document.querySelectorAll(".friend-menu").forEach(m => { if (m !== el) m.classList.add("hidden"); }); el?.classList.toggle("hidden"); }
 function unfriend(id) { writeFriends(readFriends().filter(f => f.id !== id)); renderFriendsPage(); }
-function toggleBlock(id) {
-  let b = readBlocked();
-  b = b.includes(id) ? b.filter(x => x !== id) : [...b, id];
-  writeBlocked(b); renderFriendsPage();
-}
+function toggleBlock(id) { let b = readBlocked(); b = b.includes(id) ? b.filter(x => x !== id) : [...b, id]; writeBlocked(b); renderFriendsPage(); }
 function renderFriendsPage() {
-  renderFriendSearch();
-  const list = readFriends(), blocked = readBlocked();
-  if ($("friendsList")) {
-    $("friendsList").innerHTML = list.length ? list.map(f => {
-      const isB = blocked.includes(f.id);
-      return `<div class="friend-row">
-        <div><b>${esc(f.name)} ${isB ? '<span class="pro-badge">BLOCKED</span>' : ""}</b><div class="muted" style="font-size:12px">${esc(f.email || "")}</div></div>
-        <div style="display:flex;gap:6px">
-          <button class="btn secondary" style="width:auto;margin:0;padding:7px 11px;font-size:12.5px" ${isB ? "disabled" : ""} onclick="openChatWith('${esc(f.id)}')">Chat</button>
-          <button class="btn secondary" style="width:auto;margin:0;padding:7px 10px;font-size:12.5px" onclick="toggleFriendMenu('${esc(f.id)}')">...</button>
-        </div>
-        <div id="fmenu_${esc(f.id)}" class="friend-menu hidden">
-          <button class="btn secondary" style="margin:0;padding:6px 10px;font-size:12px" onclick="unfriend('${esc(f.id)}')">Unfriend</button>
-          <button class="btn secondary" style="margin:0;padding:6px 10px;font-size:12px" onclick="toggleBlock('${esc(f.id)}')">${isB ? "Unblock" : "Block"}</button>
-        </div>
-      </div>`;
-    }).join("") : `<p class="muted">No friends yet.</p>`;
-  }
-  const sel = $("chatFriendSelect");
-  if (sel) {
-    const avail = list.filter(f => !blocked.includes(f.id));
-    sel.innerHTML = avail.map(f => `<option value="${esc(f.id)}">${esc(f.name)}</option>`).join("") || `<option value="">No available friends</option>`;
-  }
+  renderFriendSearch(); const list = readFriends(), blocked = readBlocked();
+  if ($("friendsList")) $("friendsList").innerHTML = list.length ? list.map(f => { const isB = blocked.includes(f.id); return `<div class="friend-row"><div><b>${esc(f.name)} ${isB ? '<span class="pro-badge">BLOCKED</span>' : ""}</b><div class="muted" style="font-size:12px">${esc(f.email || "")}</div></div><div style="display:flex;gap:6px"><button class="btn secondary" style="width:auto;margin:0;padding:7px 11px;font-size:12.5px" ${isB ? "disabled" : ""} onclick="openChatWith('${esc(f.id)}')">Chat</button><button class="btn secondary" style="width:auto;margin:0;padding:7px 10px;font-size:12.5px" onclick="toggleFriendMenu('${esc(f.id)}')">...</button></div><div id="fmenu_${esc(f.id)}" class="friend-menu hidden"><button class="btn secondary" style="margin:0;padding:6px 10px;font-size:12px" onclick="unfriend('${esc(f.id)}')">Unfriend</button><button class="btn secondary" style="margin:0;padding:6px 10px;font-size:12px" onclick="toggleBlock('${esc(f.id)}')">${isB ? "Unblock" : "Block"}</button></div></div>`; }).join("") : `<p class="muted">No friends yet.</p>`;
+  const sel = $("chatFriendSelect"); if (sel) { const avail = list.filter(f => !blocked.includes(f.id)); sel.innerHTML = avail.map(f => `<option value="${esc(f.id)}">${esc(f.name)}</option>`).join("") || `<option value="">No available friends</option>`; }
   renderChatThread();
 }
 function openChatWith(id) { $("chatFriendSelect").value = id; page("friends"); renderChatThread(); }
-function purgeExpiredMedia(msgs) {
-  const now = Date.now();
-  return (msgs || []).map(m => (m.media && m.media_expires && new Date(m.media_expires).getTime() < now)
-    ? { ...m, media: null, media_type: null, media_expired: true } : m);
-}
+function purgeExpiredMedia(msgs) { const now = Date.now(); return (msgs || []).map(m => (m.media && m.media_expires && new Date(m.media_expires).getTime() < now) ? { ...m, media: null, media_type: null, media_expired: true } : m); }
 function renderChatThread() {
-  const fid = $("chatFriendSelect")?.value, box = $("chatThread");
-  if (!box) return;
-  if (!fid) return (box.innerHTML = `<p class="muted">Select a friend</p>`);
-  const chats = readChats();
-  const msgs = purgeExpiredMedia(chats[fid] || []);
-  chats[fid] = msgs; writeChats(chats);
-  box.innerHTML = msgs.length ? msgs.map(m => `
-    <div class="chat-msg ${m.mine ? "mine" : ""}">
-      <div class="meta">${m.mine ? "You" : "Friend"} · ${new Date(m.at).toLocaleString()}</div>
-      <div>${esc(m.text || "")}</div>
-      ${m.media && !m.media_expired ? (m.media_type === "video" ? `<video src="${m.media}" controls playsinline></video>` : `<img src="${m.media}" alt="media">`) : ""}
-      ${m.media_expired ? `<div class="ephemeral">Media expired (24h)</div>` : (m.media ? `<div class="ephemeral">Expires ${new Date(m.media_expires).toLocaleString()}</div>` : "")}
-    </div>`).join("") : `<p class="muted">No messages yet</p>`;
+  const fid = $("chatFriendSelect")?.value, box = $("chatThread"); if (!box) return; if (!fid) return (box.innerHTML = `<p class="muted">Select a friend</p>`);
+  const chats = readChats(), msgs = purgeExpiredMedia(chats[fid] || []); chats[fid] = msgs; writeChats(chats);
+  box.innerHTML = msgs.length ? msgs.map(m => `<div class="chat-msg ${m.mine ? "mine" : ""}"><div class="meta">${m.mine ? "You" : "Friend"} · ${new Date(m.at).toLocaleString()}</div><div>${esc(m.text || "")}</div>${m.media && !m.media_expired ? (m.media_type === "video" ? `<video src="${m.media}" controls playsinline></video>` : `<img src="${m.media}" alt="media">`) : ""}${m.media_expired ? `<div class="ephemeral">Media expired (24h)</div>` : (m.media ? `<div class="ephemeral">Expires ${new Date(m.media_expires).toLocaleString()}</div>` : "")}</div>`).join("") : `<p class="muted">No messages yet</p>`;
   box.scrollTop = box.scrollHeight;
 }
 function sendChat() {
-  const fid = $("chatFriendSelect")?.value;
-  if (!fid || readBlocked().includes(fid)) return;
-  const textMsg = ($("chatText")?.value || "").trim();
-  const file = $("chatMediaFile")?.files?.[0];
-  if (!textMsg && !file) return;
-  const push = (media, mediaType) => {
-    const chats = readChats();
-    chats[fid] = chats[fid] || [];
-    chats[fid].push({
-      mine: true, text: textMsg, at: new Date().toISOString(),
-      media: media || null, media_type: mediaType || null,
-      media_expires: media ? new Date(Date.now() + 86400000).toISOString() : null
-    });
-    writeChats(chats);
-    $("chatText").value = ""; $("chatMediaFile").value = ""; $("chatMediaName").textContent = "No file";
-    renderChatThread();
-  };
-  if (file) {
-    const r = new FileReader();
-    r.onload = () => push(r.result, file.type.startsWith("video/") ? "video" : "image");
-    r.readAsDataURL(file);
-  } else push(null, null);
+  const fid = $("chatFriendSelect")?.value; if (!fid || readBlocked().includes(fid)) return;
+  const textMsg = ($("chatText")?.value || "").trim(), file = $("chatMediaFile")?.files?.[0]; if (!textMsg && !file) return;
+  const push = (media, mediaType) => { const chats = readChats(); chats[fid] = chats[fid] || []; chats[fid].push({ mine: true, text: textMsg, at: new Date().toISOString(), media: media || null, media_type: mediaType || null, media_expires: media ? new Date(Date.now() + 86400000).toISOString() : null }); writeChats(chats); $("chatText").value = ""; $("chatMediaFile").value = ""; $("chatMediaName").textContent = "No file"; renderChatThread(); };
+  if (file) { const r = new FileReader(); r.onload = () => push(r.result, file.type.startsWith("video/") ? "video" : "image"); r.readAsDataURL(file); } else push(null, null);
 }
 
 function syncFileName(i, l) { const f = $(i)?.files?.[0]; if ($(l)) $(l).textContent = f ? f.name : "No file"; }
-function onAvatarPicked() {
-  const f = $("avatarFile")?.files?.[0]; $("avatarFileName").textContent = f ? f.name : "No file chosen";
-  if (!f) return;
-  const r = new FileReader(); r.onload = () => { data.avatar_data = r.result; renderProfilePreview(); }; r.readAsDataURL(f);
-}
-function onBannerPicked() {
-  const f = $("bannerFile")?.files?.[0]; $("bannerFileName").textContent = f ? f.name : "No file chosen";
-  if (!f) return;
-  const isVid = f.type.startsWith("video/");
-  if (isVid && !hasActivePro()) { alert("Video banner requires PRO."); $("bannerFile").value = ""; return page("premium"); }
-  const r = new FileReader(); r.onload = () => { data.banner_data = r.result; data.banner_type = isVid ? "video" : "image"; renderProfilePreview(); }; r.readAsDataURL(f);
-}
+function onAvatarPicked() { const f = $("avatarFile")?.files?.[0]; $("avatarFileName").textContent = f ? f.name : "No file chosen"; if (!f) return; const r = new FileReader(); r.onload = () => { data.avatar_data = r.result; renderProfilePreview(); }; r.readAsDataURL(f); }
+function onBannerPicked() { const f = $("bannerFile")?.files?.[0]; $("bannerFileName").textContent = f ? f.name : "No file chosen"; if (!f) return; const isVid = f.type.startsWith("video/"); if (isVid && !hasActivePro()) { alert("Video banner requires PRO."); $("bannerFile").value = ""; return page("premium"); } const r = new FileReader(); r.onload = () => { data.banner_data = r.result; data.banner_type = isVid ? "video" : "image"; renderProfilePreview(); }; r.readAsDataURL(f); }
 function renderProfilePreview() {
   const box = $("profileLivePreviewCard"); if (!box) return;
-  const name = ($("displayName")?.value ?? data.name) || user?.email?.split("@")[0] || "Member";
-  const status = ($("customStatusInput")?.value ?? data.custom_status) || "Ready to build";
-  const bio = ($("bio")?.value ?? data.bio) || "Serious about making money online.";
+  const name = ($("displayName")?.value ?? data.name) || user?.email?.split("@")[0] || "Member", status = ($("customStatusInput")?.value ?? data.custom_status) || "Ready to build", bio = ($("bio")?.value ?? data.bio) || "Serious about making money online.";
   const banner = data.banner_type === "video" ? `<video src="${data.banner_data}" autoplay muted loop playsinline></video>` : (data.banner_data ? `<img src="${data.banner_data}" alt="Banner">` : "");
   const avatar = data.avatar_data ? `<img class="profile-avatar" src="${data.avatar_data}" alt="Avatar">` : `<div class="profile-avatar placeholder">${esc((name[0]||"M").toUpperCase())}</div>`;
-  const interests = (data.survey?.interests || []).map(i => `<span>${esc(i)}</span>`).join("");
-  box.innerHTML = `<div class="profile-showcase-card"><div class="profile-banner-box">${banner}</div><div class="profile-card-body"><div class="profile-card-top-row">${avatar}<span class="profile-status-pill">${esc(status)}</span></div><h3>${esc(name)} <span class="rank-chip">${hasActivePro() ? "PRO" : "Member"}</span></h3><p class="muted" style="margin-top:6px">${esc(bio)}</p><div class="interest-pills">${interests}</div></div></div>`;
+  box.innerHTML = `<div class="profile-showcase-card"><div class="profile-banner-box">${banner}</div><div class="profile-card-body"><div class="profile-card-top-row">${avatar}<span class="profile-status-pill">${esc(status)}</span></div><h3>${esc(name)} <span class="rank-chip">${hasActivePro() ? "PRO" : "Member"}</span></h3><p class="muted" style="margin-top:6px">${esc(bio)}</p><div class="interest-pills">${(data.survey?.interests || []).map(i => `<span>${esc(i)}</span>`).join("")}</div></div></div>`;
 }
-function renderProfile() {
-  if ($("displayName")) $("displayName").value = data.name || "";
-  if ($("customStatusInput")) $("customStatusInput").value = data.custom_status || "";
-  if ($("bio")) $("bio").value = data.bio || "";
-  const s = data.survey || {};
-  if ($("profileSurveyBox")) $("profileSurveyBox").innerHTML = `Age: <b>${esc(s.age||"—")}</b> · Parent support: <b>${esc(s.family||"—")}</b> · Rate: <b>${getsUnder18NoSupportYearly() ? "$1/year" : "$1/month"}</b> · Interests: <b>${esc((s.interests||[]).join(", ")||"—")}</b>`;
-  renderProfilePreview();
-}
-async function saveProfile() {
-  data.name = ($("displayName")?.value || "").trim();
-  data.custom_status = ($("customStatusInput")?.value || "").trim();
-  data.bio = ($("bio")?.value || "").trim();
-  await saveUserData(); renderProfilePreview();
-  if ($("profileMsg")) $("profileMsg").textContent = "Profile saved.";
-}
+function renderProfile() { if ($("displayName")) $("displayName").value = data.name || ""; if ($("customStatusInput")) $("customStatusInput").value = data.custom_status || ""; if ($("bio")) $("bio").value = data.bio || ""; const s = data.survey || {}; if ($("profileSurveyBox")) $("profileSurveyBox").innerHTML = `Age: <b>${esc(s.age||"—")}</b> · Parent support: <b>${esc(s.family||"—")}</b> · Rate: <b>${getsUnder18NoSupportYearly() ? "$1/year" : "$1/month"}</b> · Interests: <b>${esc((s.interests||[]).join(", ")||"—")}</b>`; renderProfilePreview(); }
+async function saveProfile() { data.name = ($("displayName")?.value || "").trim(); data.custom_status = ($("customStatusInput")?.value || "").trim(); data.bio = ($("bio")?.value || "").trim(); await saveUserData(); renderProfilePreview(); if ($("profileMsg")) $("profileMsg").textContent = "Profile saved."; }
 
 const readWins = () => { try { return JSON.parse(localStorage.getItem(WINS_KEY) || "[]"); } catch { return []; } };
 const writeWins = v => localStorage.setItem(WINS_KEY, JSON.stringify(v || []));
 const readHelp = () => { try { return JSON.parse(localStorage.getItem(HELP_KEY) || "[]"); } catch { return []; } };
 const writeHelp = v => localStorage.setItem(HELP_KEY, JSON.stringify(v || []));
-function postWin() {
-  const t = ($("winText")?.value || "").trim(); if (!t) return;
-  const list = readWins(); list.unshift({ text: t, author: data.name || user?.email?.split("@")[0] || "Member", at: new Date().toISOString() });
-  writeWins(list); $("winText").value = ""; renderWins();
-}
-function renderWins() {
-  const box = $("winsList"); if (!box) return;
-  const list = readWins();
-  box.innerHTML = list.length ? list.map(w => `<div class="friend-row" style="flex-direction:column;align-items:flex-start"><b>${esc(w.author)}</b><div style="margin-top:4px">${esc(w.text)}</div></div>`).join("") : `<p class="muted">No wins yet.</p>`;
-}
-function postHelp() {
-  const t = ($("helpText")?.value || "").trim(); const tag = $("helpTag")?.value || "other"; if (!t) return;
-  const list = readHelp(); list.unshift({ text: t, tag, author: data.name || user?.email?.split("@")[0] || "Member", at: new Date().toISOString() });
-  writeHelp(list); $("helpText").value = ""; renderHelp();
-}
-function renderHelp() {
-  const box = $("helpList"); if (!box) return;
-  const list = readHelp();
-  box.innerHTML = list.length ? list.map(h => `<div class="friend-row" style="flex-direction:column;align-items:flex-start"><span class="rank-chip">${esc(h.tag)}</span><div style="margin-top:6px">${esc(h.text)}</div></div>`).join("") : `<p class="muted">No questions yet.</p>`;
-}
+function postWin() { const t = ($("winText")?.value || "").trim(); if (!t) return; const list = readWins(); list.unshift({ text: t, author: data.name || user?.email?.split("@")[0] || "Member", at: new Date().toISOString() }); writeWins(list); $("winText").value = ""; renderWins(); }
+function renderWins() { const box = $("winsList"); if (!box) return; const list = readWins(); box.innerHTML = list.length ? list.map(w => `<div class="friend-row" style="flex-direction:column;align-items:flex-start"><b>${esc(w.author)}</b><div style="margin-top:4px">${esc(w.text)}</div></div>`).join("") : `<p class="muted">No wins yet.</p>`; }
+function postHelp() { const t = ($("helpText")?.value || "").trim(); const tag = $("helpTag")?.value || "other"; if (!t) return; const list = readHelp(); list.unshift({ text: t, tag, author: data.name || user?.email?.split("@")[0] || "Member", at: new Date().toISOString() }); writeHelp(list); $("helpText").value = ""; renderHelp(); }
+function renderHelp() { const box = $("helpList"); if (!box) return; const list = readHelp(); box.innerHTML = list.length ? list.map(h => `<div class="friend-row" style="flex-direction:column;align-items:flex-start"><span class="rank-chip">${esc(h.tag)}</span><div style="margin-top:6px">${esc(h.text)}</div></div>`).join("") : `<p class="muted">No questions yet.</p>`; }
 
-function setTheme(name) {
-  document.documentElement.setAttribute("data-theme", name || "gold");
-  data.ui_theme = name || "gold";
-  document.querySelectorAll(".theme-btn").forEach(b => b.classList.toggle("active", b.dataset.theme === data.ui_theme));
-  localStorage.setItem("mg_ui_theme", data.ui_theme);
-}
-function setFontSize(size) {
-  document.documentElement.setAttribute("data-fs", size || "md");
-  data.ui_fs = size || "md";
-  document.querySelectorAll(".fs-btn").forEach(b => b.classList.toggle("active", b.dataset.fs === data.ui_fs));
-  localStorage.setItem("mg_ui_fs", data.ui_fs);
-}
+function setTheme(name) { document.documentElement.setAttribute("data-theme", name || "gold"); data.ui_theme = name || "gold"; document.querySelectorAll(".theme-btn").forEach(b => b.classList.toggle("active", b.dataset.theme === data.ui_theme)); localStorage.setItem("mg_ui_theme", data.ui_theme); }
+function setFontSize(size) { document.documentElement.setAttribute("data-fs", size || "md"); data.ui_fs = size || "md"; document.querySelectorAll(".fs-btn").forEach(b => b.classList.toggle("active", b.dataset.fs === data.ui_fs)); localStorage.setItem("mg_ui_fs", data.ui_fs); }
 function renderSettings() { setTheme(data.ui_theme); setFontSize(data.ui_fs); }
 
-async function saveUserData() {
-  if (!user) return;
-  try { localStorage.setItem("mg_user_data_" + user.id, JSON.stringify(data)); } catch {}
-  try { await db.from("user_data").upsert({ user_id: user.id, email: user.email, data, updated_at: new Date().toISOString() }); } catch (e) { console.warn(e); }
-}
-async function loadUserData() {
-  if (!user) return;
-  try { const local = localStorage.getItem("mg_user_data_" + user.id); if (local) data = { ...data, ...JSON.parse(local) }; } catch {}
-  try {
-    const { data: row } = await db.from("user_data").select("data").eq("user_id", user.id).maybeSingle();
-    if (row?.data) data = { ...data, ...row.data };
-  } catch (e) { console.warn(e); }
-}
+async function saveUserData() { if (!user) return; try { localStorage.setItem("mg_user_data_" + user.id, JSON.stringify(data)); } catch {} try { await db.from("user_data").upsert({ user_id: user.id, email: user.email, data, updated_at: new Date().toISOString() }); } catch (e) { console.warn(e); } }
+async function loadUserData() { if (!user) return; try { const local = localStorage.getItem("mg_user_data_" + user.id); if (local) data = { ...data, ...JSON.parse(local) }; } catch {} try { const { data: row } = await db.from("user_data").select("data").eq("user_id", user.id).maybeSingle(); if (row?.data) data = { ...data, ...row.data }; } catch (e) { console.warn(e); } }
 
 function showAuth() { $("auth").classList.remove("hidden"); $("survey").classList.add("hidden"); $("app").classList.add("hidden"); }
 function showSurvey() { $("auth").classList.add("hidden"); $("survey").classList.remove("hidden"); $("app").classList.add("hidden"); showStep("stepAge"); }
-function showApp() {
-  $("auth").classList.add("hidden"); $("survey").classList.add("hidden"); $("app").classList.remove("hidden");
-  setTheme(data.ui_theme || localStorage.getItem("mg_ui_theme") || "gold");
-  setFontSize(data.ui_fs || localStorage.getItem("mg_ui_fs") || "md");
-  renderOwnerNotice(); renderPaths(); renderMedia(); renderProfile(); renderPremiumBox();
-}
+function showApp() { $("auth").classList.add("hidden"); $("survey").classList.add("hidden"); $("app").classList.remove("hidden"); setTheme(data.ui_theme || localStorage.getItem("mg_ui_theme") || "gold"); setFontSize(data.ui_fs || localStorage.getItem("mg_ui_fs") || "md"); renderOwnerNotice(); renderPaths(); renderMedia(); renderProfile(); renderPremiumBox(); }
 function showAppLocked() { data.access_locked = true; showApp(); page("home"); }
 
 async function afterLogin() { await loadUserData(); if (!data.survey_done) showSurvey(); else showApp(); }
-async function signUp() {
-  const { error } = await db.auth.signUp({ email: $("email").value.trim(), password: $("password").value });
-  $("authMsg").textContent = error ? error.message : "Account created. Log in now.";
-}
-async function signIn() {
-  const { data: res, error } = await db.auth.signInWithPassword({ email: $("email").value.trim(), password: $("password").value });
-  if (error) return ($("authMsg").textContent = error.message);
-  user = res.user; await afterLogin();
-}
+async function signUp() { const { error } = await db.auth.signUp({ email: $("email").value.trim(), password: $("password").value }); $("authMsg").textContent = error ? error.message : "Account created. Log in now."; }
+async function signIn() { const { data: res, error } = await db.auth.signInWithPassword({ email: $("email").value.trim(), password: $("password").value }); if (error) return ($("authMsg").textContent = error.message); user = res.user; await afterLogin(); }
 async function signOut() { await db.auth.signOut(); user = null; showAuth(); }
 
-(async function init() {
-  const { data: { session } } = await db.auth.getSession();
-  if (session?.user) { user = session.user; await afterLogin(); } else showAuth();
-})();
+(async function init() { const { data: { session } } = await db.auth.getSession(); if (session?.user) { user = session.user; await afterLogin(); } else showAuth(); })();
 </script>
 </body>
 </html>
