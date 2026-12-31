@@ -47,6 +47,8 @@ html { scroll-behavior: smooth; }
 html, body { background: var(--bg); color: var(--white); font: var(--fs)/1.65 var(--font); min-height: 100%; width: 100%; overflow-x: hidden; -webkit-font-smoothing: antialiased; }
 button, input, select, textarea { font: inherit; color: inherit; }
 .hidden { display: none !important; }
+#media, #wins, #help { display: none !important; }
+/* hidden removed features */
 
 .ambient { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; background: radial-gradient(ellipse 90% 55% at 50% -15%, var(--glow), transparent 55%), radial-gradient(ellipse 40% 30% at 10% 85%, var(--glow), transparent 45%), #050505; }
 .ambient-grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px); background-size: 52px 52px; mask-image: radial-gradient(ellipse at center, black 15%, transparent 72%); }
@@ -373,10 +375,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
     <nav class="side-nav">
       <button data-nav="home" class="active" onclick="page('home')">Home</button>
       <button data-nav="paths" onclick="page('paths')">Paths</button>
-      <button data-nav="wins" onclick="page('wins')">Wins</button>
-      <button data-nav="help" onclick="page('help')">Help</button>
       <button data-nav="friends" onclick="page('friends')">Friends</button>
-      <button data-nav="media" onclick="page('media')">Media</button>
       <button data-nav="premium" onclick="page('premium')">Premium</button>
       <button data-nav="profile" onclick="page('profile')">Profile</button>
       <button data-nav="settings" onclick="page('settings')">Settings</button>
@@ -496,6 +495,13 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
     <section id="friends" class="page">
       <div class="page-title"><h1>Friends</h1></div>
+      <div class="panel" id="matchPanel">
+        <h3>Accountability Match</h3>
+        <p class="muted" style="font-size:13.5px;margin-bottom:10px">One-tap partner on the same money path. Online preferred. Auto icebreaker so you don’t freeze.</p>
+        <button class="btn" id="findPartnerBtn" onclick="findAccountabilityPartner()">Find Partner</button>
+        <p id="matchMsg" class="muted" style="margin-top:10px;font-size:13px"></p>
+        <div id="matchResults" class="friend-list" style="margin-top:10px"></div>
+      </div>
       <div class="friends-layout">
         <div>
           <div class="panel">
@@ -566,18 +572,10 @@ button, input, select, textarea { font: inherit; color: inherit; }
               • Everyone else: <b>$1 / month</b>
             </p>
           </div>
-          <div class="lesson-block" style="margin:0">
-            <h4>$10 / month — Creator PRO</h4>
-            <p class="muted" style="font-size:13.5px">
-              • Publish tagged courses in Media (Free or paid)<br>
-              • Strict tag validation &amp; all Learner PRO perks
-            </p>
           </div>
-        </div>
         <div class="lesson-block" id="premiumPriceBox"></div>
         <div class="grid cols-2">
           <button class="btn" id="premiumBuyBtn" onclick="activatePremiumDemo('learner')">Get Learner PRO</button>
-          <button class="btn secondary" id="premiumCreatorBtn" onclick="activatePremiumDemo('creator')">Get Creator PRO — $10 / month</button>
         </div>
         <p id="premiumMsg" class="muted" style="margin-top:10px;font-size:13px"></p>
       </div>
@@ -656,8 +654,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
       <div class="panel">
         <h3>Quick sections</h3>
         <div class="grid cols-2 cols-3">
-          <button class="btn secondary" onclick="page('wins')">Wins</button>
-          <button class="btn secondary" onclick="page('help')">Help</button>
           <button class="btn secondary" onclick="page('premium')">Premium</button>
           <button class="btn secondary" onclick="page('profile')">Profile</button>
           <button class="btn secondary" onclick="page('settings')">Settings</button>
@@ -671,7 +667,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
     <button data-nav="home" class="active" onclick="page('home')"><svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M6 10.5V20h12v-9.5"/></svg>Home</button>
     <button data-nav="paths" onclick="page('paths')"><svg viewBox="0 0 24 24"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15l3-4 3 2 4-6"/></svg>Paths</button>
     <button data-nav="friends" onclick="page('friends')"><svg viewBox="0 0 24 24"><path d="M16 11a3 3 0 1 0-3-3"/><path d="M8 11a3 3 0 1 0-3-3"/><path d="M2 20a6 6 0 0 1 12 0"/><path d="M14 20a6 6 0 0 1 8-5.3"/></svg>Friends</button>
-    <button data-nav="media" onclick="page('media')"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 15l3-3 2 2 3-4"/></svg>Media</button>
+    <button data-nav="premium" onclick="page('premium')"><svg viewBox="0 0 24 24"><path d="M12 3l2.2 4.5L19 8.3l-3.5 3.4.8 4.8L12 14.8 7.7 16.5l.8-4.8L5 8.3l4.8-.8L12 3z"/></svg>PRO</button>
     <button data-nav="more" onclick="page('more')"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/></svg>More</button>
   </nav>
 </div>
@@ -1158,18 +1154,99 @@ function openPath(pathId) {
           <div class="script-box">“${esc(p.quote)}”</div>
         </div>
       </div>
+      ${pathCalculatorHtml(p.id)}
     `;
   }
   page("pathDetail");
 }
 
+function pathCalculatorHtml(pathId) {
+  const id = String(pathId || "");
+  if (id === "dropshipping" || id === "resell" || id === "shopify" || id === "buy_resell" || id.includes("resell") || id.includes("drop") || id.includes("shop")) {
+    return `
+      <div class="panel" style="margin-top:12px">
+        <h3>Net Profit Calculator</h3>
+        <p class="muted" style="font-size:13px;margin-bottom:8px">Real pocket money after product, ship, platform fee, and ads.</p>
+        <div class="grid cols-2">
+          <div><label class="muted" style="font-size:12px">Buy / COGS ($)</label><input id="calcBuy" type="number" min="0" step="0.01" value="8" oninput="runResellCalc()"></div>
+          <div><label class="muted" style="font-size:12px">Sell price ($)</label><input id="calcSell" type="number" min="0" step="0.01" value="24.99" oninput="runResellCalc()"></div>
+          <div><label class="muted" style="font-size:12px">Shipping ($)</label><input id="calcShip" type="number" min="0" step="0.01" value="4.5" oninput="runResellCalc()"></div>
+          <div><label class="muted" style="font-size:12px">Platform fee %</label><input id="calcFee" type="number" min="0" step="0.1" value="15" oninput="runResellCalc()"></div>
+          <div><label class="muted" style="font-size:12px">Ads per order ($)</label><input id="calcAds" type="number" min="0" step="0.01" value="3" oninput="runResellCalc()"></div>
+          <div><label class="muted" style="font-size:12px">Orders / month</label><input id="calcOrders" type="number" min="0" step="1" value="40" oninput="runResellCalc()"></div>
+        </div>
+        <div class="example-box" id="calcResellOut" style="margin-top:10px">Enter numbers to see net profit.</div>
+      </div>`;
+  }
+  if (id === "trading" || id.includes("trad")) {
+    return `
+      <div class="panel" style="margin-top:12px">
+        <h3>Position Size · Risk 1%</h3>
+        <p class="muted" style="font-size:13px;margin-bottom:8px">Risk only a fixed % of equity per trade. Size from stop distance.</p>
+        <div class="grid cols-2">
+          <div><label class="muted" style="font-size:12px">Account equity ($)</label><input id="trEq" type="number" min="0" step="1" value="1000" oninput="runTradeCalc()"></div>
+          <div><label class="muted" style="font-size:12px">Risk % per trade</label><input id="trRisk" type="number" min="0.1" step="0.1" value="1" oninput="runTradeCalc()"></div>
+          <div><label class="muted" style="font-size:12px">Entry price</label><input id="trEntry" type="number" min="0" step="0.0001" value="1.1000" oninput="runTradeCalc()"></div>
+          <div><label class="muted" style="font-size:12px">Stop-loss price</label><input id="trStop" type="number" min="0" step="0.0001" value="1.0900" oninput="runTradeCalc()"></div>
+        </div>
+        <div class="example-box" id="calcTradeOut" style="margin-top:10px">Enter numbers to size the trade.</div>
+      </div>`;
+  }
+  if (id === "fiverr" || id.includes("freelance") || id.includes("gig")) {
+    return `
+      <div class="panel" style="margin-top:12px">
+        <h3>Gig Pricing · After 20% Fee</h3>
+        <p class="muted" style="font-size:13px;margin-bottom:8px">Know net per order and orders needed for your monthly goal.</p>
+        <div class="grid cols-2">
+          <div><label class="muted" style="font-size:12px">List price ($)</label><input id="fvPrice" type="number" min="0" step="1" value="50" oninput="runFiverrCalc()"></div>
+          <div><label class="muted" style="font-size:12px">Platform fee %</label><input id="fvFee" type="number" min="0" step="0.1" value="20" oninput="runFiverrCalc()"></div>
+          <div><label class="muted" style="font-size:12px">Extra cost / order ($)</label><input id="fvCost" type="number" min="0" step="0.5" value="0" oninput="runFiverrCalc()"></div>
+          <div><label class="muted" style="font-size:12px">Monthly goal ($)</label><input id="fvGoal" type="number" min="0" step="10" value="500" oninput="runFiverrCalc()"></div>
+        </div>
+        <div class="example-box" id="calcFiverrOut" style="margin-top:10px">Enter numbers to plan your gigs.</div>
+      </div>`;
+  }
+  return "";
+}
+
+function runResellCalc() {
+  const buy = +($("calcBuy")?.value || 0), sell = +($("calcSell")?.value || 0), ship = +($("calcShip")?.value || 0);
+  const feePct = +($("calcFee")?.value || 0), ads = +($("calcAds")?.value || 0), orders = +($("calcOrders")?.value || 0);
+  const fee = sell * (feePct / 100);
+  const net = sell - buy - ship - fee - ads;
+  const month = net * orders;
+  const el = $("calcResellOut"); if (!el) return;
+  if (net < 0) el.innerHTML = `<b style="color:#f87171">Loss $${net.toFixed(2)} / order</b> · Monthly $${month.toFixed(2)}. Raise price, cut ads, or kill this SKU.`;
+  else el.innerHTML = `<b>Net $${net.toFixed(2)} / order</b> (fee $${fee.toFixed(2)}) · Monthly ≈ <b>$${month.toFixed(2)}</b> at ${orders} orders.`;
+}
+
+function runTradeCalc() {
+  const eq = +($("trEq")?.value || 0), riskPct = +($("trRisk")?.value || 0);
+  const entry = +($("trEntry")?.value || 0), stop = +($("trStop")?.value || 0);
+  const el = $("calcTradeOut"); if (!el) return;
+  const riskCash = eq * (riskPct / 100);
+  const dist = Math.abs(entry - stop);
+  if (!eq || !riskPct || !entry || !stop || dist === 0) { el.textContent = "Need equity, risk %, entry, and a different stop."; return; }
+  const units = riskCash / dist;
+  el.innerHTML = `Risk budget <b>$${riskCash.toFixed(2)}</b> · Stop distance <b>${dist.toFixed(4)}</b> · Size ≈ <b>${units.toFixed(4)} units</b>. If wrong, you lose ~${riskPct}% — not more.`;
+}
+
+function runFiverrCalc() {
+  const price = +($("fvPrice")?.value || 0), feePct = +($("fvFee")?.value || 0), cost = +($("fvCost")?.value || 0), goal = +($("fvGoal")?.value || 0);
+  const el = $("calcFiverrOut"); if (!el) return;
+  const fee = price * (feePct / 100);
+  const net = price - fee - cost;
+  if (net <= 0) { el.innerHTML = `<b style="color:#f87171">Net ≤ 0</b> after fees/costs. Raise price.`; return; }
+  const need = Math.ceil(goal / net);
+  el.innerHTML = `Net <b>$${net.toFixed(2)}</b> / order after ${feePct}% fee · Orders for $${goal}: <b>${need}</b>.`;
+}
+
 function renderPremiumBox() {
   const yearlyEligible = getsUnder18NoSupportYearly(), box = $("premiumPriceBox");
-  if (box) box.innerHTML = yearlyEligible ? `<h4>Your eligible rate</h4><p class="muted" style="font-size:13.5px">Under 18 without parent support: <b>$1 / year</b> (Learner PRO) · Creator PRO: <b>$10 / month</b></p>` : `<h4>Your eligible rate</h4><p class="muted" style="font-size:13.5px">Standard Learner PRO: <b>$1 / month</b> · Creator PRO: <b>$10 / month</b></p>`;
+  if (box) box.innerHTML = yearlyEligible ? `<h4>Your eligible rate</h4><p class="muted" style="font-size:13.5px">Under 18 without parent support: <b>$1 / year</b> (Learner PRO)</p>` : `<h4>Your eligible rate</h4><p class="muted" style="font-size:13.5px">Standard Learner PRO: <b>$1 / month</b></p>`;
   const active = isProUnexpired();
   if ($("premiumBuyBtn")) { $("premiumBuyBtn").disabled = active && !!data.pro_active; $("premiumBuyBtn").textContent = active && data.pro_active ? "Learner PRO Active" : (yearlyEligible ? "Get Learner PRO — $1 / year" : "Get Learner PRO — $1 / month"); }
-  if ($("premiumCreatorBtn")) { $("premiumCreatorBtn").disabled = active && !!data.creator_pro; $("premiumCreatorBtn").textContent = active && data.creator_pro ? "Creator PRO Active" : "Get Creator PRO — $10 / month"; }
-  if ($("premiumMsg")) { const plans = [data.pro_active ? "Learner PRO" : "", data.creator_pro ? "Creator PRO $10/mo" : ""].filter(Boolean); $("premiumMsg").textContent = plans.length ? `${plans.join(" + ")}${data.pro_until ? " · until " + new Date(data.pro_until).toLocaleDateString() : ""}` : "You are on Free."; }
+  if ($("premiumMsg")) { $("premiumMsg").textContent = data.pro_active ? (`Learner PRO active${data.pro_until ? " · until " + new Date(data.pro_until).toLocaleDateString() : ""}`) : "You are on Free."; }
 }
 
 async function activatePremiumDemo(plan) {
@@ -1203,6 +1280,7 @@ async function fetchMediaCourses() {
       remoteMediaCache = localList;
       return localList;
     }
+    // Prefer remote (shared). Merge any local-only ids not yet on server.
     const remote = rows || [];
     const remoteIds = new Set(remote.map(r => String(r.id)));
     const localOnly = localList.filter(x => x && x.id && !remoteIds.has(String(x.id)));
@@ -1241,6 +1319,7 @@ async function publishMedia() {
   const title = ($("mediaTitle")?.value || "").trim(), category = ($("mediaCategory")?.value || "").trim().toLowerCase(), link = ($("mediaLink")?.value || "").trim(), price = ($("mediaPrice")?.value || "").trim() || "Free", summary = ($("mediaSummary")?.value || "").trim();
   if (!title || !link || !ALLOWED_COURSE_TAGS.includes(category) || !summary) return ($("mediaPublishMsg").textContent = "Fill title, valid tag, link, and summary.");
   const item = {
+    id: (crypto.randomUUID ? crypto.randomUUID() : ("m_" + Date.now() + "_" + Math.random().toString(16).slice(2))),
     title, category,
     category_label: TAG_LABELS[category] || category,
     link, price, summary,
@@ -1252,12 +1331,13 @@ async function publishMedia() {
   const { error } = await db.from("media_courses").insert(item);
   if (error) {
     const localList = readLocalMedia();
-    localList.unshift({ ...item, id: "m_" + Date.now() });
+    localList.unshift(item);
     writeLocalMedia(localList);
     remoteMediaCache = localList;
     $("mediaPublishMsg").textContent = "Saved locally only (DB: " + error.message + "). Fix RLS on media_courses so others can read.";
   } else {
     $("mediaPublishMsg").textContent = "Published for everyone · tag " + (TAG_LABELS[category] || category);
+    // bust cache so other sessions see it
     remoteMediaCache = [];
   }
   $("mediaTitle").value = $("mediaLink").value = $("mediaPrice").value = $("mediaSummary").value = "";
@@ -1554,6 +1634,142 @@ function updateChatPeerHeader() {
 
 function onChatPeerChanged() { updateChatPeerHeader(); renderChatThread(); }
 
+
+function myPathKeys() {
+  const interests = (data.survey?.interests || []).map(x => String(x).toLowerCase());
+  const keys = new Set();
+  interests.forEach(i => {
+    if (i.includes("fiverr") || i.includes("freelance")) keys.add("fiverr");
+    if (i.includes("trad")) keys.add("trading");
+    if (i.includes("drop") || i.includes("shopify")) keys.add("dropshipping");
+    if (i.includes("resell") || i.includes("buy")) keys.add("resell");
+    if (i.includes("content") || i.includes("youtube") || i.includes("tiktok")) keys.add("content");
+    if (i.includes("affil")) keys.add("affiliate");
+    keys.add(i);
+  });
+  if (!keys.size) keys.add("money");
+  return [...keys];
+}
+
+function icebreakerForPaths(shared) {
+  const s = (shared[0] || "online money").toString();
+  if (/fiverr|freelance/i.test(s)) return "Yo — I’m also on Fiverr Day 1. Want to report progress every night so we both stay locked in?";
+  if (/trad/i.test(s)) return "I’m grinding trading too. Down to share risk rules + weekly P/L so neither of us revenge-trades?";
+  if (/drop|shopify|resell/i.test(s)) return "Same lane (buy & resell / drop). Want to be accountability partners and post one action each night?";
+  if (/content|youtube|tiktok/i.test(s)) return "I’m building content money too. Daily post check-in — you in?";
+  return `I’m on the same path (${s}). Want to be accountability partners and check in daily?`;
+}
+
+function userPathKeysFromRow(row) {
+  const d = row?.data || {};
+  const interests = (d.survey?.interests || d.interests || []).map(x => String(x).toLowerCase());
+  const keys = new Set(interests);
+  interests.forEach(i => {
+    if (i.includes("fiverr") || i.includes("freelance")) keys.add("fiverr");
+    if (i.includes("trad")) keys.add("trading");
+    if (i.includes("drop") || i.includes("shopify")) keys.add("dropshipping");
+    if (i.includes("resell")) keys.add("resell");
+  });
+  return keys;
+}
+
+async function findAccountabilityPartner() {
+  if (!user) return;
+  const msg = $("matchMsg");
+  const box = $("matchResults");
+  const btn = $("findPartnerBtn");
+  if (btn) btn.disabled = true;
+  if (msg) msg.textContent = "Scanning members on your path...";
+  if (box) box.innerHTML = "";
+  try {
+    const myKeys = myPathKeys();
+    const myId = String(user.id);
+    const { data: rows, error } = await db.from("user_data").select("user_id, email, data").limit(120);
+    if (error) throw error;
+    const candidates = [];
+    (rows || []).forEach(r => {
+      if (!r.user_id || String(r.user_id) === myId) return;
+      if (r.data?.access_locked) return;
+      const their = userPathKeysFromRow(r);
+      const shared = myKeys.filter(k => [...their].some(t => t.includes(k) || k.includes(t)));
+      if (!shared.length && myKeys.includes("money")) {
+        // soft match anyone serious if we have no niche overlap
+      } else if (!shared.length) return;
+      const name = r.data?.name || (r.email ? r.email.split("@")[0] : "Member");
+      const online = onlineUserIds.has(String(r.user_id));
+      const last = r.data?.last_seen ? new Date(r.data.last_seen).getTime() : 0;
+      const recent = last && (Date.now() - last) < 15 * 60 * 1000;
+      candidates.push({
+        id: String(r.user_id),
+        name,
+        email: r.email || "",
+        shared: shared.length ? shared : ["same grind"],
+        online: online || recent,
+        score: (online || recent ? 100 : 0) + shared.length * 10
+      });
+    });
+    candidates.sort((a, b) => b.score - a.score);
+    const top = candidates.slice(0, 8);
+    if (!top.length) {
+      if (msg) msg.textContent = "No partner found yet. Keep your path interests filled in Profile/survey and try when more members are online.";
+      return;
+    }
+    if (msg) msg.textContent = `Found ${top.length} match${top.length > 1 ? "es" : ""} on your path.`;
+    if (box) box.innerHTML = top.map(c => `
+      <div class="friend-row">
+        <div class="friend-left">
+          <div class="friend-avatar-wrap"><div class="friend-avatar" style="display:flex;align-items:center;justify-content:center;font-weight:800">${esc(initials(c.name))}</div>
+            <span class="online-dot ${c.online ? "on" : ""}"></span>
+          </div>
+          <div class="friend-info">
+            <div class="friend-name">${esc(c.name)} ${c.online ? '<span class="rank-chip">ONLINE</span>' : ''}</div>
+            <div class="muted" style="font-size:12px">Shared: ${esc(c.shared.slice(0,3).join(", "))}</div>
+          </div>
+        </div>
+        <button class="btn" style="width:auto;margin:0;padding:8px 12px;font-size:12px" onclick="connectAccountabilityPartner('${esc(c.id)}','${esc(c.name).replace(/'/g, "\\'")}')">Connect</button>
+      </div>`).join("");
+  } catch (e) {
+    if (msg) msg.textContent = "Match failed: " + (e.message || e);
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+async function connectAccountabilityPartner(peerId, peerName) {
+  if (!user || !peerId) return;
+  const msg = $("matchMsg");
+  if (msg) msg.textContent = "Connecting...";
+  try {
+    // send friend request if needed
+    if (typeof sendFriendRequest === "function") {
+      try { await sendFriendRequest(peerId); } catch {}
+    } else if (typeof addFriendById === "function") {
+      try { await addFriendById(peerId); } catch {}
+    }
+    const ice = icebreakerForPaths(myPathKeys());
+    // try open chat and prefill
+    await loadFriendsFromSupabase();
+    const sel = $("chatFriendSelect");
+    if (sel) {
+      // ensure option exists
+      if (![...sel.options].some(o => o.value === peerId)) {
+        const opt = document.createElement("option");
+        opt.value = peerId; opt.textContent = peerName || peerId.slice(0, 8);
+        sel.appendChild(opt);
+      }
+      sel.value = peerId;
+      if (typeof onChatPeerChanged === "function") onChatPeerChanged();
+    }
+    if ($("chatText")) $("chatText").value = ice;
+    if (msg) msg.textContent = "Partner linked. Icebreaker loaded in chat — hit Send.";
+    // scroll chat into view on mobile
+    $("chatThread")?.scrollIntoView({ behavior: "smooth", block: "center" });
+  } catch (e) {
+    if (msg) msg.textContent = "Connect error: " + (e.message || e);
+  }
+}
+
+
 async function renderFriendsPage() {
   const sel = $("chatFriendSelect");
   const prev = sel?.value || "";
@@ -1689,6 +1905,7 @@ async function refreshNotifications() {
       items.push({ id, type: "friend", friendshipId: r.id, title: `${who} sent you a friend request`, meta: new Date(r.created_at).toLocaleString(), unread: !readIds.has(id) });
     });
   }
+  // Load shared wins/help for notifications (all members)
   try {
     if (!remoteHelpCache.length) remoteHelpCache = await fetchCommunityPosts("help");
     if (!remoteWinsCache.length) remoteWinsCache = await fetchCommunityPosts("win");
@@ -1824,7 +2041,7 @@ function renderProfilePreview() {
       </div>
       <div class="profile-card-body">
         <div class="profile-card-top-row">${avatar}<span class="profile-status-pill">${esc(status)}</span></div>
-        <h3>${esc(name)} <span class="rank-chip">${hasCreatorPro() ? "CREATOR PRO" : (hasActivePro() ? "PRO" : "Member")}</span></h3>
+        <h3>${esc(name)} <span class="rank-chip">${hasActivePro() ? "PRO" : "Member"}</span></h3>
         <p class="muted" style="margin-top:6px">${esc(bio)}</p>
         <div class="interest-pills">${(data.survey?.interests || []).map(i => `<span>${esc(i)}</span>`).join("")}</div>
       </div>
@@ -1886,24 +2103,31 @@ async function postWin() {
   const t = ($("winText")?.value || "").trim();
   if (!t) return;
   if ($("winMsg")) $("winMsg").textContent = "Posting...";
-  const author = data.name || user?.email?.split("@")[0] || "Member";
-  const authorId = user?.id || null;
-  const createdAt = new Date().toISOString();
+  const item = {
+    id: (crypto.randomUUID ? crypto.randomUUID() : ("w_" + Date.now() + "_" + Math.random().toString(16).slice(2))),
+    type: "win",
+    text: t,
+    tag: "win",
+    author: data.name || user?.email?.split("@")[0] || "Member",
+    author_id: user?.id || null,
+    created_at: new Date().toISOString()
+  };
   let ok = false;
   try {
     const { error } = await db.from("community_posts").insert({
+      id: item.id,
       type: "win",
-      text: t,
+      text: item.text,
       tag: "win",
-      author,
-      author_id: authorId,
-      created_at: createdAt
+      author: item.author,
+      author_id: item.author_id,
+      created_at: item.created_at
     });
     if (error) throw error;
     ok = true;
   } catch (e) {
     const list = readWins();
-    list.unshift({ text: t, author, author_id: authorId, at: createdAt, id: "w_" + Date.now() });
+    list.unshift({ text: t, author: item.author, author_id: item.author_id, at: item.created_at, id: item.id });
     writeWins(list);
     if ($("winMsg")) $("winMsg").textContent = "Saved on this device only (DB: " + (e.message || e) + "). Create table community_posts for all users.";
   }
@@ -1933,24 +2157,31 @@ async function postHelp() {
   const tag = $("helpTag")?.value || "other";
   if (!t) return;
   if ($("helpMsg")) $("helpMsg").textContent = "Posting...";
-  const author = data.name || user?.email?.split("@")[0] || "Member";
-  const authorId = user?.id || null;
-  const createdAt = new Date().toISOString();
+  const item = {
+    id: (crypto.randomUUID ? crypto.randomUUID() : ("h_" + Date.now() + "_" + Math.random().toString(16).slice(2))),
+    type: "help",
+    text: t,
+    tag,
+    author: data.name || user?.email?.split("@")[0] || "Member",
+    author_id: user?.id || null,
+    created_at: new Date().toISOString()
+  };
   let ok = false;
   try {
     const { error } = await db.from("community_posts").insert({
+      id: item.id,
       type: "help",
-      text: t,
-      tag,
-      author,
-      author_id: authorId,
-      created_at: createdAt
+      text: item.text,
+      tag: item.tag,
+      author: item.author,
+      author_id: item.author_id,
+      created_at: item.created_at
     });
     if (error) throw error;
     ok = true;
   } catch (e) {
     const list = readHelp();
-    list.unshift({ text: t, tag, author, author_id: authorId, at: createdAt, id: "h_" + Date.now() });
+    list.unshift({ text: t, tag, author: item.author, author_id: item.author_id, at: item.created_at, id: item.id });
     writeHelp(list);
     if ($("helpMsg")) $("helpMsg").textContent = "Saved on this device only (DB: " + (e.message || e) + "). Create table community_posts for all users.";
   }
