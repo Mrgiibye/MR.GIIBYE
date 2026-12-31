@@ -138,18 +138,24 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .grind-count { font-size: 12px; padding: 3px 10px; border-radius: 999px; background: rgba(34, 197, 94, 0.14); border: 1px solid rgba(34, 197, 94, 0.35); color: #86efac; font-weight: 700; white-space: nowrap; }
 .grind-controls { display: grid; grid-template-columns: 140px minmax(0, 1fr) auto; gap: 8px; margin-bottom: 12px; }
 .grind-btn-save { width: auto; margin: 0; padding: 10px 14px; font-size: 13px; white-space: nowrap; }
-.grind-list { display: flex; flex-direction: column; gap: 8px; max-height: 290px; overflow-y: auto; }
+.grind-list { display: flex; flex-direction: column; gap: 8px; max-height: 360px; overflow-y: auto; }
 .grind-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 12px; border-radius: 12px; background: #0b0b0e; border: 1px solid #282830; }
 .grind-meta { min-width: 0; flex: 1; }
 .grind-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .grind-name { font-size: 14px; font-weight: 700; color: var(--white); }
 .grind-path { font-size: 11px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--accent); color: var(--accent-2); font-weight: 700; text-transform: capitalize; }
 .grind-status { margin-top: 3px; font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.grind-media-preview { margin-top: 8px; width: 100%; max-width: 260px; border-radius: 10px; overflow: hidden; border: 1px solid #282830; background: #050507; }
+.grind-media-preview img, .grind-media-preview video { width: 100%; max-height: 150px; object-fit: cover; display: block; }
 .grind-lock-btn { width: auto; margin: 0; padding: 7px 11px; font-size: 12px; white-space: nowrap; flex-shrink: 0; }
 @media (max-width: 560px) {
   .grind-controls { grid-template-columns: 1fr 1fr; }
   .grind-btn-save { grid-column: 1 / -1; width: 100%; }
 }
+
+.activity-showcase { margin-top: 12px; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: #0a0a0d; }
+.activity-showcase-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-bottom: 1px solid #23232b; font-size: 12.5px; font-weight: 700; color: var(--accent-2); }
+.activity-showcase-media img, .activity-showcase-media video { width: 100%; max-height: 240px; object-fit: cover; display: block; }
 
 .grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; width: 100%; }
 @media (min-width: 960px) {
@@ -534,7 +540,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
             <option value="resell">Resell</option>
             <option value="content">Content</option>
           </select>
-          <input id="grindActivityInput" type="text" maxlength="48" placeholder="VD: Writing gig, Listing comps...">
+          <input id="grindActivityInput" type="text" maxlength="48" placeholder="e.g. Writing gig, Listing comps...">
           <button id="grindSaveBtn" type="button" class="btn grind-btn-save">Update</button>
         </div>
         <div id="grindList" class="grind-list"></div>
@@ -705,7 +711,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
             <h4>Learner PRO</h4>
             <p class="muted" style="font-size:13.5px">
               • Unlock <b>ALL 6 Money Paths</b> (mentor lessons, math, step-by-step plans, pitfalls)<br>
-              • Video banner on profile<br>
+              • Video banner + <b>Activity Photo/GIF/Video</b> on profile (locked to PRO $1)<br>
               • Under 18 <b>without</b> parent support: <b>$1 / year</b><br>
               • Everyone else: <b>$1 / month</b>
             </p>
@@ -734,6 +740,17 @@ button, input, select, textarea { font: inherit; color: inherit; }
           <div class="file-picker">
             <label for="bannerFile" class="file-choose-btn">Choose Banner</label>
             <span id="bannerFileName" class="file-name-text">No file chosen</span>
+          </div>
+          <div class="shine-line"></div>
+          <h3>Activity Proof (Photo / GIF / Video) <span class="pro-badge">PRO $1</span></h3>
+          <p id="activityLockNote" class="muted" style="font-size:12.5px;margin-bottom:6px">
+            <b>PRO ($1)</b> is required to post activity photos/videos to the grind room.
+          </p>
+          <input id="activityMediaFile" class="file-input-hidden" type="file" accept="image/*,image/gif,video/mp4,video/webm" onchange="onActivityMediaPicked()">
+          <div class="file-picker">
+            <label id="activityChooseBtn" for="activityMediaFile" class="file-choose-btn" onclick="return handleActivityPickClick(event)">Upload Activity Media</label>
+            <span id="activityMediaName" class="file-name-text">No activity media</span>
+            <button type="button" class="btn secondary" style="width:auto;margin:0;padding:6px 10px;font-size:12px" onclick="clearActivityMedia()">Clear</button>
           </div>
         </div>
         <div class="panel">
@@ -863,6 +880,7 @@ let data = {
   pro_active: false, creator_pro: false, pro_until: null, pro_plan: null,
   owner_note: "", owner_note_id: null, dismissed_owner_note: "", starred_under18: false,
   avatar_data: "", banner_url: "", banner_data: "", banner_type: "image",
+  activity_media_url: "", activity_media_type: "image",
   banner_height: null, last_seen: null
 };
 
@@ -882,7 +900,9 @@ let onlineUserIds = new Set();
 
 let grindChannel = null;
 let grindPresenceMap = new Map();
+let grindDbGrinders = [];
 let grindTickTimer = null;
+let grindDbPollTimer = null;
 
 let typingChannel = null;
 let typingRoomId = null;
@@ -913,28 +933,28 @@ const GENERAL_LESSONS = {
 
 const PATH_TOOLS = {
   fiverr: [
-    { name: "Fiverr", url: "https://www.fiverr.com", device: "Laptop / Phone", note: "Tạo gig theo 1 ngách hẹp; tự trừ phí nền tảng khi báo giá." },
-    { name: "Upwork", url: "https://www.upwork.com", device: "Laptop", note: "Hợp cho job dài hạn hoặc khách cần báo giá rõ ràng." },
-    { name: "CapCut", url: "https://www.capcut.com", device: "Laptop / Phone", note: "Làm mẫu video ngắn nhanh để gửi portfolio." }
+    { name: "Fiverr", url: "https://www.fiverr.com", device: "Laptop / Phone", note: "Build a gig around one narrow niche; deduct platform fees when quoting." },
+    { name: "Upwork", url: "https://www.upwork.com", device: "Laptop", note: "Best for longer retainers or clients who need clear proposals." },
+    { name: "CapCut", url: "https://www.capcut.com", device: "Laptop / Phone", note: "Produce fast short-form samples for your portfolio." }
   ],
   dropshipping: [
-    { name: "Meta Ads Library", url: "https://www.facebook.com/ads/library", device: "Laptop", note: "Soi cách người khác viết angle quảng cáo trước khi test." },
-    { name: "CJdropshipping", url: "https://cjdropshipping.com", device: "Laptop", note: "Kiểm tra tồn kho và thời gian giao hàng trước khi bán." }
+    { name: "Meta Ads Library", url: "https://www.facebook.com/ads/library", device: "Laptop", note: "Study how competitors angle ads before spending on tests." },
+    { name: "CJdropshipping", url: "https://cjdropshipping.com", device: "Laptop", note: "Check stock availability and shipping times before selling." }
   ],
   shopify: [
-    { name: "Shopify", url: "https://www.shopify.com", device: "Laptop", note: "Dựng storefront riêng, tối ưu trang sản phẩm và email giữ khách." },
-    { name: "Canva", url: "https://www.canva.com", device: "Laptop / Phone", note: "Làm banner, ảnh gọn cho giai đoạn đầu." }
+    { name: "Shopify", url: "https://www.shopify.com", device: "Laptop", note: "Launch a dedicated storefront, optimize product pages, and set up retention email." },
+    { name: "Canva", url: "https://www.canva.com", device: "Laptop / Phone", note: "Create clean banners and starter visuals early on." }
   ],
   trading: [
-    { name: "TradingView", url: "https://www.tradingview.com", device: "Laptop / Phone", note: "Xem chart, ghi chú setup và luyện kỷ luật trước khi vào tiền thật." }
+    { name: "TradingView", url: "https://www.tradingview.com", device: "Laptop / Phone", note: "Review charts, log setups, and practice discipline before risking real capital." }
   ],
   resell: [
-    { name: "Facebook Marketplace", url: "https://www.facebook.com/marketplace", device: "Phone", note: "Săn hàng địa phương; ưu tiên gặp mặt chỗ sáng, đông người." },
-    { name: "eBay", url: "https://www.ebay.com", device: "Laptop / Phone", note: "Tham khảo giá bán thực tế (sold comps) trước khi mua." }
+    { name: "Facebook Marketplace", url: "https://www.facebook.com/marketplace", device: "Phone", note: "Source local deals; prioritize well-lit, public meetup spots." },
+    { name: "eBay", url: "https://www.ebay.com", device: "Laptop / Phone", note: "Check actual sold comps before buying inventory." }
   ],
   content: [
-    { name: "TikTok", url: "https://www.tiktok.com", device: "Phone", note: "Test hook và giữ chân người xem nhanh." },
-    { name: "YouTube", url: "https://www.youtube.com", device: "Laptop / Phone", note: "Xây tệp người xem sâu để dẫn về dịch vụ hoặc offer." }
+    { name: "TikTok", url: "https://www.tiktok.com", device: "Phone", note: "Test hooks and retention quickly." },
+    { name: "YouTube", url: "https://www.youtube.com", device: "Laptop / Phone", note: "Build deeper trust to convert viewers into services or offers." }
   ]
 };
 
@@ -1128,6 +1148,7 @@ function writeFriendProfileCache(cache) {
     for (const [k, v] of Object.entries(cache || {})) {
       const copy = { ...v };
       if (String(copy.banner_data || "").startsWith("data:video")) copy.banner_data = "";
+      if (String(copy.activity_media_url || "").startsWith("data:video")) copy.activity_media_url = "";
       slim[k] = copy;
     }
     localStorage.setItem(FRIEND_PROFILES_KEY, JSON.stringify(slim));
@@ -1310,10 +1331,48 @@ function rebuildGrindMap() {
       name: latest.name || "Member",
       path: latest.path || "fiverr",
       activity: latest.activity || "Grinding",
-      started_at: Number(latest.started_at) || Date.now()
+      started_at: Number(latest.started_at) || Date.now(),
+      activity_media_url: latest.activity_media_url || "",
+      activity_media_type: latest.activity_media_type || "image",
+      is_live: true
     });
   });
   grindPresenceMap = next;
+}
+
+async function pollGrindersFromDb() {
+  if (!user) return;
+  try {
+    const { data: rows, error } = await db.from("user_data").select("user_id, email, data, updated_at").limit(60);
+    if (error || !rows) return;
+    const myId = String(user.id);
+    const cutoff = Date.now() - 15 * 60 * 1000;
+    const list = [];
+    rows.forEach(r => {
+      const uid = String(r.user_id || "");
+      if (!uid || uid === myId) return;
+      const d = r.data || {};
+      if (d.access_locked) return;
+      const lastTs = d.last_seen ? new Date(d.last_seen).getTime() : (r.updated_at ? new Date(r.updated_at).getTime() : 0);
+      const isOnline = onlineUserIds.has(uid) || (lastTs && lastTs >= cutoff);
+      if (!isOnline) return;
+      const g = d.grind_state || {};
+      const path = g.path || d.survey?.interests?.[0] || "fiverr";
+      const hasPro = !!(d.pro_active || d.creator_pro);
+      list.push({
+        user_id: uid,
+        name: d.name || (r.email ? r.email.split("@")[0] : "Member"),
+        path,
+        activity: g.activity || d.custom_status || DEFAULT_GRIND_ACTIVITIES[path] || "Grinding",
+        started_at: Number(g.started_at || lastTs || Date.now()),
+        activity_media_url: hasPro ? (d.activity_media_url || "") : "",
+        activity_media_type: d.activity_media_type || "image",
+        is_live: onlineUserIds.has(uid)
+      });
+    });
+    grindDbGrinders = list;
+    renderLiveGrind();
+  } catch {}
 }
 
 async function broadcastGrindPresence(resetTimer = false) {
@@ -1329,18 +1388,32 @@ async function broadcastGrindPresence(resetTimer = false) {
     activity: chosenActivity,
     started_at: changed ? Date.now() : prev.started_at
   });
+  const canShowMedia = hasActivePro();
   const payload = {
     user_id: String(user.id),
     name: data.name || user.email?.split("@")[0] || "Member",
     path: next.path,
     activity: next.activity,
-    started_at: next.started_at
+    started_at: next.started_at,
+    activity_media_url: canShowMedia ? (data.activity_media_url || "") : "",
+    activity_media_type: data.activity_media_type || "image",
+    is_live: true
   };
+  data.grind_state = { path: next.path, activity: next.activity, started_at: next.started_at };
   grindPresenceMap.set(String(user.id), payload);
   renderLiveGrind();
   if (grindChannel) {
     try { await grindChannel.track(payload); } catch {}
   }
+  await saveUserData(true);
+}
+
+function renderActivityMediaHtml(url, type, cls = "grind-media-preview") {
+  if (!url) return "";
+  if (type === "video") {
+    return `<div class="${cls}"><video src="${esc(url)}" autoplay muted loop playsinline controls></video></div>`;
+  }
+  return `<div class="${cls}"><img src="${esc(url)}" alt="Activity proof"></div>`;
 }
 
 function renderLiveGrind() {
@@ -1349,29 +1422,43 @@ function renderLiveGrind() {
   if (!countEl || !listEl) return;
 
   const myId = user ? String(user.id) : "";
-  const allOnline = Array.from(grindPresenceMap.values()).filter(u => !supaBlockedIds.has(String(u.user_id)));
+  const merged = new Map();
+
+  grindDbGrinders.forEach(u => merged.set(String(u.user_id), { ...u }));
+  grindPresenceMap.forEach((u, uid) => {
+    const prev = merged.get(String(uid)) || {};
+    merged.set(String(uid), { ...prev, ...u, is_live: true });
+  });
+
+  const allOnline = Array.from(merged.values()).filter(u => !supaBlockedIds.has(String(u.user_id)));
+  if (myId && !allOnline.some(u => String(u.user_id) === myId)) {
+    allOnline.unshift({ user_id: myId });
+  }
   countEl.textContent = `${allOnline.length} online`;
 
   const peers = allOnline
-    .filter(u => String(u.user_id) !== myId)
+    .filter(u => String(u.user_id) !== myId && u.name)
     .sort((a, b) => (b.started_at || 0) - (a.started_at || 0));
 
   if (!peers.length) {
-    listEl.innerHTML = `<div class="grind-status">Chưa có ai khác đang bật phòng — cập nhật status của bạn để giữ nhịp.</div>`;
+    listEl.innerHTML = `<div class="grind-status">No one else is in the room yet — update your status to keep the pace.</div>`;
     return;
   }
 
   listEl.innerHTML = peers.map(u => {
     const rel = supaFriends.find(f => String(f.id) === String(u.user_id));
     const btnLabel = rel?.status === "accepted" ? "Lock in 25m" : "Add & Lock in";
+    const badgeTxt = u.is_live ? "LIVE" : "RECENT";
     return `
       <div class="grind-row">
         <div class="grind-meta">
           <div class="grind-top">
             <span class="grind-name">${esc(u.name)}</span>
             <span class="grind-path">${esc(u.path)}</span>
+            <span class="pro-badge">${badgeTxt}</span>
           </div>
           <div class="grind-status">${esc(u.activity)} · ${esc(formatGrindElapsed(u.started_at))}</div>
+          ${renderActivityMediaHtml(u.activity_media_url, u.activity_media_type)}
         </div>
         <button type="button" class="btn grind-lock-btn" onclick="lockInWithGrinder('${esc(u.user_id)}','${esc(u.name).replace(/'/g, "\\'")}')">${btnLabel}</button>
       </div>
@@ -1459,6 +1546,9 @@ async function initLiveGrindRoom() {
   }
 
   if (!grindTickTimer) grindTickTimer = setInterval(renderLiveGrind, 30000);
+  if (!grindDbPollTimer) grindDbPollTimer = setInterval(() => { if (user) pollGrindersFromDb(); }, 12000);
+  pollGrindersFromDb();
+
   if (!user || grindChannel) return;
 
   const myState = readGrindState();
@@ -1475,7 +1565,10 @@ async function initLiveGrindRoom() {
           name: data.name || user.email?.split("@")[0] || "Member",
           path: myState.path,
           activity: myState.activity,
-          started_at: myState.started_at
+          started_at: myState.started_at,
+          activity_media_url: hasActivePro() ? (data.activity_media_url || "") : "",
+          activity_media_type: data.activity_media_type || "image",
+          is_live: true
         });
         rebuildGrindMap();
         renderLiveGrind();
@@ -1637,7 +1730,7 @@ function openPath(pathId) {
             </li>
           `).join("")}
         </ul>
-        <div class="example-box">Red flags: bắt nạp tiền/đặt cọc để mở đơn, hứa lãi cố định theo ngày, hoặc ép sang kênh riêng để né kiểm duyệt.</div>
+        <div class="example-box">Red flags: requiring deposits or upfront fees to unlock orders, promising fixed daily returns, or pushing you off-platform to evade moderation.</div>
       </div>
     ` : "";
 
@@ -1770,7 +1863,7 @@ async function activatePremiumDemo(plan) {
   if (plan === "creator") { until.setMonth(until.getMonth() + 1); data.creator_pro = true; data.pro_active = true; data.pro_plan = "creator_10_mo"; }
   else { if (getsUnder18NoSupportYearly()) { until.setFullYear(until.getFullYear() + 1); data.pro_plan = "under18_no_support_1y"; data.starred_under18 = true; } else { until.setMonth(until.getMonth() + 1); data.pro_plan = "learner_1_mo"; } data.pro_active = true; }
   data.pro_until = until.toISOString();
-  await saveUserData(true); await syncSubscriptionToSupabase(); renderPremiumBox(); syncMediaPublishGate(); renderPaths();
+  await saveUserData(true); await syncSubscriptionToSupabase(); renderPremiumBox(); syncMediaPublishGate(); renderPaths(); renderProfile();
 }
 
 async function syncSubscriptionToSupabase() {
@@ -1870,6 +1963,7 @@ async function setupPresenceChannel() {
     onlineUserIds = new Set(Object.keys(state || {}).map(String));
     onlineUserIds.add(String(user.id));
     updateChatPeerHeader();
+    renderLiveGrind();
     if ($("friends")?.classList.contains("active")) renderFriendsListOnly();
   };
   presenceChannel
@@ -1880,6 +1974,7 @@ async function setupPresenceChannel() {
       if (status === "SUBSCRIBED") {
         await presenceChannel.track({ user_id: String(user.id), online_at: new Date().toISOString() });
         syncState();
+        pollGrindersFromDb();
       }
     });
 }
@@ -1935,6 +2030,8 @@ async function loadFriendsFromSupabase() {
           banner_url: d.banner_url || prev.banner_url || "",
           banner_data: d.banner_url || d.banner_data || prev.banner_data || "",
           banner_type: d.banner_type || prev.banner_type || "image",
+          activity_media_url: d.activity_media_url || prev.activity_media_url || "",
+          activity_media_type: d.activity_media_type || prev.activity_media_type || "image",
           custom_status: d.custom_status || prev.custom_status || "",
           bio: d.bio || prev.bio || "",
           pro_active: !!(d.pro_active ?? prev.pro_active),
@@ -1959,13 +2056,15 @@ async function loadFriendsFromSupabase() {
     const bannerUrl = d.banner_url || cached.banner_url || "";
     const bannerData = bannerUrl || d.banner_data || cached.banner_data || "";
     const bannerType = d.banner_type || cached.banner_type || "image";
+    const activityMediaUrl = d.activity_media_url || cached.activity_media_url || "";
+    const activityMediaType = d.activity_media_type || cached.activity_media_type || "image";
     const customStatus = d.custom_status || cached.custom_status || "";
     const bio = d.bio || cached.bio || "";
     const proActive = !!(d.pro_active ?? cached.pro_active);
     const creatorPro = !!(d.creator_pro ?? cached.creator_pro);
     const proUntil = d.pro_until || cached.pro_until || null;
     const lastSeen = d.last_seen || prof?.updated_at || cached.last_seen || null;
-    return { ...x, email, name, avatar_data: avatarData, banner_url: bannerUrl, banner_data: bannerData, banner_type: bannerType, custom_status: customStatus, bio, pro_active: proActive, creator_pro: creatorPro, pro_until: proUntil, last_seen: lastSeen };
+    return { ...x, email, name, avatar_data: avatarData, banner_url: bannerUrl, banner_data: bannerData, banner_type: bannerType, activity_media_url: activityMediaUrl, activity_media_type: activityMediaType, custom_status: customStatus, bio, pro_active: proActive, creator_pro: creatorPro, pro_until: proUntil, last_seen: lastSeen };
   });
   renderLiveGrind();
 }
@@ -2502,6 +2601,56 @@ async function uploadProfileMedia(kind, file) {
 
 function syncFileName(i, l) { const f = $(i)?.files?.[0]; if ($(l)) $(l).textContent = f ? f.name : "No file"; }
 
+function handleActivityPickClick(ev) {
+  if (hasActivePro()) return true;
+  ev?.preventDefault();
+  alert("Activity photo/video uploads require PRO ($1).");
+  page("premium");
+  return false;
+}
+
+async function onActivityMediaPicked() {
+  const f = $("activityMediaFile")?.files?.[0];
+  if (!f) return;
+  if (!hasActivePro()) {
+    $("activityMediaFile").value = "";
+    alert("Activity photo/video uploads require PRO ($1).");
+    return page("premium");
+  }
+  const isVid = f.type.startsWith("video/");
+  if (f.size > (isVid ? MAX_VIDEO_BYTES : MAX_IMAGE_BYTES)) {
+    return setProfileMsg(isVid ? "Activity video must be 12MB or less." : "Activity image must be 5MB or less.", true);
+  }
+  if ($("activityMediaName")) $("activityMediaName").textContent = f.name;
+  try {
+    setProfileMsg(isVid ? "Uploading activity video..." : "Uploading activity media...");
+    const url = await uploadProfileMedia("activity", f);
+    data.activity_media_url = url;
+    data.activity_media_type = isVid ? "video" : "image";
+    renderProfilePreview();
+    await broadcastGrindPresence(false);
+    setProfileMsg("Activity media saved & synced to live room.");
+  } catch (e) {
+    if (isVid || f.size > 900 * 1024) return setProfileMsg("Activity upload failed: " + (e.message || e), true);
+    const dataUrl = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(f); });
+    data.activity_media_url = dataUrl;
+    data.activity_media_type = "image";
+    renderProfilePreview();
+    await broadcastGrindPresence(false);
+    setProfileMsg("Storage upload failed, saved small image locally.", true);
+  }
+}
+
+async function clearActivityMedia() {
+  data.activity_media_url = "";
+  data.activity_media_type = "image";
+  if ($("activityMediaFile")) $("activityMediaFile").value = "";
+  if ($("activityMediaName")) $("activityMediaName").textContent = "No activity media";
+  renderProfilePreview();
+  await broadcastGrindPresence(false);
+  setProfileMsg("Activity media cleared.");
+}
+
 async function onAvatarPicked() {
   const f = $("avatarFile")?.files?.[0];
   $("avatarFileName").textContent = f ? f.name : "No file chosen";
@@ -2549,15 +2698,20 @@ function renderProfilePreview() {
   const mediaHtml = data.banner_type === "video" && bannerSrc ? `<video src="${esc(bannerSrc)}" autoplay muted loop playsinline></video>` : (bannerSrc ? `<img src="${esc(bannerSrc)}" alt="Banner">` : "");
   const toolbarHtml = bannerSrc ? `<div class="banner-toolbar"><button type="button" class="banner-tool-btn" onclick="resetBannerHeight('self')">Reset</button></div>` : "";
   const avatar = data.avatar_data ? `<img class="profile-avatar" src="${esc(data.avatar_data)}" alt="Avatar">` : `<div class="profile-avatar placeholder">${esc(initials(name))}</div>`;
+  const hasPro = hasActivePro();
+  const actHtml = (hasPro && data.activity_media_url)
+    ? `<div class="activity-showcase"><div class="activity-showcase-head"><span>Active Grind Media</span><span>${esc(status)}</span></div><div class="activity-showcase-media">${renderActivityMediaHtml(data.activity_media_url, data.activity_media_type, "")}</div></div>`
+    : "";
 
   box.innerHTML = `
     <div class="profile-showcase-card">
       <div class="profile-banner-box" id="myBannerStage">${mediaHtml}${toolbarHtml}<div class="banner-resize-handle" title="Drag to resize banner"></div></div>
       <div class="profile-card-body">
         <div class="profile-card-top-row">${avatar}<span class="profile-status-pill">${esc(status)}</span></div>
-        <h3>${esc(name)} <span class="rank-chip">${hasActivePro() ? "PRO" : "Member"}</span></h3>
+        <h3>${esc(name)} <span class="rank-chip">${hasPro ? "PRO" : "Member"}</span></h3>
         <p class="muted" style="margin-top:6px">${esc(bio)}</p>
         <div class="interest-pills">${(data.survey?.interests || []).map(i => `<span>${esc(i)}</span>`).join("")}</div>
+        ${actHtml}
       </div>
     </div>
   `;
@@ -2568,6 +2722,15 @@ function renderProfile() {
   if ($("displayName")) $("displayName").value = data.name || "";
   if ($("customStatusInput")) $("customStatusInput").value = data.custom_status || "";
   if ($("bio")) $("bio").value = data.bio || "";
+  const hasPro = hasActivePro();
+  if ($("activityLockNote")) {
+    $("activityLockNote").innerHTML = hasPro
+      ? `PRO active: your activity photo/GIF/video appears on your Profile card and in <b>Who’s grinding right now</b>.`
+      : `<b>PRO ($1)</b> is required to post activity photos/videos to the grind room.`;
+  }
+  if ($("activityMediaName")) {
+    $("activityMediaName").textContent = (hasPro && data.activity_media_url) ? (data.activity_media_type === "video" ? "Video active" : "Image active") : "No activity media";
+  }
   const s = data.survey || {};
   if ($("profileSurveyBox")) $("profileSurveyBox").innerHTML = `Age: <b>${esc(s.age||"—")}</b> · Parent support: <b>${esc(s.family||"—")}</b> · Rate: <b>${getsUnder18NoSupportYearly() ? "$1/year" : "$1/month"}</b> · Interests: <b>${esc((s.interests||[]).join(", ")||"—")}</b>`;
   renderProfilePreview();
@@ -2614,6 +2777,7 @@ async function saveUserData(forceRemote = false) {
   try {
     const slimLocal = { ...data };
     if (String(slimLocal.banner_data || "").startsWith("data:video")) slimLocal.banner_data = "";
+    if (String(slimLocal.activity_media_url || "").startsWith("data:video")) slimLocal.activity_media_url = "";
     localStorage.setItem("mg_user_data_" + user.id, JSON.stringify(slimLocal));
   } catch {}
   const sig = dataSignature(data);
@@ -2679,6 +2843,7 @@ async function signUp() { const { error } = await db.auth.signUp({ email: $("ema
 async function signIn() { const { data: res, error } = await db.auth.signInWithPassword({ email: $("email").value.trim(), password: $("password").value }); if (error) return ($("authMsg").textContent = error.message); user = res.user; await afterLogin(); }
 async function signOut() {
   clearInterval(chatPollTimer); clearInterval(notifPollTimer); clearInterval(presenceTimer); clearInterval(ownerNoticeTimer); clearInterval(grindTickTimer); grindTickTimer = null;
+  clearInterval(grindDbPollTimer); grindDbPollTimer = null;
   clearTimeout(typingFallbackTimer); clearTimeout(typingClearTimer);
   if (typingChannel) { try { await db.removeChannel(typingChannel); } catch {} typingChannel = null; typingRoomId = null; typingReady = false; }
   if (presenceChannel) { try { await db.removeChannel(presenceChannel); } catch {} presenceChannel = null; onlineUserIds.clear(); }
