@@ -278,12 +278,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
   cursor: pointer; color: inherit;
 }
 .msg-actions button:hover { opacity: 1; }
-.msg-row.pinned .chat-bubble { outline: 1.5px solid var(--accent); }
-.pin-banner {
-  background: rgba(212,175,55,0.12); border: 1px solid var(--accent);
-  border-radius: 12px; padding: 8px 12px; margin-bottom: 10px; font-size: 12.5px;
-}
-.pin-banner b { color: var(--accent-2); }
 
 /* intro money animation */
 #moneyIntro {
@@ -2068,10 +2062,6 @@ function handleChatTyping() {
 
 function formatShortTime(iso) { try { return new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }); } catch { return ""; } }
 
-function pinKey(fid) { return "mg_pins_" + (user?.id || "x") + "_" + (fid || ""); }
-function readPins(fid) { try { return JSON.parse(localStorage.getItem(pinKey(fid)) || "[]"); } catch { return []; } }
-function writePins(fid, ids) { try { localStorage.setItem(pinKey(fid), JSON.stringify(ids || [])); } catch {} }
-
 async function renderChatThread() {
   const fid = $("chatFriendSelect")?.value, box = $("chatThread");
   if (!box || !user) return;
@@ -2088,49 +2078,48 @@ async function renderChatThread() {
   if (error) return (box.innerHTML = `<p class="muted">Chat error: ${esc(error.message)}</p>`);
 
   const now = Date.now();
-  const pins = new Set(readPins(fid).map(String));
   const list = rows || [];
-  const pinnedRows = list.filter(m => pins.has(String(m.id)));
-  const pinBanner = pinnedRows.length ? pinnedRows.map(m => {
-    const preview = (m.body || (m.media_url ? "[media]" : "")).slice(0, 80);
-    return `<div class="pin-banner">📌 <b>Pinned</b> — ${esc(preview)} <button type="button" class="btn secondary" style="width:auto;margin:0 0 0 8px;padding:3px 10px;font-size:11px" onclick="togglePinMessage('${esc(String(m.id))}')">Unpin</button></div>`;
-  }).join("") : "";
 
-  box.innerHTML = pinBanner + ((list.length) ? list.map(m => {
+  box.innerHTML = list.length ? list.map(m => {
     const mine = String(m.sender_id) === myId;
     const mid = String(m.id);
-    const isPinned = pins.has(mid);
     const expired = m.media_url && m.media_expires_at && new Date(m.media_expires_at).getTime() < now;
     const avatarHtml = mine ? "" : renderAvatarHtml(peer?.avatar_data, peer?.name || "Friend", "msg-avatar");
-    const actions = `<div class="msg-actions">
-      <button type="button" onclick="togglePinMessage('${esc(mid)}')">${isPinned ? "Unpin" : "Pin"}</button>
-      ${mine ? `<button type="button" onclick="deleteChatMessage('${esc(mid)}')">Delete</button>` : ""}
-    </div>`;
-    return `<div class="msg-row ${mine ? "mine" : "other"}${isPinned ? " pinned" : ""}">${avatarHtml}<div class="chat-bubble">${m.body ? `<div class="body-text">${esc(m.body)}</div>` : ""}${m.media_url && !expired ? (m.media_type === "video" ? `<video src="${esc(m.media_url)}" controls playsinline></video>` : `<img src="${esc(m.media_url)}" alt="media">`) : ""}${expired ? `<div class="ephemeral">Media expired (24h)</div>` : ""}<div class="time-meta">${esc(formatShortTime(m.created_at))}</div>${actions}</div></div>`;
-  }).join("") : `<p class="muted">No messages yet</p>`);
+    const isDeleted = String(m.body || "") === "[deleted]";
+    const actions = mine && !isDeleted
+      ? `<div class="msg-actions"><button type="button" onclick="deleteChatMessage('${esc(mid)}')">Delete</button></div>`
+      : "";
+    const bodyHtml = isDeleted
+      ? `<div class="body-text" style="opacity:.55;font-style:italic">Message deleted</div>`
+      : (m.body ? `<div class="body-text">${esc(m.body)}</div>` : "");
+    const mediaHtml = (!isDeleted && m.media_url && !expired)
+      ? (m.media_type === "video" ? `<video src="${esc(m.media_url)}" controls playsinline></video>` : `<img src="${esc(m.media_url)}" alt="media">`)
+      : "";
+    return `<div class="msg-row ${mine ? "mine" : "other"}">${avatarHtml}<div class="chat-bubble">${bodyHtml}${mediaHtml}${expired && !isDeleted ? `<div class="ephemeral">Media expired (24h)</div>` : ""}<div class="time-meta">${esc(formatShortTime(m.created_at))}</div>${actions}</div></div>`;
+  }).join("") : `<p class="muted">No messages yet</p>`;
   box.scrollTop = box.scrollHeight;
 }
 
 async function deleteChatMessage(id) {
   if (!user || !id) return;
   if (!confirm("Delete this message?")) return;
-  const { error } = await db.from("direct_messages").delete().eq("id", id).eq("sender_id", user.id);
-  if (error) return alert("Delete failed: " + error.message);
-  const fid = $("chatFriendSelect")?.value;
-  if (fid) {
-    writePins(fid, readPins(fid).filter(x => String(x) !== String(id)));
+  // 1) Hard delete own message
+  let { error } = await db.from("direct_messages").delete().eq("id", id).eq("sender_id", user.id);
+  if (!error) {
+    await renderChatThread();
+    return;
+  }
+  // 2) Soft delete fallback (if RLS blocks DELETE)
+  const soft = await db.from("direct_messages").update({
+    body: "[deleted]",
+    media_url: null,
+    media_type: null
+  }).eq("id", id).eq("sender_id", user.id);
+  if (soft.error) {
+    alert("Delete blocked by database policy.\n\nRun this in Supabase SQL:\n\ncreate policy \"delete own dm\" on public.direct_messages for delete to authenticated using (auth.uid() = sender_id);\n\ncreate policy \"update own dm\" on public.direct_messages for update to authenticated using (auth.uid() = sender_id);\n\nError: " + (error.message || soft.error.message));
+    return;
   }
   await renderChatThread();
-}
-
-function togglePinMessage(id) {
-  const fid = $("chatFriendSelect")?.value;
-  if (!fid || !id) return;
-  let pins = readPins(fid).map(String);
-  if (pins.includes(String(id))) pins = pins.filter(x => x !== String(id));
-  else pins = [String(id), ...pins].slice(0, 5);
-  writePins(fid, pins);
-  renderChatThread();
 }
 
 function applyBubbleShape() {
