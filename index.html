@@ -19,6 +19,7 @@
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --font: "Instrument Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --display: "Plus Jakarta Sans", "Instrument Sans", sans-serif; --fs: 15px;
+  --user-bubble-radius: 18px; --user-bubble-pad: 10px 14px; --user-bubble-max: 78%;
 
   --chat-bg: #eef2f6;
   --chat-mine-bg: #d9effc;
@@ -34,7 +35,8 @@ html[data-theme="platinum"] { --accent: #e8e8ea; --accent-2: #ffffff; --glow: rg
 html[data-theme="emerald"] { --accent: #34d399; --accent-2: #a7f3d0; --glow: rgba(52, 211, 153, 0.32); }
 html[data-theme="crimson"] { --accent: #fb7185; --accent-2: #fecdd3; --glow: rgba(251, 113, 133, 0.28); }
 html[data-theme="cyber"] { --accent: #22d3ee; --accent-2: #a5f3fc; --glow: rgba(34, 211, 238, 0.32); }
-html[data-fs="sm"] { --fs: 14px; } html[data-fs="md"] { --fs: 15px; } html[data-fs="lg"] { --fs: 17px; } html[data-fs="xl"] { --fs: 19px; }
+html[data-fs="sm"] { --fs: 14px; } html[data-fs="md"] { --fs: 15px;
+  --user-bubble-radius: 18px; --user-bubble-pad: 10px 14px; --user-bubble-max: 78%; } html[data-fs="lg"] { --fs: 17px; } html[data-fs="xl"] { --fs: 19px; }
 
 html[data-chat-theme="sky"] { --chat-bg: #e9f2fb; --chat-mine-bg: #cfe9fc; --chat-mine-text: #0c192c; --chat-mine-meta: #4b6584; --chat-other-bg: #ffffff; --chat-other-text: #0f172a; --chat-other-meta: #64748b; --chat-border: #bdd7f1; }
 html[data-chat-theme="gold"] { --chat-bg: #12100a; --chat-mine-bg: #2b230d; --chat-mine-text: #fff7dc; --chat-mine-meta: #d4af37; --chat-other-bg: #1a1a20; --chat-other-text: #f4f4f6; --chat-other-meta: #a1a1aa; --chat-border: #4b3d17; }
@@ -251,8 +253,15 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .msg-row.other { justify-content: flex-start; }
 .msg-avatar { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; flex-shrink: 0; border: 1px solid var(--chat-border); background: #18181f; color: #f8fafc; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
 .chat-bubble {
-  max-width: min(76%, 540px); border-radius: 18px; padding: 9px 13px;
-  border: 1px solid var(--chat-border); box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  --bubble-radius: var(--user-bubble-radius, 18px);
+  --bubble-pad: var(--user-bubble-pad, 10px 14px);
+  --bubble-max: var(--user-bubble-max, 78%);
+  max-width: var(--bubble-max);
+  border-radius: var(--bubble-radius);
+  padding: var(--bubble-pad);
+  border: 1px solid var(--chat-border);
+  position: relative;
+  word-wrap: break-word; box-shadow: 0 2px 8px rgba(0,0,0,0.08);
 }
 .msg-row.mine .chat-bubble { background: var(--chat-mine-bg); color: var(--chat-mine-text); border-bottom-right-radius: 5px; }
 .msg-row.other .chat-bubble { background: var(--chat-other-bg); color: var(--chat-other-text); border-bottom-left-radius: 5px; }
@@ -262,6 +271,71 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .msg-row.other .time-meta { color: var(--chat-other-meta); }
 .chat-bubble img, .chat-bubble video { max-width: 100%; border-radius: 11px; margin-top: 6px; max-height: 240px; object-fit: cover; display: block; }
 .chat-bubble .ephemeral { font-size: 11px; margin-top: 4px; opacity: 0.85; }
+.msg-actions { display: flex; gap: 6px; margin-top: 6px; justify-content: flex-end; flex-wrap: wrap; }
+.msg-actions button {
+  background: transparent; border: 1px solid currentColor; opacity: 0.55;
+  border-radius: 999px; padding: 2px 8px; font-size: 10px; font-weight: 700;
+  cursor: pointer; color: inherit;
+}
+.msg-actions button:hover { opacity: 1; }
+.msg-row.pinned .chat-bubble { outline: 1.5px solid var(--accent); }
+.pin-banner {
+  background: rgba(212,175,55,0.12); border: 1px solid var(--accent);
+  border-radius: 12px; padding: 8px 12px; margin-bottom: 10px; font-size: 12.5px;
+}
+.pin-banner b { color: var(--accent-2); }
+
+/* intro money animation */
+#moneyIntro {
+  position: fixed; inset: 0; z-index: 9999; background: #050505;
+  display: flex; align-items: center; justify-content: center; overflow: hidden;
+  transition: opacity .7s ease, visibility .7s;
+}
+#moneyIntro.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+#moneyIntro .intro-copy {
+  position: relative; z-index: 2; text-align: center; padding: 24px;
+}
+#moneyIntro .intro-copy .logo {
+  width: 72px; height: 72px; margin: 0 auto 14px; border-radius: 18px;
+  border: 2px solid #d4af37; background: #0a0a0c; color: #f5e6a8;
+  display: flex; align-items: center; justify-content: center;
+  font-family: "Plus Jakarta Sans", sans-serif; font-weight: 800; font-size: 24px;
+  box-shadow: 0 0 40px rgba(212,175,55,0.35);
+  animation: introPulse 1.4s ease-in-out infinite;
+}
+#moneyIntro h1 {
+  font-family: "Plus Jakarta Sans", sans-serif; font-weight: 800;
+  font-size: clamp(26px, 6vw, 42px); letter-spacing: -0.02em; margin-bottom: 8px;
+  background: linear-gradient(135deg, #f5e6a8, #d4af37, #fff);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+#moneyIntro p { color: #b4b4bd; font-size: 14px; max-width: 320px; margin: 0 auto 18px; }
+#moneyIntro .skip {
+  background: #d4af37; color: #09090b; border: 0; border-radius: 999px;
+  padding: 10px 22px; font-weight: 800; cursor: pointer;
+}
+.coin {
+  position: absolute; font-size: 22px; opacity: 0.85; animation: coinFall linear infinite;
+  pointer-events: none; filter: drop-shadow(0 2px 4px rgba(212,175,55,0.4));
+}
+@keyframes coinFall {
+  0% { transform: translateY(-12vh) rotate(0deg); opacity: 0; }
+  10% { opacity: 1; }
+  100% { transform: translateY(110vh) rotate(360deg); opacity: 0.2; }
+}
+@keyframes introPulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 30px rgba(212,175,55,0.3); }
+  50% { transform: scale(1.05); box-shadow: 0 0 50px rgba(212,175,55,0.55); }
+}
+.cash-tag {
+  position: absolute; z-index: 1; font-size: 11px; font-weight: 800;
+  letter-spacing: 1px; color: rgba(245,230,168,0.55);
+  animation: driftTag 8s ease-in-out infinite;
+}
+@keyframes driftTag {
+  0%, 100% { transform: translateY(0); opacity: 0.35; }
+  50% { transform: translateY(-12px); opacity: 0.7; }
+}
 
 #chatText { min-height: 64px; max-height: 160px; resize: vertical; scroll-margin-bottom: 140px; }
 .typing-indicator { font-size: 12px; color: var(--accent-2); min-height: 20px; margin: 0 0 8px; font-style: italic; }
@@ -290,6 +364,18 @@ button, input, select, textarea { font: inherit; color: inherit; }
 </head>
 <body>
 <div class="ambient" aria-hidden="true"><div class="ambient-grid"></div></div>
+<div id="moneyIntro">
+  <span class="cash-tag" style="left:8%;top:18%">FREELANCE</span>
+  <span class="cash-tag" style="right:10%;top:28%;animation-delay:1s">TRADING</span>
+  <span class="cash-tag" style="left:12%;bottom:22%;animation-delay:2s">DROPSHIP</span>
+  <span class="cash-tag" style="right:14%;bottom:30%;animation-delay:0.5s">RESELL</span>
+  <div class="intro-copy">
+    <div class="logo">MG</div>
+    <h1>Make Money Online</h1>
+    <p>Paths · Partners · Real calculators. Stay hard — stack skill, then cash.</p>
+    <button type="button" class="skip" onclick="dismissMoneyIntro()">Enter</button>
+  </div>
+</div>
 
 <div id="auth" class="auth-screen">
   <div class="auth-card">
@@ -662,6 +748,23 @@ button, input, select, textarea { font: inherit; color: inherit; }
           <button type="button" class="fs-btn" data-fs="lg" onclick="setFontSize('lg')">L</button>
           <button type="button" class="fs-btn" data-fs="xl" onclick="setFontSize('xl')">XL</button>
         </div>
+      </div>
+      <div class="panel">
+        <h3>Chat bubble shape</h3>
+        <p class="muted" style="font-size:12.5px;margin-bottom:10px">Drag the sliders — same style as the bubble in your chat (rounded box + timestamp).</p>
+        <label class="muted" style="font-size:12px">Corner roundness</label>
+        <input id="bubbleRadius" type="range" min="4" max="28" value="18" oninput="applyBubbleShape()" style="width:100%;margin:6px 0 12px">
+        <label class="muted" style="font-size:12px">Bubble width</label>
+        <input id="bubbleMax" type="range" min="50" max="95" value="78" oninput="applyBubbleShape()" style="width:100%;margin:6px 0 12px">
+        <label class="muted" style="font-size:12px">Padding (size)</label>
+        <input id="bubblePad" type="range" min="6" max="20" value="10" oninput="applyBubbleShape()" style="width:100%;margin:6px 0 12px">
+        <div id="bubblePreview" class="msg-row mine" style="margin-top:8px">
+          <div class="chat-bubble">
+            <div class="body-text">Preview bubble</div>
+            <div class="time-meta">05:08 PM</div>
+          </div>
+        </div>
+        <button type="button" class="btn secondary" style="margin-top:10px" onclick="resetBubbleShape()">Reset bubble</button>
       </div>
     </section>
 
@@ -1965,6 +2068,10 @@ function handleChatTyping() {
 
 function formatShortTime(iso) { try { return new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }); } catch { return ""; } }
 
+function pinKey(fid) { return "mg_pins_" + (user?.id || "x") + "_" + (fid || ""); }
+function readPins(fid) { try { return JSON.parse(localStorage.getItem(pinKey(fid)) || "[]"); } catch { return []; } }
+function writePins(fid, ids) { try { localStorage.setItem(pinKey(fid), JSON.stringify(ids || [])); } catch {} }
+
 async function renderChatThread() {
   const fid = $("chatFriendSelect")?.value, box = $("chatThread");
   if (!box || !user) return;
@@ -1981,13 +2088,109 @@ async function renderChatThread() {
   if (error) return (box.innerHTML = `<p class="muted">Chat error: ${esc(error.message)}</p>`);
 
   const now = Date.now();
-  box.innerHTML = (rows || []).length ? rows.map(m => {
+  const pins = new Set(readPins(fid).map(String));
+  const list = rows || [];
+  const pinnedRows = list.filter(m => pins.has(String(m.id)));
+  const pinBanner = pinnedRows.length ? pinnedRows.map(m => {
+    const preview = (m.body || (m.media_url ? "[media]" : "")).slice(0, 80);
+    return `<div class="pin-banner">📌 <b>Pinned</b> — ${esc(preview)} <button type="button" class="btn secondary" style="width:auto;margin:0 0 0 8px;padding:3px 10px;font-size:11px" onclick="togglePinMessage('${esc(String(m.id))}')">Unpin</button></div>`;
+  }).join("") : "";
+
+  box.innerHTML = pinBanner + ((list.length) ? list.map(m => {
     const mine = String(m.sender_id) === myId;
+    const mid = String(m.id);
+    const isPinned = pins.has(mid);
     const expired = m.media_url && m.media_expires_at && new Date(m.media_expires_at).getTime() < now;
     const avatarHtml = mine ? "" : renderAvatarHtml(peer?.avatar_data, peer?.name || "Friend", "msg-avatar");
-    return `<div class="msg-row ${mine ? "mine" : "other"}">${avatarHtml}<div class="chat-bubble">${m.body ? `<div class="body-text">${esc(m.body)}</div>` : ""}${m.media_url && !expired ? (m.media_type === "video" ? `<video src="${esc(m.media_url)}" controls playsinline></video>` : `<img src="${esc(m.media_url)}" alt="media">`) : ""}${expired ? `<div class="ephemeral">Media expired (24h)</div>` : ""}<div class="time-meta">${esc(formatShortTime(m.created_at))}</div></div></div>`;
-  }).join("") : `<p class="muted">No messages yet</p>`;
+    const actions = `<div class="msg-actions">
+      <button type="button" onclick="togglePinMessage('${esc(mid)}')">${isPinned ? "Unpin" : "Pin"}</button>
+      ${mine ? `<button type="button" onclick="deleteChatMessage('${esc(mid)}')">Delete</button>` : ""}
+    </div>`;
+    return `<div class="msg-row ${mine ? "mine" : "other"}${isPinned ? " pinned" : ""}">${avatarHtml}<div class="chat-bubble">${m.body ? `<div class="body-text">${esc(m.body)}</div>` : ""}${m.media_url && !expired ? (m.media_type === "video" ? `<video src="${esc(m.media_url)}" controls playsinline></video>` : `<img src="${esc(m.media_url)}" alt="media">`) : ""}${expired ? `<div class="ephemeral">Media expired (24h)</div>` : ""}<div class="time-meta">${esc(formatShortTime(m.created_at))}</div>${actions}</div></div>`;
+  }).join("") : `<p class="muted">No messages yet</p>`);
   box.scrollTop = box.scrollHeight;
+}
+
+async function deleteChatMessage(id) {
+  if (!user || !id) return;
+  if (!confirm("Delete this message?")) return;
+  const { error } = await db.from("direct_messages").delete().eq("id", id).eq("sender_id", user.id);
+  if (error) return alert("Delete failed: " + error.message);
+  const fid = $("chatFriendSelect")?.value;
+  if (fid) {
+    writePins(fid, readPins(fid).filter(x => String(x) !== String(id)));
+  }
+  await renderChatThread();
+}
+
+function togglePinMessage(id) {
+  const fid = $("chatFriendSelect")?.value;
+  if (!fid || !id) return;
+  let pins = readPins(fid).map(String);
+  if (pins.includes(String(id))) pins = pins.filter(x => x !== String(id));
+  else pins = [String(id), ...pins].slice(0, 5);
+  writePins(fid, pins);
+  renderChatThread();
+}
+
+function applyBubbleShape() {
+  const r = $("bubbleRadius")?.value || 18;
+  const max = $("bubbleMax")?.value || 78;
+  const pad = $("bubblePad")?.value || 10;
+  const root = document.documentElement;
+  root.style.setProperty("--user-bubble-radius", r + "px");
+  root.style.setProperty("--user-bubble-max", max + "%");
+  root.style.setProperty("--user-bubble-pad", pad + "px " + (Math.round(+pad * 1.3)) + "px");
+  try {
+    localStorage.setItem("mg_bubble_shape", JSON.stringify({ r, max, pad }));
+  } catch {}
+}
+
+function resetBubbleShape() {
+  if ($("bubbleRadius")) $("bubbleRadius").value = 18;
+  if ($("bubbleMax")) $("bubbleMax").value = 78;
+  if ($("bubblePad")) $("bubblePad").value = 10;
+  applyBubbleShape();
+}
+
+function loadBubbleShape() {
+  try {
+    const s = JSON.parse(localStorage.getItem("mg_bubble_shape") || "null");
+    if (!s) return applyBubbleShape();
+    if ($("bubbleRadius")) $("bubbleRadius").value = s.r ?? 18;
+    if ($("bubbleMax")) $("bubbleMax").value = s.max ?? 78;
+    if ($("bubblePad")) $("bubblePad").value = s.pad ?? 10;
+  } catch {}
+  applyBubbleShape();
+}
+
+function spawnIntroCoins() {
+  const root = $("moneyIntro"); if (!root) return;
+  const symbols = ["💰", "💵", "🪙", "💎", "$"];
+  for (let i = 0; i < 28; i++) {
+    const el = document.createElement("span");
+    el.className = "coin";
+    el.textContent = symbols[i % symbols.length];
+    el.style.left = (Math.random() * 100) + "%";
+    el.style.animationDuration = (4 + Math.random() * 5) + "s";
+    el.style.animationDelay = (Math.random() * 3) + "s";
+    el.style.fontSize = (16 + Math.random() * 18) + "px";
+    root.appendChild(el);
+  }
+}
+
+function dismissMoneyIntro() {
+  const el = $("moneyIntro");
+  if (!el) return;
+  el.classList.add("hide");
+  try { sessionStorage.setItem("mg_intro_seen", "1"); } catch {}
+  setTimeout(() => el.remove(), 800);
+}
+
+function maybeShowMoneyIntro() {
+  try { if (sessionStorage.getItem("mg_intro_seen") === "1") { $("moneyIntro")?.remove(); return; } } catch {}
+  spawnIntroCoins();
+  setTimeout(() => dismissMoneyIntro(), 4500);
 }
 
 async function sendChat() {
@@ -2338,7 +2541,7 @@ function setChatTheme(name) {
   if (user) saveUserData(true);
 }
 function setFontSize(size) { document.documentElement.setAttribute("data-fs", size || "md"); data.ui_fs = size || "md"; document.querySelectorAll(".fs-btn").forEach(b => b.classList.toggle("active", b.dataset.fs === data.ui_fs)); localStorage.setItem("mg_ui_fs", data.ui_fs); }
-function renderSettings() { setTheme(data.ui_theme); setChatTheme(data.chat_theme); setFontSize(data.ui_fs); }
+function renderSettings() { setTheme(data.ui_theme); setChatTheme(data.chat_theme); setFontSize(data.ui_fs); loadBubbleShape(); }
 
 function dataSignature(d) { const { last_seen, ...rest } = d || {}; return JSON.stringify(rest); }
 
@@ -2387,6 +2590,7 @@ function showAuth() { $("auth").classList.remove("hidden"); $("survey").classLis
 function showSurvey() { $("auth").classList.add("hidden"); $("survey").classList.remove("hidden"); $("app").classList.add("hidden"); resetSurveyUI(); }
 function showApp() {
   $("auth").classList.add("hidden"); $("survey").classList.add("hidden"); $("app").classList.remove("hidden");
+  loadBubbleShape();
   setTheme(data.ui_theme || localStorage.getItem("mg_ui_theme") || "gold");
   setChatTheme(data.chat_theme || localStorage.getItem("mg_chat_theme") || "gold");
   setFontSize(data.ui_fs || localStorage.getItem("mg_ui_fs") || "md");
@@ -2414,7 +2618,7 @@ async function signOut() {
   await db.auth.signOut(); user = null; showAuth();
 }
 
-(async function init() { const { data: { session } } = await db.auth.getSession(); if (session?.user) { user = session.user; await afterLogin(); } else showAuth(); })();
+(async function init() { maybeShowMoneyIntro(); loadBubbleShape(); const { data: { session } } = await db.auth.getSession(); if (session?.user) { user = session.user; await afterLogin(); } else showAuth(); })();
 </script>
 </body>
 </html>
