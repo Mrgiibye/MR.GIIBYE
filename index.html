@@ -1203,7 +1203,6 @@ async function fetchMediaCourses() {
       remoteMediaCache = localList;
       return localList;
     }
-    // Prefer remote (shared). Merge any local-only ids not yet on server.
     const remote = rows || [];
     const remoteIds = new Set(remote.map(r => String(r.id)));
     const localOnly = localList.filter(x => x && x.id && !remoteIds.has(String(x.id)));
@@ -1242,7 +1241,6 @@ async function publishMedia() {
   const title = ($("mediaTitle")?.value || "").trim(), category = ($("mediaCategory")?.value || "").trim().toLowerCase(), link = ($("mediaLink")?.value || "").trim(), price = ($("mediaPrice")?.value || "").trim() || "Free", summary = ($("mediaSummary")?.value || "").trim();
   if (!title || !link || !ALLOWED_COURSE_TAGS.includes(category) || !summary) return ($("mediaPublishMsg").textContent = "Fill title, valid tag, link, and summary.");
   const item = {
-    id: "m_" + Date.now(),
     title, category,
     category_label: TAG_LABELS[category] || category,
     link, price, summary,
@@ -1254,13 +1252,12 @@ async function publishMedia() {
   const { error } = await db.from("media_courses").insert(item);
   if (error) {
     const localList = readLocalMedia();
-    localList.unshift(item);
+    localList.unshift({ ...item, id: "m_" + Date.now() });
     writeLocalMedia(localList);
     remoteMediaCache = localList;
     $("mediaPublishMsg").textContent = "Saved locally only (DB: " + error.message + "). Fix RLS on media_courses so others can read.";
   } else {
     $("mediaPublishMsg").textContent = "Published for everyone · tag " + (TAG_LABELS[category] || category);
-    // bust cache so other sessions see it
     remoteMediaCache = [];
   }
   $("mediaTitle").value = $("mediaLink").value = $("mediaPrice").value = $("mediaSummary").value = "";
@@ -1692,7 +1689,6 @@ async function refreshNotifications() {
       items.push({ id, type: "friend", friendshipId: r.id, title: `${who} sent you a friend request`, meta: new Date(r.created_at).toLocaleString(), unread: !readIds.has(id) });
     });
   }
-  // Load shared wins/help for notifications (all members)
   try {
     if (!remoteHelpCache.length) remoteHelpCache = await fetchCommunityPosts("help");
     if (!remoteWinsCache.length) remoteWinsCache = await fetchCommunityPosts("win");
@@ -1890,31 +1886,24 @@ async function postWin() {
   const t = ($("winText")?.value || "").trim();
   if (!t) return;
   if ($("winMsg")) $("winMsg").textContent = "Posting...";
-  const item = {
-    id: "w_" + Date.now(),
-    type: "win",
-    text: t,
-    tag: "win",
-    author: data.name || user?.email?.split("@")[0] || "Member",
-    author_id: user?.id || null,
-    created_at: new Date().toISOString()
-  };
+  const author = data.name || user?.email?.split("@")[0] || "Member";
+  const authorId = user?.id || null;
+  const createdAt = new Date().toISOString();
   let ok = false;
   try {
     const { error } = await db.from("community_posts").insert({
-      id: item.id,
       type: "win",
-      text: item.text,
+      text: t,
       tag: "win",
-      author: item.author,
-      author_id: item.author_id,
-      created_at: item.created_at
+      author,
+      author_id: authorId,
+      created_at: createdAt
     });
     if (error) throw error;
     ok = true;
   } catch (e) {
     const list = readWins();
-    list.unshift({ text: t, author: item.author, author_id: item.author_id, at: item.created_at, id: item.id });
+    list.unshift({ text: t, author, author_id: authorId, at: createdAt, id: "w_" + Date.now() });
     writeWins(list);
     if ($("winMsg")) $("winMsg").textContent = "Saved on this device only (DB: " + (e.message || e) + "). Create table community_posts for all users.";
   }
@@ -1944,31 +1933,24 @@ async function postHelp() {
   const tag = $("helpTag")?.value || "other";
   if (!t) return;
   if ($("helpMsg")) $("helpMsg").textContent = "Posting...";
-  const item = {
-    id: "h_" + Date.now(),
-    type: "help",
-    text: t,
-    tag,
-    author: data.name || user?.email?.split("@")[0] || "Member",
-    author_id: user?.id || null,
-    created_at: new Date().toISOString()
-  };
+  const author = data.name || user?.email?.split("@")[0] || "Member";
+  const authorId = user?.id || null;
+  const createdAt = new Date().toISOString();
   let ok = false;
   try {
     const { error } = await db.from("community_posts").insert({
-      id: item.id,
       type: "help",
-      text: item.text,
-      tag: item.tag,
-      author: item.author,
-      author_id: item.author_id,
-      created_at: item.created_at
+      text: t,
+      tag,
+      author,
+      author_id: authorId,
+      created_at: createdAt
     });
     if (error) throw error;
     ok = true;
   } catch (e) {
     const list = readHelp();
-    list.unshift({ text: t, tag, author: item.author, author_id: item.author_id, at: item.created_at, id: item.id });
+    list.unshift({ text: t, tag, author, author_id: authorId, at: createdAt, id: "h_" + Date.now() });
     writeHelp(list);
     if ($("helpMsg")) $("helpMsg").textContent = "Saved on this device only (DB: " + (e.message || e) + "). Create table community_posts for all users.";
   }
