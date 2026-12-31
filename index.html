@@ -1198,11 +1198,23 @@ async function fetchMediaCourses() {
   const localList = readLocalMedia();
   try {
     const { data: rows, error } = await db.from("media_courses").select("*").order("created_at", { ascending: false }).limit(100);
-    if (error) { remoteMediaCache = localList; return localList; }
-    remoteMediaCache = rows || [];
-    writeLocalMedia(remoteMediaCache);
+    if (error) {
+      console.warn("media_courses", error.message);
+      remoteMediaCache = localList;
+      return localList;
+    }
+    // Prefer remote (shared). Merge any local-only ids not yet on server.
+    const remote = rows || [];
+    const remoteIds = new Set(remote.map(r => String(r.id)));
+    const localOnly = localList.filter(x => x && x.id && !remoteIds.has(String(x.id)));
+    remoteMediaCache = [...localOnly, ...remote];
+    try { writeLocalMedia(remoteMediaCache); } catch {}
     return remoteMediaCache;
-  } catch { remoteMediaCache = localList; return localList; }
+  } catch (e) {
+    console.warn(e);
+    remoteMediaCache = localList;
+    return localList;
+  }
 }
 
 async function renderMedia() {
@@ -1229,12 +1241,32 @@ async function publishMedia() {
   if (!hasCreatorPro()) { alert("Creator PRO ($10/month) required to publish courses."); return page("premium"); }
   const title = ($("mediaTitle")?.value || "").trim(), category = ($("mediaCategory")?.value || "").trim().toLowerCase(), link = ($("mediaLink")?.value || "").trim(), price = ($("mediaPrice")?.value || "").trim() || "Free", summary = ($("mediaSummary")?.value || "").trim();
   if (!title || !link || !ALLOWED_COURSE_TAGS.includes(category) || !summary) return ($("mediaPublishMsg").textContent = "Fill title, valid tag, link, and summary.");
-  const item = { id: "m_" + Date.now(), title, category, category_label: TAG_LABELS[category], link, price, summary, author: data.name || user?.email?.split("@")[0] || "Member", author_id: user?.id || null };
+  const item = {
+    id: "m_" + Date.now(),
+    title, category,
+    category_label: TAG_LABELS[category] || category,
+    link, price, summary,
+    is_course: true,
+    author: data.name || user?.email?.split("@")[0] || "Member",
+    author_id: user?.id || null,
+    created_at: new Date().toISOString()
+  };
   const { error } = await db.from("media_courses").insert(item);
-  if (error) { const localList = readLocalMedia(); localList.unshift(item); writeLocalMedia(localList); $("mediaPublishMsg").textContent = "Saved locally (DB error: " + error.message + ")"; }
-  else { $("mediaPublishMsg").textContent = "Published under " + TAG_LABELS[category]; }
-  $("mediaTitle").value = $("mediaLink").value = $("mediaPrice").value = $("mediaSummary").value = ""; $("mediaCategory").value = "";
-  await renderMedia(); refreshNotifications();
+  if (error) {
+    const localList = readLocalMedia();
+    localList.unshift(item);
+    writeLocalMedia(localList);
+    remoteMediaCache = localList;
+    $("mediaPublishMsg").textContent = "Saved locally only (DB: " + error.message + "). Fix RLS on media_courses so others can read.";
+  } else {
+    $("mediaPublishMsg").textContent = "Published for everyone · tag " + (TAG_LABELS[category] || category);
+    // bust cache so other sessions see it
+    remoteMediaCache = [];
+  }
+  $("mediaTitle").value = $("mediaLink").value = $("mediaPrice").value = $("mediaSummary").value = "";
+  if ($("mediaCategory")) $("mediaCategory").value = "";
+  await renderMedia();
+  refreshNotifications();
 }
 
 async function deleteMedia(id) {
@@ -1660,10 +1692,29 @@ async function refreshNotifications() {
       items.push({ id, type: "friend", friendshipId: r.id, title: `${who} sent you a friend request`, meta: new Date(r.created_at).toLocaleString(), unread: !readIds.has(id) });
     });
   }
-  readHelp().slice(0, 15).forEach((h, i) => { if (isMoneyPostRelatedToUser(h.text || "", h.tag || "")) { const id = `help_${h.at || i}_${(h.text || "").slice(0, 16)}`; items.push({ id, type: "money", targetPage: "help", title: `Help (${h.tag || "money"}): ${(h.text || "").slice(0, 75)}`, meta: h.author || "Member", unread: !readIds.has(id) }); } });
-  readWins().slice(0, 15).forEach((w, i) => { if (isMoneyPostRelatedToUser(w.text || "", "win")) { const id = `win_${w.at || i}_${(w.text || "").slice(0, 16)}`; items.push({ id, type: "money", targetPage: "wins", title: `Win: ${(w.text || "").slice(0, 75)}`, meta: w.author || "Member", unread: !readIds.has(id) }); } });
+  // Load shared wins/help for notifications (all members)
+  try {
+    if (!remoteHelpCache.length) remoteHelpCache = await fetchCommunityPosts("help");
+    if (!remoteWinsCache.length) remoteWinsCache = await fetchCommunityPosts("win");
+  } catch {}
+  const helpSrc = remoteHelpCache.length ? remoteHelpCache : readHelp();
+  const winSrc = remoteWinsCache.length ? remoteWinsCache : readWins();
+  helpSrc.slice(0, 20).forEach((h, i) => {
+    const id = `help_${h.id || h.at || i}_${(h.text || "").slice(0, 16)}`;
+    const mine = user && h.author_id && String(h.author_id) === String(user.id);
+    items.push({ id, type: "money", targetPage: "help", title: `Help (${h.tag || "money"}): ${(h.text || "").slice(0, 75)}`, meta: h.author || "Member", unread: !mine && !readIds.has(id) });
+  });
+  winSrc.slice(0, 20).forEach((w, i) => {
+    const id = `win_${w.id || w.at || i}_${(w.text || "").slice(0, 16)}`;
+    const mine = user && w.author_id && String(w.author_id) === String(user.id);
+    items.push({ id, type: "money", targetPage: "wins", title: `Win: ${(w.text || "").slice(0, 75)}`, meta: w.author || "Member", unread: !mine && !readIds.has(id) });
+  });
   const mediaSource = remoteMediaCache.length ? remoteMediaCache : readLocalMedia();
-  mediaSource.slice(0, 15).forEach(m => { if (isMoneyPostRelatedToUser(`${m.title || ""} ${m.summary || ""}`, m.category || "")) { const id = `media_${m.id}`; items.push({ id, type: "money", targetPage: "media", title: `Course (${m.category_label || m.category}): ${m.title || ""}`, meta: m.author || "Creator", unread: !readIds.has(id) }); } });
+  mediaSource.slice(0, 20).forEach(m => {
+    const id = `media_${m.id}`;
+    const mine = user && m.author_id && String(m.author_id) === String(user.id);
+    items.push({ id, type: "money", targetPage: "media", title: `Course (${m.category_label || m.category}): ${m.title || ""}`, meta: m.author || "Creator", unread: !mine && !readIds.has(id) });
+  });
   notifItems = items; renderNotifBell();
 }
 function renderNotifBell() {
@@ -1810,10 +1861,137 @@ const readWins = () => { try { return JSON.parse(localStorage.getItem(WINS_KEY) 
 const writeWins = v => localStorage.setItem(WINS_KEY, JSON.stringify(v || []));
 const readHelp = () => { try { return JSON.parse(localStorage.getItem(HELP_KEY) || "[]"); } catch { return []; } };
 const writeHelp = v => localStorage.setItem(HELP_KEY, JSON.stringify(v || []));
-function postWin() { const t = ($("winText")?.value || "").trim(); if (!t) return; const list = readWins(); list.unshift({ text: t, author: data.name || user?.email?.split("@")[0] || "Member", at: new Date().toISOString() }); writeWins(list); $("winText").value = ""; renderWins(); refreshNotifications(); }
-function renderWins() { const box = $("winsList"); if (!box) return; const list = readWins(); box.innerHTML = list.length ? list.map(w => `<div class="friend-row" style="flex-direction:column;align-items:flex-start"><b>${esc(w.author)}</b><div style="margin-top:4px">${esc(w.text)}</div></div>`).join("") : `<p class="muted">No wins yet.</p>`; }
-function postHelp() { const t = ($("helpText")?.value || "").trim(); const tag = $("helpTag")?.value || "other"; if (!t) return; const list = readHelp(); list.unshift({ text: t, tag, author: data.name || user?.email?.split("@")[0] || "Member", at: new Date().toISOString() }); writeHelp(list); $("helpText").value = ""; renderHelp(); refreshNotifications(); }
-function renderHelp() { const box = $("helpList"); if (!box) return; const list = readHelp(); box.innerHTML = list.length ? list.map(h => `<div class="friend-row" style="flex-direction:column;align-items:flex-start"><span class="rank-chip">${esc(h.tag)}</span><div style="margin-top:6px">${esc(h.text)}</div></div>`).join("") : `<p class="muted">No questions yet.</p>`; }
+let remoteWinsCache = [];
+let remoteHelpCache = [];
+
+async function fetchCommunityPosts(type) {
+  try {
+    const { data: rows, error } = await db.from("community_posts")
+      .select("*")
+      .eq("type", type)
+      .order("created_at", { ascending: false })
+      .limit(80);
+    if (error) throw error;
+    return (rows || []).map(r => ({
+      id: r.id,
+      text: r.text || r.body || "",
+      tag: r.tag || "other",
+      author: r.author || "Member",
+      author_id: r.author_id || r.user_id || null,
+      at: r.created_at || r.at || new Date().toISOString()
+    }));
+  } catch (e) {
+    console.warn("community_posts fetch", e?.message || e);
+    return type === "win" ? readWins() : readHelp();
+  }
+}
+
+async function postWin() {
+  const t = ($("winText")?.value || "").trim();
+  if (!t) return;
+  if ($("winMsg")) $("winMsg").textContent = "Posting...";
+  const item = {
+    id: "w_" + Date.now(),
+    type: "win",
+    text: t,
+    tag: "win",
+    author: data.name || user?.email?.split("@")[0] || "Member",
+    author_id: user?.id || null,
+    created_at: new Date().toISOString()
+  };
+  let ok = false;
+  try {
+    const { error } = await db.from("community_posts").insert({
+      id: item.id,
+      type: "win",
+      text: item.text,
+      tag: "win",
+      author: item.author,
+      author_id: item.author_id,
+      created_at: item.created_at
+    });
+    if (error) throw error;
+    ok = true;
+  } catch (e) {
+    const list = readWins();
+    list.unshift({ text: t, author: item.author, author_id: item.author_id, at: item.created_at, id: item.id });
+    writeWins(list);
+    if ($("winMsg")) $("winMsg").textContent = "Saved on this device only (DB: " + (e.message || e) + "). Create table community_posts for all users.";
+  }
+  if (ok && $("winMsg")) $("winMsg").textContent = "Posted — all members can see this.";
+  if ($("winText")) $("winText").value = "";
+  await renderWins();
+  refreshNotifications();
+}
+
+async function renderWins() {
+  const box = $("winsList"); if (!box) return;
+  const list = await fetchCommunityPosts("win");
+  remoteWinsCache = list;
+  writeWins(list);
+  box.innerHTML = list.length ? list.map(w => `
+    <div class="friend-row" style="flex-direction:column;align-items:flex-start">
+      <div style="width:100%;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
+        <b>${esc(w.author)}</b>
+        <span class="muted" style="font-size:11px">${w.at ? new Date(w.at).toLocaleString() : ""}</span>
+      </div>
+      <div style="margin-top:6px;line-height:1.5">${esc(w.text)}</div>
+    </div>`).join("") : `<p class="muted">No wins yet. Be the first.</p>`;
+}
+
+async function postHelp() {
+  const t = ($("helpText")?.value || "").trim();
+  const tag = $("helpTag")?.value || "other";
+  if (!t) return;
+  if ($("helpMsg")) $("helpMsg").textContent = "Posting...";
+  const item = {
+    id: "h_" + Date.now(),
+    type: "help",
+    text: t,
+    tag,
+    author: data.name || user?.email?.split("@")[0] || "Member",
+    author_id: user?.id || null,
+    created_at: new Date().toISOString()
+  };
+  let ok = false;
+  try {
+    const { error } = await db.from("community_posts").insert({
+      id: item.id,
+      type: "help",
+      text: item.text,
+      tag: item.tag,
+      author: item.author,
+      author_id: item.author_id,
+      created_at: item.created_at
+    });
+    if (error) throw error;
+    ok = true;
+  } catch (e) {
+    const list = readHelp();
+    list.unshift({ text: t, tag, author: item.author, author_id: item.author_id, at: item.created_at, id: item.id });
+    writeHelp(list);
+    if ($("helpMsg")) $("helpMsg").textContent = "Saved on this device only (DB: " + (e.message || e) + "). Create table community_posts for all users.";
+  }
+  if (ok && $("helpMsg")) $("helpMsg").textContent = "Question posted — others will get a notification.";
+  if ($("helpText")) $("helpText").value = "";
+  await renderHelp();
+  refreshNotifications();
+}
+
+async function renderHelp() {
+  const box = $("helpList"); if (!box) return;
+  const list = await fetchCommunityPosts("help");
+  remoteHelpCache = list;
+  writeHelp(list);
+  box.innerHTML = list.length ? list.map(h => `
+    <div class="friend-row" style="flex-direction:column;align-items:flex-start">
+      <div style="width:100%;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
+        <span class="rank-chip">${esc(h.tag)}</span>
+        <span class="muted" style="font-size:11px">${esc(h.author)} · ${h.at ? new Date(h.at).toLocaleString() : ""}</span>
+      </div>
+      <div style="margin-top:8px;line-height:1.55">${esc(h.text)}</div>
+    </div>`).join("") : `<p class="muted">No questions yet.</p>`;
+}
 
 function setTheme(name) { document.documentElement.setAttribute("data-theme", name || "gold"); data.ui_theme = name || "gold"; document.querySelectorAll(".theme-btn[data-theme]").forEach(b => b.classList.toggle("active", b.dataset.theme === data.ui_theme)); localStorage.setItem("mg_ui_theme", data.ui_theme); }
 function setChatTheme(name) {
