@@ -755,7 +755,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
     <div class="rank-modal-body">
       <div class="rank-modal-top">
         <div id="rankModalAvatarWrap"></div>
-        <button type="button" class="btn secondary" style="width:auto;margin:0;padding:6px 12px;font-size:12px" onclick="closeRankProfileModal()">Đóng</button>
+        <button type="button" class="btn secondary" style="width:auto;margin:0;padding:6px 12px;font-size:12px" onclick="closeRankProfileModal()">Close</button>
       </div>
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
         <h3 id="rankModalName" style="font-family:var(--display);font-size:19px;margin:0">Member</h3>
@@ -1142,25 +1142,25 @@ function getRankFriendRelation(targetId) {
 function renderRankModalActions(targetId, targetName) {
   const box = $("rankModalActions"); if (!box) return;
   const rel = getRankFriendRelation(targetId);
-  if (rel.type === "self") return (box.innerHTML = `<button type="button" class="btn secondary" onclick="closeRankProfileModal();page('profile')">Sửa profile</button>`);
-  if (rel.type === "friends") return (box.innerHTML = `<button type="button" class="btn" onclick="closeRankProfileModal();openChatWith('${esc(targetId)}')">Nhắn tin</button><button type="button" class="btn secondary" onclick="closeRankProfileModal();submitUserReport('${esc(targetId)}','${esc(targetName)}')">Báo cáo</button>`);
-  if (rel.type === "outgoing") return (box.innerHTML = `<button type="button" class="btn secondary" disabled>Đã gửi lời mời</button>`);
-  if (rel.type === "incoming") return (box.innerHTML = `<button type="button" class="btn" onclick="acceptRankFriend('${esc(rel.rel.friendship_id)}','${esc(targetId)}','${esc(targetName)}')">Chấp nhận kết bạn</button>`);
-  if (rel.type === "blocked") return (box.innerHTML = `<button type="button" class="btn secondary" disabled>Đã chặn</button>`);
-  box.innerHTML = `<button type="button" class="btn" onclick="sendRankFriendRequest('${esc(targetId)}','${esc(targetName)}')">Kết bạn</button><button type="button" class="btn secondary" onclick="closeRankProfileModal();submitUserReport('${esc(targetId)}','${esc(targetName)}')">Báo cáo</button>`;
+  if (rel.type === "self") return (box.innerHTML = `<button type="button" class="btn secondary" onclick="closeRankProfileModal();page('profile')">Edit Profile</button>`);
+  if (rel.type === "friends") return (box.innerHTML = `<button type="button" class="btn" onclick="closeRankProfileModal();openChatWith('${esc(targetId)}')">Message</button><button type="button" class="btn secondary" onclick="closeRankProfileModal();submitUserReport('${esc(targetId)}','${esc(targetName)}')">Report</button>`);
+  if (rel.type === "outgoing") return (box.innerHTML = `<button type="button" class="btn secondary" disabled>Request Sent</button>`);
+  if (rel.type === "incoming") return (box.innerHTML = `<button type="button" class="btn" onclick="acceptRankFriend('${esc(rel.rel.friendship_id)}','${esc(targetId)}','${esc(targetName)}')">Accept Friend</button>`);
+  if (rel.type === "blocked") return (box.innerHTML = `<button type="button" class="btn secondary" disabled>Blocked</button>`);
+  box.innerHTML = `<button type="button" class="btn" onclick="sendRankFriendRequest('${esc(targetId)}','${esc(targetName)}')">Add Friend</button><button type="button" class="btn secondary" onclick="closeRankProfileModal();submitUserReport('${esc(targetId)}','${esc(targetName)}')">Report</button>`;
 }
 
 async function sendRankFriendRequest(targetId, targetName) {
-  const msg = $("rankModalMsg"); if (msg) msg.textContent = "Đang gửi lời mời...";
+  const msg = $("rankModalMsg"); if (msg) msg.textContent = "Sending request...";
   await sendFriendRequest(targetId);
-  if (msg) msg.textContent = `Đã gửi lời mời kết bạn tới ${targetName || "người này"}.`;
+  if (msg) msg.textContent = `Friend request sent to ${targetName || "this user"}.`;
   renderRankModalActions(targetId, targetName);
 }
 
 async function acceptRankFriend(friendshipId, targetId, targetName) {
-  const msg = $("rankModalMsg"); if (msg) msg.textContent = "Đang xác nhận...";
+  const msg = $("rankModalMsg"); if (msg) msg.textContent = "Accepting...";
   await acceptFriendRequest(friendshipId);
-  if (msg) msg.textContent = `Đã là bạn với ${targetName || "người này"}.`;
+  if (msg) msg.textContent = `You are now friends with ${targetName || "this user"}.`;
   renderRankModalActions(targetId, targetName);
 }
 
@@ -1191,8 +1191,8 @@ async function openRankProfile(targetId) {
   if ($("rankModalName")) $("rankModalName").textContent = profile.name;
   if ($("rankModalRank")) $("rankModalRank").textContent = rankLabelForScore(profile.score, profile.is_pro);
   if ($("rankModalOnline")) { $("rankModalOnline").textContent = profile.online ? "● Online" : "○ Offline"; $("rankModalOnline").style.color = profile.online ? "#22c55e" : "var(--muted)"; }
-  if ($("rankModalMeta")) $("rankModalMeta").textContent = `Điểm: ${profile.score}${profile.path ? ` · Path: ${profile.path}` : ""}`;
-  if ($("rankModalBio")) $("rankModalBio").textContent = profile.bio || "Chưa có bio.";
+  if ($("rankModalMeta")) $("rankModalMeta").textContent = `Score: ${profile.score}${profile.path ? ` · Path: ${profile.path}` : ""}`;
+  if ($("rankModalBio")) $("rankModalBio").textContent = profile.bio || "No bio yet.";
   if ($("rankModalMsg")) $("rankModalMsg").textContent = "";
   renderRankModalActions(uid, profile.name);
   modal.classList.remove("hidden");
