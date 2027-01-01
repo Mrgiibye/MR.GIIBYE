@@ -296,7 +296,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 .chat-thread-wrap { position: relative; width: 100%; margin-bottom: 10px; }
 .chat-thread {
-  height: clamp(360px, 56dvh, 640px);
+  height: clamp(280px, 48dvh, 640px);
   overflow-y: auto; display: flex; flex-direction: column; gap: 10px;
   margin-bottom: 0; padding: 12px 12px 20px; width: 100%;
   border: 1px solid var(--chat-border); border-radius: 15px; background: var(--chat-bg);
@@ -355,16 +355,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   background: #d4af37; color: #09090b; border: 0; border-radius: 999px;
   padding: 10px 22px; font-weight: 800; cursor: pointer;
 }
-.coin { position: absolute; font-size: 22px; opacity: 0.85; animation: coinFall linear infinite; pointer-events: none; }
-@keyframes coinFall {
-  0% { transform: translateY(-12vh) rotate(0deg); opacity: 0; }
-  10% { opacity: 1; }
-  100% { transform: translateY(110vh) rotate(360deg); opacity: 0.2; }
-}
-@keyframes introPulse {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.05); }
-}
+@keyframes introPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
 .cash-tag { position: absolute; z-index: 1; font-size: 11px; font-weight: 800; letter-spacing: 1px; color: rgba(245,230,168,0.55); }
 
 #chatText { min-height: 64px; max-height: 160px; resize: vertical; scroll-margin-bottom: 140px; }
@@ -779,22 +770,16 @@ const MEDIA_BUCKET = "avatars";
 const MAX_VIDEO_BYTES = 12 * 1024 * 1024;
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 
-const MEDIA_KEY = "mg_media_items_v1";
 const NOTIF_READ_KEY = "mg_notif_read_v1_";
 const FRIEND_PROFILES_KEY = "mg_friend_profiles_v1";
-const PEER_BANNER_H_KEY = "mg_peer_banner_h_v1";
 const CHAT_THREAD_H_KEY = "mg_chat_thread_h_v1";
 const GRIND_STATE_KEY = "mg_grind_state_v1";
 const GRIND_CHANNEL_NAME = "mg_live_grind_room";
 const POINTS_PER_MINUTE = 1;
 
 const DEFAULT_GRIND_ACTIVITIES = {
-  fiverr: "Writing gig",
-  dropshipping: "Testing creatives",
-  shopify: "Fixing checkout",
-  trading: "Marking HTF levels",
-  resell: "Checking sold comps",
-  content: "Scripting hooks"
+  fiverr: "Writing gig", dropshipping: "Testing creatives", shopify: "Fixing checkout",
+  trading: "Marking HTF levels", resell: "Checking sold comps", content: "Scripting hooks"
 };
 
 let user = null;
@@ -840,15 +825,6 @@ const GENERAL_LESSONS = {
     "Skills and discipline are the only assets no one can take away."
   ],
   disclaimer: "All numbers in these lessons are illustrative examples."
-};
-
-const PATH_TOOLS = {
-  fiverr: [{ name: "Fiverr", url: "https://www.fiverr.com", device: "Laptop / Phone", note: "Build a gig around one narrow niche." }],
-  dropshipping: [{ name: "Meta Ads Library", url: "https://www.facebook.com/ads/library", device: "Laptop", note: "Study competitor angles." }],
-  shopify: [{ name: "Shopify", url: "https://www.shopify.com", device: "Laptop", note: "Launch a dedicated storefront." }],
-  trading: [{ name: "TradingView", url: "https://www.tradingview.com", device: "Laptop / Phone", note: "Log setups and practice discipline." }],
-  resell: [{ name: "eBay", url: "https://www.ebay.com", device: "Laptop / Phone", note: "Check sold comps first." }],
-  content: [{ name: "YouTube", url: "https://www.youtube.com", device: "Laptop / Phone", note: "Build trust over time." }]
 };
 
 const PATHS = [
@@ -1396,13 +1372,36 @@ function renderFriendsListOnly() {
 }
 
 function updateChatPeerHeader() {
-  const fid = $("chatFriendSelect")?.value, peer = supaFriends.find(f => String(f.id) === String(fid));
-  const bannerEl = $("chatPeerBanner"), nameEl = $("chatPeerName"), subEl = $("chatPeerSub");
+  const fid = $("chatFriendSelect")?.value;
+  const peer = supaFriends.find(f => String(f.id) === String(fid)) || supaFriends.find(f => f.status === "accepted");
+  const bannerEl = $("chatPeerBanner");
+  const avatarEl = $("chatPeerAvatar");
+  const dotEl = $("chatPeerDot");
+  const nameEl = $("chatPeerName");
+  const subEl = $("chatPeerSub");
+
   const bannerSrc = peer?.banner_url || peer?.banner_data || "";
-  if (bannerEl) bannerEl.innerHTML = bannerSrc ? (peer.banner_type === "video" ? `<video src="${esc(bannerSrc)}" autoplay muted loop playsinline></video>` : `<img src="${esc(bannerSrc)}" alt="">`) : "";
+  if (bannerEl) {
+    bannerEl.innerHTML = bannerSrc
+      ? (peer.banner_type === "video" ? `<video src="${esc(bannerSrc)}" autoplay muted loop playsinline></video>` : `<img src="${esc(bannerSrc)}" alt="">`)
+      : "";
+  }
+  if (avatarEl) {
+    if (peer?.avatar_data) {
+      avatarEl.outerHTML = `<img id="chatPeerAvatar" class="chat-peer-avatar" src="${esc(peer.avatar_data)}" alt="${esc(peer.name || "Member")}">`;
+    } else {
+      avatarEl.outerHTML = `<div id="chatPeerAvatar" class="chat-peer-avatar">${esc(initials(peer?.name || "?"))}</div>`;
+    }
+  }
+  const online = peer ? isFriendOnline(peer) : false;
+  if (dotEl) dotEl.classList.toggle("is-online", online);
   if (nameEl) nameEl.textContent = peer ? peer.name : "Select a friend";
-  if (subEl) subEl.textContent = peer ? (isFriendOnline(peer) ? "● Online" : "○ Offline") : "○ Offline";
+  if (subEl) {
+    const statusText = online ? "● Online" : "○ Offline";
+    subEl.textContent = peer?.custom_status ? `${statusText} · ${peer.custom_status}` : statusText;
+  }
 }
+
 function onChatPeerChanged() { updateChatPeerHeader(); renderChatThread(); }
 async function findAccountabilityPartner() {
   const { data: rows } = await db.from("user_data").select("user_id, email, data").limit(20);
@@ -1416,6 +1415,7 @@ async function renderFriendsPage() {
     const avail = supaFriends.filter(f => f.status === "accepted");
     sel.innerHTML = avail.map(f => `<option value="${esc(f.id)}">${esc(f.name)}</option>`).join("") || `<option value="">No friends</option>`;
     if (prev && avail.some(f => f.id === prev)) sel.value = prev;
+    else if (avail.length) sel.value = avail[0].id;
   }
   updateChatPeerHeader(); applySavedChatHeight(); await renderChatThread();
   clearInterval(chatPollTimer); chatPollTimer = setInterval(() => { if ($("friends")?.classList.contains("active")) renderChatThread(); }, 4000);
