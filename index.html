@@ -153,7 +153,25 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .grind-btn-save { grid-column: 1 / -1; width: 100%; }
 }
 
+.rank-board { margin-bottom: 12px; }
+.rank-my-card {
+  position: relative; overflow: hidden; border-radius: 16px; border: 1px solid var(--line);
+  background: #0b0b0e; min-height: 140px; margin-bottom: 12px;
+}
+.rank-my-bg { position: absolute; inset: 0; }
+.rank-my-bg img, .rank-my-bg video { width: 100%; height: 100%; object-fit: cover; opacity: 0.35; }
+.rank-my-fg { position: relative; z-index: 1; padding: 16px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+.rank-my-stats { flex: 1; min-width: 140px; }
+.rank-my-stats h3 { font-family: var(--display); font-size: 18px; margin-bottom: 4px; }
+.rank-lb-row {
+  display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+  border: 1px solid #282830; border-radius: 12px; background: #0b0b0e; margin-bottom: 8px;
+}
+.rank-lb-pos { width: 28px; font-weight: 800; color: var(--accent-2); font-family: var(--display); }
+.rank-lb-score { margin-left: auto; font-weight: 800; color: var(--accent-2); font-variant-numeric: tabular-nums; }
+.rank-bg-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; }
 .activity-showcase { margin-top: 12px; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: #0a0a0d; }
+
 .activity-showcase-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-bottom: 1px solid #23232b; font-size: 12.5px; font-weight: 700; color: var(--accent-2); }
 .activity-showcase-media img, .activity-showcase-media video { width: 100%; max-height: 240px; object-fit: cover; display: block; }
 
@@ -538,14 +556,16 @@ button, input, select, textarea { font: inherit; color: inherit; }
         <div class="stat"><div class="l">Learner PRO rate</div><div class="v" id="homeProRate">$1/mo</div></div>
       </div>
 
-      <section id="liveGrindPanel" class="panel grind-panel" aria-label="Who is grinding right now">
+      <section id="liveGrindPanel" class="panel grind-panel rank-board" aria-label="Rank board and live grinders">
         <div class="grind-head">
           <div class="grind-title-wrap">
             <span class="grind-dot"></span>
-            <h3>Who’s grinding right now</h3>
+            <h3>Rank Board · Live Grind</h3>
           </div>
           <span id="grindOnlineCount" class="grind-count">0 online</span>
         </div>
+        <p class="muted" style="font-size:12.5px;margin-bottom:10px">Stay online + hit Update to raise grind score. Higher score = higher rank. Rank background (photo/video) needs PRO.</p>
+        <div id="myRankCard" class="rank-my-card"></div>
         <div class="grind-controls">
           <select id="grindPathSelect" aria-label="Choose Money Path">
             <option value="fiverr">Fiverr</option>
@@ -554,10 +574,22 @@ button, input, select, textarea { font: inherit; color: inherit; }
             <option value="trading">Trading</option>
             <option value="resell">Resell</option>
             <option value="content">Content</option>
+            <option value="another">Another</option>
           </select>
           <input id="grindActivityInput" type="text" maxlength="48" placeholder="e.g. Writing gig, Listing comps...">
           <button id="grindSaveBtn" type="button" class="btn grind-btn-save">Update</button>
         </div>
+        <div class="rank-bg-tools">
+          <label class="btn secondary" style="width:auto;margin:0;padding:8px 12px;font-size:12px;cursor:pointer">
+            Rank background (PRO)
+            <input id="rankBgFile" type="file" accept="image/*,video/*" class="hidden" onchange="onRankBgPicked()">
+          </label>
+          <button type="button" class="btn secondary" style="width:auto;margin:0;padding:8px 12px;font-size:12px" onclick="clearRankBg()">Clear BG</button>
+          <span id="rankBgName" class="muted" style="font-size:12px">No rank background</span>
+        </div>
+        <h3 style="margin:14px 0 8px;font-size:14px">Leaderboard</h3>
+        <div id="rankLeaderboard"></div>
+        <h3 style="margin:14px 0 8px;font-size:14px">Live now</h3>
         <div id="grindList" class="grind-list"></div>
       </section>
 
@@ -891,7 +923,7 @@ const DEFAULT_GRIND_ACTIVITIES = {
 
 let user = null;
 let data = {
-  name: "", bio: "", custom_status: "", survey: null, survey_done: false, access_locked: false, rank_xp: 0,
+  name: "", bio: "", custom_status: "", survey: null, survey_done: false, access_locked: false, rank_xp: 0, grind_score: 0, rank_bg_url: "", rank_bg_type: "image",
   ui_theme: "gold", ui_fs: "md", chat_theme: "gold",
   pro_active: false, creator_pro: false, pro_until: null, pro_plan: null,
   owner_note: "", owner_note_id: null, dismissed_owner_note: "", starred_under18: false,
@@ -1351,6 +1383,26 @@ function formatGrindElapsed(startedAt) {
   const mins = Math.max(1, Math.floor((Date.now() - Number(startedAt || Date.now())) / 60000));
   return `${mins} min`;
 }
+function grindMinutes(startedAt) {
+  return Math.max(0, Math.floor((Date.now() - Number(startedAt || Date.now())) / 60000));
+}
+function grindScoreFrom(u) {
+  const base = Number(u.grind_score || u.rank_xp || 0);
+  const liveBonus = u.is_live ? grindMinutes(u.started_at) * 2 : 0;
+  return Math.floor(base + liveBonus);
+}
+function rankBadgeFileForScore(score, isPro) {
+  if (isPro) return RANK_BADGES.PRO.file;
+  if (score >= 280) return RANK_BADGES.S.file;
+  if (score >= 80) return RANK_BADGES.B.file;
+  return RANK_BADGES.C.file;
+}
+function rankLabelForScore(score, isPro) {
+  if (isPro) return RANK_BADGES.PRO.label;
+  if (score >= 280) return RANK_BADGES.S.label;
+  if (score >= 80) return RANK_BADGES.B.label;
+  return RANK_BADGES.C.label;
+}
 
 function syncGrindControls() {
   const s = readGrindState();
@@ -1376,6 +1428,11 @@ function rebuildGrindMap() {
       started_at: Number(latest.started_at) || Date.now(),
       activity_media_url: latest.activity_media_url || "",
       activity_media_type: latest.activity_media_type || "image",
+      rank_bg_url: latest.rank_bg_url || "",
+      rank_bg_type: latest.rank_bg_type || "image",
+      rank_xp: Number(latest.rank_xp || 0),
+      grind_score: Number(latest.grind_score || 0),
+      is_pro: !!latest.is_pro,
       is_live: true
     });
   });
@@ -1409,6 +1466,11 @@ async function pollGrindersFromDb() {
         started_at: Number(g.started_at || lastTs || Date.now()),
         activity_media_url: hasPro ? (d.activity_media_url || "") : "",
         activity_media_type: d.activity_media_type || "image",
+        rank_bg_url: hasPro ? (d.rank_bg_url || "") : "",
+        rank_bg_type: d.rank_bg_type || "image",
+        rank_xp: Number(d.rank_xp || 0),
+        grind_score: Number(d.grind_score || d.rank_xp || 0),
+        is_pro: hasPro,
         is_live: onlineUserIds.has(uid)
       });
     });
@@ -1431,6 +1493,9 @@ async function broadcastGrindPresence(resetTimer = false) {
     started_at: changed ? Date.now() : prev.started_at
   });
   const canShowMedia = hasActivePro();
+  if (resetTimer) addRankXp(3, "grind_update");
+  const mins = grindMinutes(next.started_at);
+  data.grind_score = Math.max(Number(data.grind_score || 0), getUserXp()) + (resetTimer ? 5 : 0);
   const payload = {
     user_id: String(user.id),
     name: data.name || user.email?.split("@")[0] || "Member",
@@ -1439,6 +1504,11 @@ async function broadcastGrindPresence(resetTimer = false) {
     started_at: next.started_at,
     activity_media_url: canShowMedia ? (data.activity_media_url || "") : "",
     activity_media_type: data.activity_media_type || "image",
+    rank_bg_url: canShowMedia ? (data.rank_bg_url || "") : "",
+    rank_bg_type: data.rank_bg_type || "image",
+    rank_xp: getUserXp(),
+    grind_score: Number(data.grind_score || 0),
+    is_pro: !!canShowMedia,
     is_live: true
   };
   data.grind_state = { path: next.path, activity: next.activity, started_at: next.started_at };
@@ -1461,36 +1531,88 @@ function renderActivityMediaHtml(url, type, cls = "grind-media-preview") {
 function renderLiveGrind() {
   const countEl = $("grindOnlineCount");
   const listEl = $("grindList");
+  const lbEl = $("rankLeaderboard");
+  const myCard = $("myRankCard");
   if (!countEl || !listEl) return;
 
   const myId = user ? String(user.id) : "";
   const merged = new Map();
 
-  grindDbGrinders.forEach(u => merged.set(String(u.user_id), { ...u }));
+  (grindDbGrinders || []).forEach(u => merged.set(String(u.user_id), { ...u }));
   grindPresenceMap.forEach((u, uid) => {
     const prev = merged.get(String(uid)) || {};
     merged.set(String(uid), { ...prev, ...u, is_live: true });
   });
 
-  const allOnline = Array.from(merged.values()).filter(u => !supaBlockedIds.has(String(u.user_id)));
-  if (myId && !allOnline.some(u => String(u.user_id) === myId)) {
-    allOnline.unshift({ user_id: myId });
+  const all = Array.from(merged.values()).filter(u => u && u.user_id);
+  const online = all.filter(u => u.is_live);
+  countEl.textContent = online.length + " online";
+
+  // My rank card
+  if (myCard && user) {
+    const me = merged.get(myId) || {
+      name: data.name || "You",
+      grind_score: data.grind_score || getUserXp(),
+      rank_xp: getUserXp(),
+      started_at: readGrindState().started_at,
+      is_live: true,
+      is_pro: hasActivePro(),
+      rank_bg_url: hasActivePro() ? (data.rank_bg_url || "") : "",
+      rank_bg_type: data.rank_bg_type || "image"
+    };
+    const score = grindScoreFrom({ ...me, is_live: true, started_at: me.started_at || readGrindState().started_at });
+    const label = rankLabelForScore(score, hasActivePro());
+    const badge = rankBadgeFileForScore(score, hasActivePro());
+    const bg = hasActivePro() ? (data.rank_bg_url || me.rank_bg_url || "") : "";
+    const bgType = data.rank_bg_type || me.rank_bg_type || "image";
+    const bgHtml = bg
+      ? (bgType === "video"
+          ? `<div class="rank-my-bg"><video src="${esc(bg)}" autoplay muted loop playsinline></video></div>`
+          : `<div class="rank-my-bg"><img src="${esc(bg)}" alt=""></div>`)
+      : "";
+    myCard.innerHTML = `${bgHtml}
+      <div class="rank-my-fg">
+        <img class="rank-badge-img lg" src="${esc(badge)}" alt="${esc(label)}" onerror="this.style.display='none'">
+        <div class="rank-my-stats">
+          <h3>${esc(me.name || data.name || "You")}</h3>
+          <div class="rank-chip">${esc(label)}</div>
+          <div class="muted" style="margin-top:6px;font-size:13px">Grind score <b style="color:var(--accent-2)">${score}</b> · XP ${getUserXp()} · ${esc(formatGrindElapsed(me.started_at || readGrindState().started_at))} live</div>
+        </div>
+      </div>`;
+    if ($("rankBgName")) $("rankBgName").textContent = bg ? "Background active (PRO)" : "No rank background";
   }
-  countEl.textContent = `${allOnline.length} online`;
 
-  const peers = allOnline
-    .filter(u => String(u.user_id) !== myId && u.name)
-    .sort((a, b) => (b.started_at || 0) - (a.started_at || 0));
+  // Leaderboard by grind score
+  const ranked = all.slice().sort((a, b) => grindScoreFrom(b) - grindScoreFrom(a)).slice(0, 20);
+  if (lbEl) {
+    lbEl.innerHTML = ranked.length ? ranked.map((u, i) => {
+      const score = grindScoreFrom(u);
+      const isPro = !!u.is_pro;
+      const badge = rankBadgeFileForScore(score, isPro);
+      const label = rankLabelForScore(score, isPro);
+      return `<div class="rank-lb-row">
+        <span class="rank-lb-pos">#${i + 1}</span>
+        <img class="rank-badge-img" style="width:36px;height:36px" src="${esc(badge)}" alt="" onerror="this.style.display='none'">
+        <div style="min-width:0;flex:1">
+          <div style="font-weight:700;font-size:13.5px">${esc(u.name || "Member")}</div>
+          <div class="muted" style="font-size:11.5px">${esc(label)} · ${esc(u.path || "")}${u.is_live ? " · LIVE" : ""}</div>
+        </div>
+        <span class="rank-lb-score">${score}</span>
+      </div>`;
+    }).join("") : `<div class="muted" style="padding:8px">No grinders yet — hit Update to appear.</div>`;
+  }
 
+  const peers = online.filter(u => String(u.user_id) !== myId);
   if (!peers.length) {
-    listEl.innerHTML = `<div class="grind-status">No one else is in the room yet — update your status to keep the pace.</div>`;
+    listEl.innerHTML = `<div class="muted" style="padding:8px">No one else is live — stay online & Update to climb the board.</div>`;
     return;
   }
 
   listEl.innerHTML = peers.map(u => {
-    const rel = supaFriends.find(f => String(f.id) === String(u.user_id));
+    const rel = (supaFriends || []).find(f => String(f.id) === String(u.user_id));
     const btnLabel = rel?.status === "accepted" ? "Lock in 25m" : "Add & Lock in";
     const badgeTxt = u.is_live ? "LIVE" : "RECENT";
+    const score = grindScoreFrom(u);
     return `
       <div class="grind-row">
         <div class="grind-meta">
@@ -1498,17 +1620,18 @@ function renderLiveGrind() {
             <span class="grind-name">${esc(u.name)}</span>
             <span class="grind-path">${esc(u.path)}</span>
             <span class="pro-badge">${badgeTxt}</span>
+            <span class="rank-chip">${score} pts</span>
           </div>
           <div class="grind-status">${esc(u.activity)} · ${esc(formatGrindElapsed(u.started_at))}</div>
           ${renderActivityMediaHtml(u.activity_media_url, u.activity_media_type)}
         </div>
-        <button type="button" class="btn grind-lock-btn" onclick="lockInWithGrinder('${esc(u.user_id)}','${esc(u.name).replace(/'/g, "\\'")}')">${btnLabel}</button>
+        <button type="button" class="btn grind-lock-btn" onclick="lockInWithGrinder('${esc(u.user_id)}','${esc(String(u.name || "").replace(/'/g, "\\'"))}')">${btnLabel}</button>
       </div>
     `;
   }).join("");
 }
 
-async function lockInWithGrinder(peerId, peerName) {
+async function lockInWithGrinderasync function lockInWithGrinder(peerId, peerName) {
   if (!user || !peerId) return;
   const myId = String(user.id);
   const tid = String(peerId);
@@ -1748,31 +1871,38 @@ async function submitUserReport(targetId, targetName) {
   if (!user || !targetId) return;
   const reason = prompt(`Report ${targetName || "user"} — reason (spam, scam, harassment, fake proof…):`);
   if (!reason || !reason.trim()) return;
-  const payload = {
+  const full = {
     id: (crypto.randomUUID ? crypto.randomUUID() : ("rep_" + Date.now())),
     reporter_id: user.id,
     reporter_email: user.email || "",
     reporter_name: data.name || (user.email || "").split("@")[0] || "Member",
-    target_id: targetId,
+    target_id: String(targetId),
     target_name: targetName || "",
     reason: reason.trim().slice(0, 500),
     status: "open",
     created_at: new Date().toISOString()
   };
-  try {
+  const attempts = [
+    full,
+    { id: full.id, reporter_id: full.reporter_id, target_id: full.target_id, reason: full.reason, status: "open", created_at: full.created_at },
+    { reporter_id: full.reporter_id, target_id: full.target_id, reason: full.reason }
+  ];
+  let lastErr = null;
+  for (const payload of attempts) {
     const { error } = await db.from("user_reports").insert(payload);
-    if (error) throw error;
-    alert("Report sent to admin (Owner Vault).");
-  } catch (e) {
-    // local fallback queue for admin
-    try {
-      const key = "mg_local_reports_v1";
-      const list = JSON.parse(localStorage.getItem(key) || "[]");
-      list.unshift(payload);
-      localStorage.setItem(key, JSON.stringify(list.slice(0, 100)));
-    } catch {}
-    alert("Report saved. If admin DB table user_reports is missing, create it (SQL in Owner Vault notes).\\n" + (e.message || e));
+    if (!error) {
+      alert("Report sent to admin (Owner Vault).");
+      return;
+    }
+    lastErr = error;
   }
+  try {
+    const key = "mg_local_reports_v1";
+    const list = JSON.parse(localStorage.getItem(key) || "[]");
+    list.unshift(full);
+    localStorage.setItem(key, JSON.stringify(list.slice(0, 100)));
+  } catch {}
+  alert("Report queued. Fix user_reports columns in Supabase.\n" + (lastErr?.message || ""));
 }
 
 
@@ -2766,6 +2896,39 @@ async function onActivityMediaPicked() {
   }
 }
 
+async function onRankBgPicked() {
+  const f = $("rankBgFile")?.files?.[0];
+  if (!f) return;
+  if (!hasActivePro()) {
+    $("rankBgFile").value = "";
+    alert("Rank background requires PRO ($1).");
+    return page("premium");
+  }
+  const isVid = f.type.startsWith("video/");
+  if (f.size > (isVid ? MAX_VIDEO_BYTES : MAX_IMAGE_BYTES)) {
+    return alert(isVid ? "Video max 12MB." : "Image max 5MB.");
+  }
+  try {
+    const url = await uploadProfileMedia("rankbg", f);
+    data.rank_bg_url = url;
+    data.rank_bg_type = isVid ? "video" : "image";
+    if ($("rankBgName")) $("rankBgName").textContent = f.name;
+    await saveUserData(true);
+    await broadcastGrindPresence(false);
+    renderLiveGrind();
+  } catch (e) {
+    alert("Upload failed: " + (e.message || e));
+  }
+}
+async function clearRankBg() {
+  data.rank_bg_url = "";
+  data.rank_bg_type = "image";
+  if ($("rankBgFile")) $("rankBgFile").value = "";
+  if ($("rankBgName")) $("rankBgName").textContent = "No rank background";
+  await saveUserData(true);
+  await broadcastGrindPresence(false);
+  renderLiveGrind();
+}
 async function clearActivityMedia() {
   data.activity_media_url = "";
   data.activity_media_type = "image";
