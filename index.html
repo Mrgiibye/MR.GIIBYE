@@ -1494,7 +1494,6 @@ async function broadcastGrindPresence(resetTimer = false) {
   });
   const canShowMedia = hasActivePro();
   if (resetTimer) addRankXp(3, "grind_update");
-  const mins = grindMinutes(next.started_at);
   data.grind_score = Math.max(Number(data.grind_score || 0), getUserXp()) + (resetTimer ? 5 : 0);
   const payload = {
     user_id: String(user.id),
@@ -1548,7 +1547,6 @@ function renderLiveGrind() {
   const online = all.filter(u => u.is_live);
   countEl.textContent = online.length + " online";
 
-  // My rank card
   if (myCard && user) {
     const me = merged.get(myId) || {
       name: data.name || "You",
@@ -1582,7 +1580,6 @@ function renderLiveGrind() {
     if ($("rankBgName")) $("rankBgName").textContent = bg ? "Background active (PRO)" : "No rank background";
   }
 
-  // Leaderboard by grind score
   const ranked = all.slice().sort((a, b) => grindScoreFrom(b) - grindScoreFrom(a)).slice(0, 20);
   if (lbEl) {
     lbEl.innerHTML = ranked.length ? ranked.map((u, i) => {
@@ -1631,7 +1628,7 @@ function renderLiveGrind() {
   }).join("");
 }
 
-async function lockInWithGrinderasync function lockInWithGrinder(peerId, peerName) {
+async function lockInWithGrinder(peerId, peerName) {
   if (!user || !peerId) return;
   const myId = String(user.id);
   const tid = String(peerId);
@@ -1905,7 +1902,6 @@ async function submitUserReport(targetId, targetName) {
   alert("Report queued. Fix user_reports columns in Supabase.\n" + (lastErr?.message || ""));
 }
 
-
 const hasActivePro = () => isProUnexpired();
 const hasCreatorPro = () => isProUnexpired() && !!data.creator_pro;
 
@@ -1940,7 +1936,7 @@ function renderPaths() {
   if ($("pathsGrid")) $("pathsGrid").innerHTML = PATHS.map(cardHtml).join("");
   renderGeneralLessons();
   if ($("homePathCount")) $("homePathCount").textContent = String(PATHS.length);
-  if ($("homePathCount") && false) {} if ($("homeSerious")) $("homeSerious").textContent = data.access_locked ? "Locked" : (pro ? "PRO" : "Free");
+  if ($("homeSerious")) $("homeSerious").textContent = data.access_locked ? "Locked" : (pro ? "PRO" : "Free");
   if ($("homeProRate")) $("homeProRate").textContent = rate;
 }
 
@@ -2659,7 +2655,6 @@ function handleChatTyping() {
 }
 
 function formatShortTime(iso) { try { return new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }); } catch { return ""; } }
-
 
 function reportSelectedPeer() {
   const fid = $("chatFriendSelect")?.value;
