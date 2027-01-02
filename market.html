@@ -20,7 +20,6 @@
   --muted: #9ea0ad;
   --gold: #d4af37;
   --gold-light: #f3e2a7;
-  --danger: #fb7185;
   --radius: 20px;
   --font: "Instrument Sans", -apple-system, BlinkMacSystemFont, sans-serif;
   --display: "Plus Jakarta Sans", "Instrument Sans", sans-serif;
@@ -37,7 +36,7 @@ body {
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
 }
-button, input { font: inherit; color: inherit; }
+input { font: inherit; color: inherit; }
 
 .nav {
   position: sticky; top: 0; z-index: 40;
@@ -60,18 +59,6 @@ button, input { font: inherit; color: inherit; }
 }
 .brand-text b { font-family: var(--display); font-size: 14px; letter-spacing: 1px; display: block; line-height: 1.1; }
 .brand-text span { font-size: 9.5px; letter-spacing: 1.8px; color: var(--gold-light); text-transform: uppercase; opacity: 0.85; }
-.nav-actions { display: flex; align-items: center; gap: 8px; }
-
-.btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  padding: 8px 14px; border-radius: 999px; border: 1px solid transparent;
-  font-family: var(--display); font-weight: 700; font-size: 12px;
-  cursor: pointer; text-decoration: none; transition: transform .18s ease, border-color .18s ease;
-}
-.btn:hover { transform: translateY(-1px); }
-.btn-ghost { background: rgba(255,255,255,0.03); border-color: var(--line); color: var(--text); }
-.btn-ghost:hover { border-color: var(--line-gold); color: var(--gold-light); }
-.btn-danger { background: rgba(251,113,133,0.12); border-color: rgba(251,113,133,0.35); color: #fda4af; }
 
 .wrap { max-width: 1320px; margin: 0 auto; padding: 36px 20px 80px; }
 .hero {
@@ -129,18 +116,21 @@ button, input { font: inherit; color: inherit; }
 .card {
   position: relative;
   display: flex; flex-direction: column;
-  color: inherit;
+  text-decoration: none; color: inherit;
   border-radius: var(--radius); overflow: hidden;
   border: 1px solid var(--line);
   background:
     radial-gradient(120% 80% at 50% 0%, rgba(212,175,55,0.14), transparent 58%),
     linear-gradient(180deg, rgba(22,22,30,0.92), rgba(9,9,13,0.98));
   box-shadow: 0 18px 44px rgba(0,0,0,0.45);
-  transition: transform .28s cubic-bezier(0.22, 1, 0.36, 1), border-color .28s ease;
+  transition: transform .28s cubic-bezier(0.22, 1, 0.36, 1), border-color .28s ease, box-shadow .28s ease;
 }
-.card:hover { transform: translateY(-5px); border-color: var(--line-gold); }
+.card:hover {
+  transform: translateY(-6px);
+  border-color: var(--line-gold);
+  box-shadow: 0 24px 60px rgba(0,0,0,0.65), 0 0 0 1px rgba(212,175,55,0.18);
+}
 
-.cover-link { display: block; text-decoration: none; color: inherit; }
 .cover-frame {
   position: relative; aspect-ratio: 16 / 10; width: 100%; overflow: hidden;
   background: radial-gradient(circle at 50% 35%, rgba(212,175,55,0.16), transparent 65%), #0b0b10;
@@ -160,6 +150,7 @@ button, input { font: inherit; color: inherit; }
   padding: 5px 11px; border-radius: 999px;
   font-size: 10px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase;
   background: rgba(7,7,9,0.78); border: 1px solid var(--line-gold); color: var(--gold-light);
+  backdrop-filter: blur(8px);
 }
 .cover-fallback {
   width: 100%; height: 100%; display: grid; place-items: center;
@@ -170,18 +161,15 @@ button, input { font: inherit; color: inherit; }
 .card-body { padding: 18px 20px 20px; display: flex; flex-direction: column; flex: 1; gap: 10px; }
 .card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .card-title { font-family: var(--display); font-size: 17.5px; font-weight: 700; line-height: 1.25; }
-.card-title a { color: inherit; text-decoration: none; }
 .price { font-family: var(--display); font-size: 18px; font-weight: 800; color: var(--gold-light); white-space: nowrap; }
 .card-desc { color: var(--muted); font-size: 13.2px; flex: 1; }
-.card-tags { display: flex; flex-wrap: wrap; gap: 6px; }
-.mini-tag { font-size: 10.5px; letter-spacing: 0.7px; text-transform: uppercase; color: var(--muted); font-weight: 600; }
 .card-foot {
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
   padding-top: 12px; border-top: 1px solid var(--line);
+  font-size: 12px; color: var(--gold-light); font-weight: 700;
 }
-.open-link {
-  font-size: 12.5px; color: var(--gold-light); font-weight: 700; text-decoration: none;
-}
+.card-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.mini-tag { font-size: 10.5px; letter-spacing: 0.7px; text-transform: uppercase; color: var(--muted); font-weight: 600; }
 
 .empty-state {
   grid-column: 1 / -1; text-align: center; padding: 72px 24px;
@@ -205,9 +193,6 @@ footer {
       <div class="brand-mark">MG</div>
       <div class="brand-text"><b>MR.GIIBYE</b><span>Digital Market</span></div>
     </a>
-    <div class="nav-actions">
-      <button type="button" class="btn btn-ghost" id="dedupeBtn" onclick="dedupeCurrentView()">Hide Duplicates</button>
-    </div>
   </div>
 </header>
 
@@ -242,20 +227,9 @@ footer {
 const SUPABASE_URL = "https://jpusplueirbglxzjrldp.supabase.co";
 const SUPABASE_KEY = "sb_publishable_lpnwEbHtHKu14He5smdI-Q_CLdPrmot";
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-const HIDDEN_KEY = "mg_market_hidden_ids_v1";
 
 let PRODUCTS = [];
 let activeTag = "All";
-let hideDuplicates = true;
-let hiddenIds = loadHiddenIds();
-
-function loadHiddenIds() {
-  try { return new Set(JSON.parse(localStorage.getItem(HIDDEN_KEY) || "[]")); }
-  catch { return new Set(); }
-}
-function saveHiddenIds() {
-  try { localStorage.setItem(HIDDEN_KEY, JSON.stringify([...hiddenIds])); } catch {}
-}
 
 function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, c => ({
@@ -299,6 +273,21 @@ function normalizeProduct(row) {
   };
 }
 
+function dedupeProducts(items) {
+  const seenIds = new Set();
+  const seenKeys = new Set();
+  const out = [];
+  for (const p of items) {
+    if (seenIds.has(p.id)) continue;
+    const key = `${p.userId}|${p.name.trim().toLowerCase()}|${p.price}|${p.externalUrl.trim().toLowerCase()}`;
+    if (seenKeys.has(key)) continue;
+    seenIds.add(p.id);
+    seenKeys.add(key);
+    out.push(p);
+  }
+  return out;
+}
+
 async function loadProductsFromSupabase() {
   try {
     const { data: rows, error } = await db
@@ -306,36 +295,12 @@ async function loadProductsFromSupabase() {
       .select("*")
       .eq("active", true)
       .order("updated_at", { ascending: false });
-    if (!error && Array.isArray(rows)) PRODUCTS = rows.map(normalizeProduct);
+    if (!error && Array.isArray(rows)) {
+      PRODUCTS = dedupeProducts(rows.map(normalizeProduct));
+    }
   } catch {}
   renderTags();
   renderCatalog();
-}
-
-function dedupeCurrentView() {
-  hideDuplicates = !hideDuplicates;
-  document.getElementById("dedupeBtn").textContent = hideDuplicates ? "Hide Duplicates" : "Show All Rows";
-  renderCatalog();
-}
-
-function getVisibleProducts() {
-  const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
-  let list = PRODUCTS.filter(p =>
-    !hiddenIds.has(p.id) &&
-    (activeTag === "All" || p.tags.includes(activeTag)) &&
-    (!q || `${p.name} ${p.desc} ${p.tags.join(" ")}`.toLowerCase().includes(q))
-  );
-
-  if (hideDuplicates) {
-    const seen = new Set();
-    list = list.filter(p => {
-      const key = `${p.name.trim().toLowerCase()}|${p.price}|${p.externalUrl.toLowerCase()}`;
-      if (seen.has(key)) return false;
-      seen.add(key);
-      return true;
-    });
-  }
-  return list;
 }
 
 function renderTags() {
@@ -356,41 +321,18 @@ async function trackClick(productId) {
   try { await db.rpc("increment_market_click", { p_product_id: productId }); } catch {}
 }
 
-async function deleteProduct(productId) {
-  const ok = confirm("Xóa sản phẩm này khỏi Market?");
-  if (!ok) return;
-
-  let removedFromDb = false;
-  try {
-    const { error } = await db.from("market_products").delete().eq("id", productId);
-    if (!error) removedFromDb = true;
-  } catch {}
-
-  if (!removedFromDb) {
-    try {
-      const { error } = await db.from("market_products").update({ active: false }).eq("id", productId);
-      if (!error) removedFromDb = true;
-    } catch {}
-  }
-
-  if (removedFromDb) {
-    PRODUCTS = PRODUCTS.filter(p => p.id !== productId);
-  } else {
-    hiddenIds.add(productId);
-    saveHiddenIds();
-  }
-  renderTags();
-  renderCatalog();
-}
-
 function renderCatalog() {
   const grid = document.getElementById("catalogGrid");
-  const list = getVisibleProducts();
-
   if (!PRODUCTS.length) {
     grid.innerHTML = `<div class="empty-state"><div class="hero-kicker" style="margin-bottom:14px">Market Empty</div><h2 style="font-family:var(--display);font-size:23px;color:var(--text);margin-bottom:8px">No digital products published yet.</h2><p style="max-width:440px;margin:0 auto;font-size:14px">Publish digital products from your seller studio to list them here.</p></div>`;
     return;
   }
+
+  const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+  const list = PRODUCTS.filter(p =>
+    (activeTag === "All" || p.tags.includes(activeTag)) &&
+    (!q || `${p.name} ${p.desc} ${p.tags.join(" ")}`.toLowerCase().includes(q))
+  );
 
   if (!list.length) {
     grid.innerHTML = `<div class="empty-state">No digital products match your search.</div>`;
@@ -398,7 +340,7 @@ function renderCatalog() {
   }
 
   grid.innerHTML = list.map(p => {
-    const linkAttrs = p.externalUrl
+    const hrefAttr = p.externalUrl
       ? `href="${esc(p.externalUrl)}" target="_blank" rel="noopener noreferrer" onclick="trackClick('${esc(p.id)}')"`
       : `href="javascript:void(0)" onclick="alert('Seller link not provided.')"`;
     const coverHtml = p.imageUrl
@@ -406,27 +348,25 @@ function renderCatalog() {
       : `<div class="cover-fallback">${esc(p.badge)}</div>`;
 
     return `
-      <article class="card">
-        <a class="cover-link" ${linkAttrs}>
-          <div class="cover-frame">
-            <span class="cover-badge">${esc(p.badge)}</span>
-            ${coverHtml}
-            <div class="cover-vignette"></div>
-          </div>
-        </a>
+      <a class="card" ${hrefAttr}>
+        <div class="cover-frame">
+          <span class="cover-badge">${esc(p.badge)}</span>
+          ${coverHtml}
+          <div class="cover-vignette"></div>
+        </div>
         <div class="card-body">
           <div class="card-top">
-            <h2 class="card-title"><a ${linkAttrs}>${esc(p.name)}</a></h2>
+            <h2 class="card-title">${esc(p.name)}</h2>
             <span class="price">${p.price > 0 ? `$${p.price}` : "Free"}</span>
           </div>
           <p class="card-desc">${esc(p.desc)}</p>
           <div class="card-tags">${p.tags.map(t => `<span class="mini-tag">#${esc(t)}</span>`).join("")}</div>
           <div class="card-foot">
-            <a class="open-link" ${linkAttrs}>${p.externalUrl ? "Open Seller Page ↗" : "No Link"}</a>
-            <button type="button" class="btn btn-danger" onclick="deleteProduct('${esc(p.id)}')">Delete</button>
+            <span>${p.externalUrl ? "Open Seller Page" : "No Link"}</span>
+            <span>↗</span>
           </div>
         </div>
-      </article>`;
+      </a>`;
   }).join("");
 }
 
