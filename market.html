@@ -43,33 +43,33 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .nav {
   position: sticky; top: 0; z-index: 40;
   backdrop-filter: blur(18px);
-  background: rgba(7, 7, 9, 0.78);
+  background: rgba(7, 7, 9, 0.82);
   border-bottom: 1px solid var(--line);
 }
 .nav-inner {
-  max-width: 1320px; margin: 0 auto; padding: 14px 20px;
-  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  max-width: 1320px; margin: 0 auto; padding: 12px 16px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
 }
 .brand {
-  display: flex; align-items: center; gap: 11px; text-decoration: none; color: var(--text);
+  display: flex; align-items: center; gap: 9px; text-decoration: none; color: var(--text); flex-shrink: 0;
 }
 .brand-mark {
-  width: 38px; height: 38px; border-radius: 11px;
+  width: 34px; height: 34px; border-radius: 10px;
   border: 1px solid var(--gold);
   background: linear-gradient(145deg, #17150e, #08080a);
   color: var(--gold-light);
   display: grid; place-items: center;
-  font-family: var(--display); font-weight: 800; font-size: 13px; letter-spacing: 0.5px;
+  font-family: var(--display); font-weight: 800; font-size: 12px; letter-spacing: 0.5px;
   box-shadow: 0 6px 22px rgba(212, 175, 55, 0.18);
 }
-.brand-text b { font-family: var(--display); font-size: 15px; letter-spacing: 1.2px; display: block; line-height: 1.1; }
-.brand-text span { font-size: 10px; letter-spacing: 2.2px; color: var(--gold-light); text-transform: uppercase; opacity: 0.85; }
+.brand-text b { font-family: var(--display); font-size: 14px; letter-spacing: 1px; display: block; line-height: 1.1; white-space: nowrap; }
+.brand-text span { font-size: 9px; letter-spacing: 1.8px; color: var(--gold-light); text-transform: uppercase; opacity: 0.85; white-space: nowrap; }
 
-.nav-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.nav-actions { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
 .btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  padding: 10px 18px; border-radius: 999px; border: 1px solid transparent;
-  font-family: var(--display); font-weight: 700; font-size: 12.5px; letter-spacing: 0.3px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 9px 15px; border-radius: 999px; border: 1px solid transparent;
+  font-family: var(--display); font-weight: 700; font-size: 12px; letter-spacing: 0.25px;
   cursor: pointer; transition: transform .18s ease, border-color .18s ease, background .18s ease, box-shadow .18s ease;
   text-decoration: none; white-space: nowrap;
 }
@@ -87,9 +87,16 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 .btn-ghost:hover { border-color: var(--line-gold); color: var(--gold-light); }
 .cart-count {
-  min-width: 19px; height: 19px; padding: 0 6px; border-radius: 999px;
-  background: #0b0b0e; color: var(--gold-light); font-size: 11px; font-weight: 800;
+  min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
+  background: #0b0b0e; color: var(--gold-light); font-size: 10.5px; font-weight: 800;
   display: inline-grid; place-items: center;
+}
+
+@media (max-width: 600px) {
+  .nav-inner { padding: 10px 12px; gap: 6px; }
+  .brand-text span { display: none; }
+  .btn { padding: 7px 11px; font-size: 11px; }
+  #accountBtn { max-width: 108px; overflow: hidden; text-overflow: ellipsis; display: inline-block; }
 }
 
 /* Container */
@@ -251,9 +258,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .modal-head h3 { font-family: var(--display); font-size: 17px; font-weight: 800; }
 
 /* 3D Viewer Modal Layout */
-.viewer-grid {
-  display: grid; grid-template-columns: 1fr;
-}
+.viewer-grid { display: grid; grid-template-columns: 1fr; }
 @media (min-width: 720px) { .viewer-grid { grid-template-columns: 1.15fr 0.85fr; } }
 .viewer-stage {
   position: relative; height: 360px; display: grid; place-items: center;
@@ -321,8 +326,10 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 
 .empty-state {
-  grid-column: 1 / -1; text-align: center; padding: 60px 20px;
-  border: 1px dashed var(--line); border-radius: var(--radius); color: var(--muted);
+  grid-column: 1 / -1; text-align: center; padding: 72px 24px;
+  border: 1px dashed var(--line-gold); border-radius: var(--radius);
+  background: linear-gradient(180deg, rgba(212, 175, 55, 0.04), rgba(14, 14, 18, 0.6));
+  color: var(--muted);
 }
 footer {
   max-width: 1320px; margin: 0 auto; padding: 24px 20px 40px;
@@ -343,8 +350,8 @@ footer {
       </div>
     </a>
     <div class="nav-actions">
-      <a class="btn btn-ghost" href="index.html">← Learn Hub</a>
-      <button type="button" class="btn btn-ghost" id="accountBtn" onclick="openAuthModal()">Sign In / Register</button>
+      <a class="btn btn-ghost" href="https://mrgiibye.github.io/MR.GIIBYE/">← MR.GIIBYE</a>
+      <button type="button" class="btn btn-ghost" id="accountBtn" onclick="openAuthModal()">Sign In</button>
       <button type="button" class="btn btn-gold" onclick="openCart()">
         Bag <span class="cart-count" id="cartCount">0</span>
       </button>
@@ -354,7 +361,7 @@ footer {
 
 <main class="wrap">
   <section class="hero">
-    <span class="hero-kicker">Browse Freely · 3D Showroom</span>
+    <span class="hero-kicker">Official Store · 3D Showroom</span>
     <h1>Apparel Built for Builders.</h1>
     <p>Explore every piece in interactive 3D without creating an account. Register only when you are ready to save your bag and place an order.</p>
   </section>
@@ -490,92 +497,8 @@ const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const CART_KEY = "mg_market_cart_v1";
 const ORDERS_KEY = "mg_market_orders_v1";
 
-const PRODUCTS = [
-  {
-    id: "mg-hoodie-obs",
-    name: "Obsidian Discipline Hoodie",
-    type: "hoodie",
-    color: "#17171d",
-    accent: "#d4af37",
-    price: 58,
-    badge: "Signature",
-    tags: ["Hoodie", "Luxury", "Heavyweight"],
-    sizes: ["S", "M", "L", "XL"],
-    frontText: "MG",
-    backText: "NO EXCUSES",
-    desc: "480gsm brushed fleece hoodie with metallic gold crest on the chest and minimalist statement print on the back."
-  },
-  {
-    id: "mg-tee-gold",
-    name: "Atelier Oversized Tee",
-    type: "tee",
-    color: "#121216",
-    accent: "#f3e2a7",
-    price: 34,
-    badge: "Bestseller",
-    tags: ["Tee", "Oversized", "Minimal"],
-    sizes: ["S", "M", "L", "XL"],
-    frontText: "MR.GIIBYE",
-    backText: "BUILD SILENTLY",
-    desc: "Drop-shoulder heavyweight cotton tee engineered for clean drape and everyday studio comfort."
-  },
-  {
-    id: "mg-tee-ivory",
-    name: "Ivory Reserve Tee",
-    type: "tee",
-    color: "#e8e4da",
-    accent: "#17150e",
-    price: 36,
-    badge: "Limited",
-    tags: ["Tee", "Luxury", "Minimal"],
-    sizes: ["S", "M", "L", "XL"],
-    frontText: "MG",
-    backText: "ATELIER 01",
-    desc: "Off-white combed cotton tee with subtle matte obsidian typography for sharp monochrome outfits."
-  },
-  {
-    id: "mg-hoodie-slate",
-    name: "Champagne Crest Hoodie",
-    type: "hoodie",
-    color: "#22242c",
-    accent: "#f3e2a7",
-    price: 62,
-    badge: "New Drop",
-    tags: ["Hoodie", "Oversized", "Heavyweight"],
-    sizes: ["M", "L", "XL"],
-    frontText: "ATELIER",
-    backText: "MR.GIIBYE",
-    desc: "Boxy architectural fit in deep slate charcoal with champagne embroidery and double-lined hood."
-  },
-  {
-    id: "mg-cap-noir",
-    name: "Noir Monogram Cap",
-    type: "cap",
-    color: "#111115",
-    accent: "#d4af37",
-    price: 26,
-    badge: "Essential",
-    tags: ["Accessories", "Minimal", "Luxury"],
-    sizes: ["One Size"],
-    frontText: "MG",
-    backText: "EST. 2027",
-    desc: "Structured six-panel twill cap finished with 3D gold monogram stitching and brushed metal buckle."
-  },
-  {
-    id: "mg-zip-pro",
-    name: "Executive Boxy Zip",
-    type: "hoodie",
-    color: "#191512",
-    accent: "#d4af37",
-    price: 68,
-    badge: "Studio Cut",
-    tags: ["Hoodie", "Luxury", "New"],
-    sizes: ["S", "M", "L", "XL"],
-    frontText: "MG",
-    backText: "EXECUTE",
-    desc: "Warm espresso-noir full-zip silhouette with heavy hardware and tailored ribbed cuffs."
-  }
-];
+/* Khi nào có sản phẩm thật, thêm object vào mảng PRODUCTS bên dưới */
+const PRODUCTS = [];
 
 const ALL_TAGS = ["All", ...new Set(PRODUCTS.flatMap(p => p.tags))];
 
@@ -631,7 +554,6 @@ function garmentSvg(p, side) {
       <text x="100" y="96" text-anchor="middle" fill="${p.accent}" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="${fontSize}" letter-spacing="2">${label}</text>
     </svg>`;
   }
-  // Tee
   return `<svg class="garment-svg" viewBox="0 0 200 225" xmlns="http://www.w3.org/2000/svg">
     <path d="M70 28 Q100 44 130 28 L166 44 L188 94 L154 110 L142 78 L142 204 L58 204 L58 78 L46 110 L12 94 L34 44 Z"
           fill="${p.color}" stroke="${p.accent}" stroke-opacity="0.42" stroke-width="1.5"/>
@@ -652,6 +574,22 @@ function setTag(tag) {
 }
 
 function renderCatalog() {
+  const grid = document.getElementById("catalogGrid");
+  if (!PRODUCTS.length) {
+    grid.innerHTML = `
+      <div class="empty-state">
+        <div class="hero-kicker" style="margin-bottom:14px">Drop 01 · Coming Soon</div>
+        <h2 style="font-family:var(--display);font-size:24px;color:var(--text);margin-bottom:8px">
+          New pieces are in production.
+        </h2>
+        <p style="max-width:440px;margin:0 auto 20px;font-size:14px">
+          The showroom is ready. Official MR.GIIBYE apparel will be listed here soon. Create a free account now to be ready when Drop 01 opens.
+        </p>
+        <button type="button" class="btn btn-gold" onclick="openAuthModal()">Create Free Account</button>
+      </div>`;
+    return;
+  }
+
   const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
   const list = PRODUCTS.filter(p => {
     const matchTag = activeTag === "All" || p.tags.includes(activeTag);
@@ -659,7 +597,6 @@ function renderCatalog() {
     return matchTag && (!q || hay.includes(q));
   });
 
-  const grid = document.getElementById("catalogGrid");
   if (!list.length) {
     grid.innerHTML = `<div class="empty-state">No pieces match your search. Try another keyword or tag.</div>`;
     return;
@@ -837,7 +774,7 @@ function openAuthModal() {
 function closeAuthModal() { document.getElementById("authModal").classList.add("hidden"); }
 function syncAccountBtn() {
   const btn = document.getElementById("accountBtn");
-  btn.textContent = currentUser ? (currentUser.email?.split("@")[0] || "Account") : "Sign In / Register";
+  btn.textContent = currentUser ? (currentUser.email?.split("@")[0] || "Account") : "Sign In";
 }
 async function handleSignUp() {
   const email = document.getElementById("authEmail").value.trim();
