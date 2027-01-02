@@ -163,7 +163,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   min-height: 250px;
 }
 .analytics-bg-layer { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
-.analytics-bg-layer img, .analytics-bg-layer video { width: 100%; height: 100%; object-fit: cover; opacity: 0.52; display: block; }
+.analytics-bg-layer img { width: 100%; height: 100%; object-fit: cover; opacity: 0.52; display: block; }
 .analytics-scrim { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(6,7,14,0.28) 0%, rgba(6,7,14,0.72) 100%); pointer-events: none; z-index: 1; }
 .analytics-fg { position: relative; z-index: 2; }
 .analytics-kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
@@ -491,11 +491,11 @@ button, input, select, textarea { font: inherit; color: inherit; }
             <button type="button" class="btn secondary" style="width:auto;margin:0;padding:6px 12px;font-size:12px" onclick="loadSalesAnalytics()">Refresh</button>
           </div>
         </div>
-        <p class="muted" style="font-size:12.5px;margin-bottom:10px">Orders equal total revenue ($1 = 1 order). Upload a photo or video (&lt; 10s) as chart background ($5/mo required).</p>
+        <p class="muted" style="font-size:12.5px;margin-bottom:10px">Orders equal total revenue ($1 = 1 order). Upload a custom image as chart background ($5/mo required).</p>
 
         <div id="analyticsLockedBox" class="lesson-block">
           <h4>Market Premium ($5/mo) Required</h4>
-          <p class="muted" style="font-size:13px;margin-bottom:10px">Custom chart media (&lt; 10s video or image) and live seller analytics require the <b>$5/month</b> Market Premium plan.</p>
+          <p class="muted" style="font-size:13px;margin-bottom:10px">Custom chart background image and live seller analytics require the <b>$5/month</b> Market Premium plan.</p>
           <button type="button" class="btn" style="max-width:280px" onclick="page('premium')">Unlock Market Premium — $5/mo</button>
         </div>
 
@@ -529,8 +529,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
           <div class="rank-bg-tools">
             <label class="btn secondary" style="width:auto;margin:0;padding:8px 12px;font-size:12px;cursor:pointer">
-              Upload BG (Photo / Video &lt; 10s)
-              <input id="analyticsBgFile" type="file" accept="image/*,video/mp4,video/webm,video/quicktime" class="hidden" onchange="onAnalyticsBgPicked()">
+              Upload BG Image
+              <input id="analyticsBgFile" type="file" accept="image/*" class="hidden" onchange="onAnalyticsBgPicked()">
             </label>
             <button type="button" class="btn secondary" style="width:auto;margin:0;padding:8px 12px;font-size:12px" onclick="clearAnalyticsBg()">Clear BG</button>
             <span id="analyticsBgStatus" class="muted" style="font-size:12px">No custom background</span>
@@ -825,7 +825,6 @@ const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const MEDIA_BUCKET = "avatars";
 const MAX_VIDEO_BYTES = 12 * 1024 * 1024;
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
-const MAX_ANALYTICS_VIDEO_SECONDS = 10;
 
 const NOTIF_READ_KEY = "mg_notif_read_v1_";
 const FRIEND_PROFILES_KEY = "mg_friend_profiles_v1";
@@ -999,38 +998,6 @@ async function publishDigitalProductToMarket() {
   }
 }
 
-function getVideoDurationSeconds(file, timeoutMs = 4500) {
-  return new Promise((resolve) => {
-    const url = URL.createObjectURL(file);
-    const vid = document.createElement("video");
-    vid.preload = "auto";
-    vid.muted = true;
-    vid.playsInline = true;
-
-    let done = false;
-    const finish = (dur) => {
-      if (done) return;
-      done = true;
-      clearTimeout(timer);
-      vid.removeAttribute("src");
-      vid.load();
-      URL.revokeObjectURL(url);
-      resolve(Number.isFinite(dur) && dur > 0 ? dur : null);
-    };
-
-    const timer = setTimeout(() => finish(null), timeoutMs);
-    const check = () => {
-      if (Number.isFinite(vid.duration) && vid.duration > 0) finish(vid.duration);
-    };
-
-    vid.addEventListener("loadedmetadata", check, { once: true });
-    vid.addEventListener("loadeddata", check, { once: true });
-    vid.addEventListener("durationchange", check);
-    vid.addEventListener("error", () => finish(null), { once: true });
-    vid.src = url;
-  });
-}
-
 async function onAnalyticsBgPicked() {
   const f = $("analyticsBgFile")?.files?.[0];
   if (!f || !user) return;
@@ -1039,30 +1006,25 @@ async function onAnalyticsBgPicked() {
     alert("Requires $5/month Market Premium.");
     return page("premium");
   }
-  const isVid = f.type.startsWith("video/") || /\.(mp4|webm|mov)$/i.test(f.name || "");
-  if (f.size > (isVid ? MAX_VIDEO_BYTES : MAX_IMAGE_BYTES)) {
+  if (!f.type.startsWith("image/")) {
     $("analyticsBgFile").value = "";
-    return alert("File is too large.");
+    return alert("Only image files are supported.");
   }
-  if (isVid) {
-    const dur = await getVideoDurationSeconds(f);
-    if (dur !== null && dur > MAX_ANALYTICS_VIDEO_SECONDS) {
-      $("analyticsBgFile").value = "";
-      return alert("Video must be under 10 seconds.");
-    }
-    if (dur === null && $("analyticsBgStatus")) {
-      $("analyticsBgStatus").textContent = "Could not verify length; uploading video...";
-    }
+  if (f.size > MAX_IMAGE_BYTES) {
+    $("analyticsBgFile").value = "";
+    return alert("Image is too large (max 5MB).");
   }
   try {
     if ($("analyticsBgStatus")) $("analyticsBgStatus").textContent = "Uploading...";
-    const url = await uploadProfileMedia("analytics_bg", f);
+    const compressed = await compressAvatarFile(f, 1280, 0.85);
+    const url = await uploadProfileMedia("analytics_bg", compressed);
     data.analytics_bg_url = url;
-    data.analytics_bg_type = isVid ? "video" : "image";
+    data.analytics_bg_type = "image";
     await saveUserData(true);
     renderAnalyticsPanel();
   } catch (e) {
     alert("Upload failed: " + (e.message || e));
+    if ($("analyticsBgStatus")) $("analyticsBgStatus").textContent = "Upload failed";
   }
 }
 
@@ -1115,14 +1077,10 @@ function renderAnalyticsPanel() {
   const bgLayer = $("analyticsBgLayer");
   if (bgLayer) {
     const url = data.analytics_bg_url || "";
-    bgLayer.innerHTML = url
-      ? (data.analytics_bg_type === "video"
-        ? `<video src="${esc(url)}" autoplay muted loop playsinline></video>`
-        : `<img src="${esc(url)}" alt="">`)
-      : "";
+    bgLayer.innerHTML = url ? `<img src="${esc(url)}" alt="">` : "";
   }
   if ($("analyticsBgStatus")) {
-    $("analyticsBgStatus").textContent = data.analytics_bg_url ? `Active ${data.analytics_bg_type}` : "No custom background";
+    $("analyticsBgStatus").textContent = data.analytics_bg_url ? "Custom image active" : "No custom background";
   }
   if ($("analyticsOrders")) $("analyticsOrders").textContent = String(analyticsTotalOrders);
   if ($("analyticsRevenue")) $("analyticsRevenue").textContent = `$${analyticsTotalRevenue.toFixed(2)}`;
@@ -1612,7 +1570,7 @@ function recalcPath() {
 
 function renderPremiumBox() {
   const yearly = getsUnder18NoSupportYearly(), active = isProUnexpired(), m5 = hasMarketPro5();
-  if ($("premiumPriceBox")) $("premiumPriceBox").innerHTML = `<div class="pro-compare"><div class="pro-tier featured"><h4>Learner PRO (${yearly ? "$1/yr" : "$1/mo"})</h4><ul class="pro-list"><li>All 13 Money Paths</li><li>Rank BG &amp; Activity Media</li></ul></div><div class="pro-tier featured"><h4>mrgiibye market Seller ($5/mo)</h4><ul class="pro-list"><li>UP PRODUCT MRGIIBYE MARKET in More</li><li>Sales Analytics + Video BG (&lt; 10s)</li></ul></div></div>`;
+  if ($("premiumPriceBox")) $("premiumPriceBox").innerHTML = `<div class="pro-compare"><div class="pro-tier featured"><h4>Learner PRO (${yearly ? "$1/yr" : "$1/mo"})</h4><ul class="pro-list"><li>All 13 Money Paths</li><li>Rank BG &amp; Activity Media</li></ul></div><div class="pro-tier featured"><h4>mrgiibye market Seller ($5/mo)</h4><ul class="pro-list"><li>UP PRODUCT MRGIIBYE MARKET in More</li><li>Sales Analytics + Custom BG Image</li></ul></div></div>`;
   if ($("premiumBuyBtn")) { $("premiumBuyBtn").disabled = active && !!data.pro_active; $("premiumBuyBtn").textContent = active ? "Learner PRO Active" : (yearly ? "Get Learner PRO — $1/yr" : "Get Learner PRO — $1/mo"); }
   if ($("marketPro5Btn")) { $("marketPro5Btn").disabled = m5; $("marketPro5Btn").textContent = m5 ? "mrgiibye market Seller ($5/mo) Active" : "Get mrgiibye market Seller — $5/mo"; }
   if ($("premiumMsg")) $("premiumMsg").textContent = `Learner PRO: ${active ? "Active" : "Free"} · Market $5/mo: ${m5 ? "Active" : "Locked"}`;
