@@ -420,13 +420,13 @@ button, input, select, textarea { font: inherit; color: inherit; }
 <div class="ambient" aria-hidden="true"><div class="ambient-grid"></div></div>
 <div id="moneyIntro">
   <span class="cash-tag" style="left:8%;top:18%">FREELANCE</span>
-  <span class="cash-tag" style="right:10%;top:28%">TRADING</span>
-  <span class="cash-tag" style="left:12%;bottom:22%">DROPSHIP</span>
-  <span class="cash-tag" style="right:14%;bottom:30%">RESELL</span>
+  <span class="cash-tag" style="right:10%;top:28%">GUMROAD</span>
+  <span class="cash-tag" style="left:12%;bottom:22%">ETSY</span>
+  <span class="cash-tag" style="right:14%;bottom:30%">ROBLOX AI</span>
   <div class="intro-copy">
     <div class="logo">MG</div>
     <h1>Make Money Online</h1>
-    <p>Paths · Partners · Real calculators. Stay hard — stack skill, then cash.</p>
+    <p>12 Paths · Partners · Real calculators. Stay hard — stack skill, then cash.</p>
     <button type="button" class="skip" onclick="dismissMoneyIntro()">Enter</button>
   </div>
 </div>
@@ -494,10 +494,15 @@ button, input, select, textarea { font: inherit; color: inherit; }
       <div class="q">
         <label>What kind of money paths are you interested in? (pick one or more)</label>
         <div class="opts" id="qInterests">
-          <button type="button" class="chip multi" data-v="trading" onclick="toggleInterest(this)">Trading</button>
+          <button type="button" class="chip multi" data-v="fiverr" onclick="toggleInterest(this)">Fiverr / Freelance</button>
+          <button type="button" class="chip multi" data-v="gigs" onclick="toggleInterest(this)">Gigs</button>
+          <button type="button" class="chip multi" data-v="gumroad" onclick="toggleInterest(this)">Gumroad</button>
+          <button type="button" class="chip multi" data-v="etsy" onclick="toggleInterest(this)">Etsy</button>
+          <button type="button" class="chip multi" data-v="teepublic" onclick="toggleInterest(this)">TeePublic</button>
+          <button type="button" class="chip multi" data-v="roblox_ai" onclick="toggleInterest(this)">Roblox AI Games</button>
           <button type="button" class="chip multi" data-v="dropshipping" onclick="toggleInterest(this)">Dropshipping</button>
           <button type="button" class="chip multi" data-v="shopify" onclick="toggleInterest(this)">Shopify</button>
-          <button type="button" class="chip multi" data-v="fiverr" onclick="toggleInterest(this)">Fiverr / Freelance</button>
+          <button type="button" class="chip multi" data-v="trading" onclick="toggleInterest(this)">Trading</button>
           <button type="button" class="chip multi" data-v="resell" onclick="toggleInterest(this)">Buy &amp; Resell</button>
           <button type="button" class="chip multi" data-v="content" onclick="toggleInterest(this)">Content → Offers</button>
           <button type="button" class="chip multi" data-v="another" onclick="toggleInterest(this)">Another (your own path)</button>
@@ -556,7 +561,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
       </div>
       <div class="stat-row">
         <div class="stat"><div class="l">Your status</div><div class="v" id="homeSerious">—</div></div>
-        <div class="stat"><div class="l">Paths ready</div><div class="v" id="homePathCount">7</div></div>
+        <div class="stat"><div class="l">Paths ready</div><div class="v" id="homePathCount">12</div></div>
         <div class="stat"><div class="l">Learner PRO rate</div><div class="v" id="homeProRate">$1/mo</div></div>
       </div>
 
@@ -827,8 +832,10 @@ const GRIND_CHANNEL_NAME = "mg_live_grind_room";
 const POINTS_PER_MINUTE = 1;
 
 const DEFAULT_GRIND_ACTIVITIES = {
-  fiverr: "Writing gig", dropshipping: "Testing creatives", shopify: "Fixing checkout",
-  trading: "Marking HTF levels", resell: "Checking sold comps", content: "Scripting hooks"
+  fiverr: "Writing gig", gigs: "Shipping micro-gigs", gumroad: "Building template",
+  etsy: "Optimizing listings", teepublic: "Designing merch", roblox_ai: "Scripting Lua with AI",
+  dropshipping: "Testing creatives", shopify: "Fixing checkout", trading: "Marking HTF levels",
+  resell: "Checking sold comps", content: "Scripting hooks", another: "Packaging SOP"
 };
 
 let user = null;
@@ -909,6 +916,156 @@ const PATHS = [
       "Moving payment conversations off-platform inside Fiverr chat (instant permanent ban risk)."
     ],
     mathExample: "Illustrative example: $120 Standard order - 20% platform fee ($24) = $96 net. At 4 hours of work, that is $24/hr. Land just 3 clients on a $300/month retainer and you have $720–$900/month baseline income with zero ad spend."
+  },
+  {
+    id: "gigs",
+    title: "Gigs (Micro-Jobs & Outreach)",
+    desc: "Stack fast, repeatable micro-gigs across platforms and DMs to build cashflow, proof, and client referrals without waiting on one marketplace.",
+    market: [
+      "Micro-gigs cover high-frequency tasks: 24-hour clip cutting, CRM cleanup, Notion/Sheet setup, ad variation batches, QA testing, and local/remote VA sprints.",
+      "Platform queues can be noisy, so operators who combine marketplace gigs with direct outreach (X, Reddit, LinkedIn, Discord communities) smooth out income spikes.",
+      "Clients hiring for small gigs test reliability first — fast communication and zero drama turn a $35 gig into a $500/month workflow."
+    ],
+    whyItWorks: [
+      "Why it makes money: Speed removes friction. Buyers often approve a $40–$90 test gig in minutes rather than running a 3-week hiring process.",
+      "Core leverage: Reusable templates, presets, and checklists cut delivery time from hours to minutes as your gig count climbs.",
+      "Why beginners fail: Treating every micro-gig like a custom art project instead of building a repeatable assembly line."
+    ],
+    steps: [
+      "Step 1 — List 5 narrow micro-gigs with a fixed turnaround (under 24 hours) and one clear output.",
+      "Step 2 — Create reusable templates (scripts, export presets, QA checklists) before taking order #1.",
+      "Step 3 — Post 2–3 focused gig listings and run daily outbound replies to 'hiring / looking for editor / need help' threads.",
+      "Step 4 — Offer a clean 'next-step upgrade' on delivery (e.g., 5 more clips or weekly batching)."
+    ],
+    hardships: [
+      "Hardship: Feast-or-famine weeks -> How to overcome it: Keep a pipeline of 20 warm leads/week and pre-build sample assets during quiet days.",
+      "Hardship: Low hourly rate on tiny tasks -> How to overcome it: Raise minimums, bundle micro-gigs into 5-packs, or graduate repeat buyers to retainers."
+    ],
+    pitfalls: [
+      "Chasing pennies on survey/click farms instead of real skill-based gigs.",
+      "Overcommitting to 10 rush gigs at once and missing deadlines."
+    ],
+    mathExample: "Illustrative example: 12 micro-gigs/month at $65 avg = $780 gross. After ~15% fees/tools ($117) = $663 net; if 18 hours total, ~$36.80/hr."
+  },
+  {
+    id: "gumroad",
+    title: "Gumroad (Digital Products)",
+    desc: "Build once and sell digital templates, guides, toolkits, or mini-courses with zero inventory and simple checkout links.",
+    market: [
+      "Buyers on Gumroad love practical shortcuts: Notion systems, spreadsheet models, prompt packs, presets, design kits, and niche playbooks.",
+      "Direct sales through your own audience keep far better margins than relying purely on discovery feeds, where marketplace cuts are heavier.",
+      "Because digital files have near-zero marginal cost, conversion comes down to specificity, preview screenshots, and clear ROI."
+    ],
+    whyItWorks: [
+      "Why it makes money: You decouple income from hours worked. One well-built template can sell hundreds of times after the initial build.",
+      "Core leverage: Bundling (starter kit + pro upgrades) and email/audience follow-ups raise average order value without rebuilding from scratch.",
+      "Why beginners fail: Creating a 120-page ebook nobody asked for instead of solving one painful workflow in a clean template."
+    ],
+    steps: [
+      "Step 1 — Validate the pain in DMs, comments, or client work before spending 2 weeks building.",
+      "Step 2 — Ship a focused v1 (template, checklist, or short walkthrough) with real screenshots and a quick-start guide.",
+      "Step 3 — Set up 2–3 tiers (Core + Bonus Vault/Updates) and write a proof-heavy product page.",
+      "Step 4 — Drive traffic via short demos, threads, YouTube links, and free lead magnets that bridge to the paid SKU."
+    ],
+    hardships: [
+      "Hardship: 'I published it and got 0 sales' -> How to overcome it: Gumroad is checkout infrastructure, not a magic billboard — distribution is 80% of the job.",
+      "Hardship: Piracy or refund requests -> How to overcome it: Keep pricing reasonable, add live examples/updates for buyers, and use clear licensing terms."
+    ],
+    pitfalls: [
+      "Underpricing at $1–$3 where fixed per-transaction fees eat a huge percentage.",
+      "Hiding what is inside the file instead of showing real previews."
+    ],
+    mathExample: "Illustrative example: 40 direct sales at $29 = $1,160 gross. Subtract illustrative fees/processing (~15% blended) and tiny refunds -> ~$950+ net."
+  },
+  {
+    id: "etsy",
+    title: "Etsy (Digital & Niche Goods)",
+    desc: "Tap built-in buyer search intent on Etsy for printable planners, templates, niche art, and curated physical/digital goods.",
+    market: [
+      "Unlike social feeds where you must interrupt people, Etsy shoppers arrive with active purchase intent — especially for gifts, weddings, small business kits, and printables.",
+      "Competition is stiff in generic templates and AI-spammed wall art, so SEO keywords, mockup realism, and niche angles separate winners from ghosts.",
+      "Listing, transaction, payment processing, and optional/mandatory offsite ad fees stack up — you must model total fee drag before pricing."
+    ],
+    whyItWorks: [
+      "Why it makes money: Evergreen search compounding. A well-ranked listing can generate steady daily orders for months.",
+      "Core leverage: Digital downloads eliminate shipping labels and inventory risk, while physical/POD items open higher-ticket gift bundles.",
+      "Why beginners fail: Uploading 3 listings with vague titles ('Cool Poster') and abandoning the shop in week 2."
+    ],
+    steps: [
+      "Step 1 — Research buyer-intent keywords and check competitor review velocity + pricing gaps.",
+      "Step 2 — Build 10–20 cohesive listings in one sub-niche with clean, readable mockups and clear sizing/format instructions.",
+      "Step 3 — Optimize titles, tags, and first-image clarity for mobile shoppers.",
+      "Step 4 — Track click-through and conversion; kill dead listings after 60–90 days and double down on winners."
+    ],
+    hardships: [
+      "Hardship: Slow ramp-up and policy/reserve holds on new shops -> How to overcome it: Keep communication fast, deliver accurate files/tracking, and build steady volume.",
+      "Hardship: Fees nibbling low-ticket items -> How to overcome it: Bundle items into higher-AOV packs ($15–$35+) so fixed fees hurt less."
+    ],
+    pitfalls: [
+      "Using copyrighted characters, franchises, or trademarked phrases (fast shop suspension).",
+      "Ignoring shipping/processing fee math on physical orders."
+    ],
+    mathExample: "Illustrative example: 60 digital sales at $18 = $1,080 gross. Less listing renewals, transaction, and processing fees (~12–15% baseline) -> ~$918–$950 before ads."
+  },
+  {
+    id: "teepublic",
+    title: "TeePublic (Print-on-Demand Merch)",
+    desc: "Upload original graphic designs for T-shirts, hoodies, stickers, and mugs with zero upfront printing or shipping.",
+    market: [
+      "POD marketplaces are saturated with lazy text slaps, so sharp illustration, inside jokes, subculture humor, and clean vector typography win.",
+      "Frequent storewide sales and promotional tiers mean your per-unit royalty fluctuates — volume across a catalog matters more than one lucky shirt.",
+      "Account suspension and content moderation are strict; original art and clean trademark hygiene are non-negotiable."
+    ],
+    whyItWorks: [
+      "Why it makes money: Zero inventory risk. You design once and let third-party fulfillment handle printing, packing, and support.",
+      "Core leverage: Cross-listing winning designs onto your own merch store or pairing them with a niche content page.",
+      "Why beginners fail: Dumping 500 low-effort AI/clipart uploads that never get indexed or convert."
+    ],
+    steps: [
+      "Step 1 — Pick 2–3 micro-subcultures (niche hobbies, coding, gym humor, retro aesthetics) and study what phrasing resonates.",
+      "Step 2 — Design at high resolution with transparent backgrounds and legible contrast on dark and light apparel.",
+      "Step 3 — Tag accurately (avoid spammy unrelated tags) and enable relevant product formats.",
+      "Step 4 — Audit which designs get favorites/sales every month and build series around those motifs."
+    ],
+    hardships: [
+      "Hardship: Tiny royalties per shirt -> How to overcome it: Treat POD as a catalog + traffic multiplier, not a get-rich-quick scheme; push your own audience to bestsellers.",
+      "Hardship: DMCA/IP strikes -> How to overcome it: Always verify trademarks and draw/compose genuinely original concepts."
+    ],
+    pitfalls: [
+      "Uploading copyrighted logos, lyrics, or celebrity likenesses.",
+      "Designing tiny text that becomes unreadable on a hoodie."
+    ],
+    mathExample: "Illustrative example: 80 POD units sold at ~$3.50 avg royalty = $280 passive catalog payout (scales mostly via catalog depth + external traffic)."
+  },
+  {
+    id: "roblox_ai",
+    title: "Roblox AI Games (Make & Monetize)",
+    desc: "Use AI assistants + Roblox Studio to prototype, script, iterate, and monetize playable experiences with real retention loops.",
+    market: [
+      "Players care about fun in the first 30 seconds, clear progression, responsiveness, and social loops — not whether AI helped write code.",
+      "AI speeds up boilerplate Lua scripts, UI layouts, and asset ideation, but raw AI output still breaks physics, exploits, and economy balance without human QA.",
+      "Monetization relies on fair game passes, developer products, and engagement — and cashing out via DevEx requires meeting eligibility rules and exchange terms."
+    ],
+    whyItWorks: [
+      "Why it makes money: Massive built-in player distribution and microtransaction loops (convenience, cosmetics, VIP/passes, upgrades).",
+      "Core leverage: Rapid iteration. One solo builder using AI can ship playable prototypes in days instead of months.",
+      "Why beginners fail: Asking AI for 'make a front-page simulator', pasting broken scripts, publishing once, and quitting when nobody joins."
+    ],
+    steps: [
+      "Step 1 — Scope a tiny, replayable core loop (obby twist, mini-tycoon, round-based party game, or co-op challenge) you can finish in 1–2 weeks.",
+      "Step 2 — Use AI to draft Lua modules, data-store structure, and UI ideas, then test edge cases and exploit/anti-cheat basics manually.",
+      "Step 3 — Tune FTUE (First-Time User Experience): instant spawn-to-action, clear goals, sound effects, and non-pay-to-win pacing.",
+      "Step 4 — Run small playtests, fix Day-1 drop-off, ship weekly updates, and log every Robux/DevEx assumption conservatively."
+    ],
+    hardships: [
+      "Hardship: AI hallucinations & broken Studio bugs -> How to overcome it: Modularize scripts, test in small chunks, and keep version backups.",
+      "Hardship: Zero concurrent players -> How to overcome it: Clip 15-second chaotic gameplay moments for TikTok/Shorts/Reels and iterate on thumbnail + title CTR."
+    ],
+    pitfalls: [
+      "Bloated scope (trying to build an MMORPG as your first game).",
+      "Aggressive paywalls that make players quit before spending."
+    ],
+    mathExample: "Illustrative example: 25,000 earned Robux in a test month × illustrative DevEx reference (~$0.0035–$0.0054/Robux depending on eligibility/tier) ≈ $87–$135 before taxes/fees."
   },
   {
     id: "dropshipping",
@@ -1557,6 +1714,36 @@ const CALC_FIELDS = {
     { k: "hours", l: "Hours spent", v: 3 },
     { k: "extra", l: "Tools / revision ($)", v: 0 }
   ],
+  gigs: [
+    { k: "gigs", l: "Gigs / month", v: 12 },
+    { k: "price", l: "Avg gig ($)", v: 65 },
+    { k: "feePct", l: "Fees / tools (%)", v: 15 },
+    { k: "hours", l: "Total hours", v: 18 }
+  ],
+  gumroad: [
+    { k: "sales", l: "Units sold", v: 40 },
+    { k: "price", l: "Price ($)", v: 29 },
+    { k: "feePct", l: "Fees / tax (%)", v: 15 },
+    { k: "refundPct", l: "Refunds (%)", v: 3 }
+  ],
+  etsy: [
+    { k: "sales", l: "Orders", v: 60 },
+    { k: "price", l: "Avg price ($)", v: 18 },
+    { k: "feePct", l: "Fees % (est.)", v: 14 },
+    { k: "ads", l: "Ads spend ($)", v: 40 }
+  ],
+  teepublic: [
+    { k: "units", l: "Units sold", v: 80 },
+    { k: "royalty", l: "Avg royalty ($)", v: 3.5 },
+    { k: "ads", l: "Promo spend ($)", v: 0 },
+    { k: "taxPct", l: "Tax / reserve (%)", v: 10 }
+  ],
+  roblox_ai: [
+    { k: "robux", l: "Earned Robux", v: 25000 },
+    { k: "rate", l: "Est. $/Robux", v: 0.0035 },
+    { k: "tools", l: "AI / asset cost ($)", v: 20 },
+    { k: "taxPct", l: "Tax / reserve (%)", v: 10 }
+  ],
   dropshipping: [
     { k: "price", l: "Sell price ($)", v: 35 },
     { k: "cogs", l: "COGS + ship ($)", v: 10 },
@@ -1633,6 +1820,28 @@ function recalcPath() {
     const price = valNum("calc_price"), fee = price * (valNum("calc_feePct") / 100), hrs = Math.max(0.1, valNum("calc_hours"));
     const net = price - fee - valNum("calc_extra");
     rows = [["Net payout", `$${net.toFixed(2)}`], ["Effective $/hr", `$${(net / hrs).toFixed(2)}`]];
+  } else if (id === "gigs") {
+    const gross = valNum("calc_gigs") * valNum("calc_price");
+    const net = gross * (1 - valNum("calc_feePct") / 100);
+    const hrs = Math.max(0.1, valNum("calc_hours"));
+    rows = [["Gross", `$${gross.toFixed(2)}`], ["Net", `$${net.toFixed(2)}`], ["Effective $/hr", `$${(net / hrs).toFixed(2)}`]];
+  } else if (id === "gumroad") {
+    const gross = valNum("calc_sales") * valNum("calc_price");
+    const afterRefund = gross * (1 - valNum("calc_refundPct") / 100);
+    const net = afterRefund * (1 - valNum("calc_feePct") / 100);
+    rows = [["Gross", `$${gross.toFixed(2)}`], ["Est. net", `$${net.toFixed(2)}`]];
+  } else if (id === "etsy") {
+    const gross = valNum("calc_sales") * valNum("calc_price");
+    const net = gross * (1 - valNum("calc_feePct") / 100) - valNum("calc_ads");
+    rows = [["Gross", `$${gross.toFixed(2)}`], ["Est. net", `$${net.toFixed(2)}`]];
+  } else if (id === "teepublic") {
+    const gross = valNum("calc_units") * valNum("calc_royalty");
+    const net = (gross - valNum("calc_ads")) * (1 - valNum("calc_taxPct") / 100);
+    rows = [["Royalties", `$${gross.toFixed(2)}`], ["Est. net", `$${net.toFixed(2)}`]];
+  } else if (id === "roblox_ai") {
+    const gross = valNum("calc_robux") * valNum("calc_rate");
+    const net = (gross - valNum("calc_tools")) * (1 - valNum("calc_taxPct") / 100);
+    rows = [["Est. payout", `$${gross.toFixed(2)}`], ["Est. net", `$${net.toFixed(2)}`]];
   } else if (id === "dropshipping") {
     const price = valNum("calc_price"), fee = price * (valNum("calc_feePct") / 100);
     const net = price - valNum("calc_cogs") - valNum("calc_ads") - fee;
@@ -1679,7 +1888,7 @@ function renderPremiumBox() {
         <div class="pro-tier featured">
           <h4>PRO unlocks</h4>
           <ul class="pro-list">
-            <li>All 7 Money Paths: full market reality, steps, hardships &amp; math</li>
+            <li>All 12 Money Paths: full market reality, steps, hardships &amp; math</li>
             <li>Interactive Profit Calculator for every path</li>
             <li>Custom Rank background (photo, GIF, or short video)</li>
             <li>Activity Proof uploads (photo, GIF, or video)</li>
