@@ -886,9 +886,9 @@ let analyticsActiveProducts = 0;
 const GENERAL_LESSONS = {
   title: "General Mentor Lessons",
   rules: [
-    "Money comes from solving problems for other people, not from 'clever ideas.'",
-    "Start small, survive long. Winners are the ones still standing after 12 months.",
-    "Always calculate real profit after fees, taxes, refunds, and your own time.",
+    "Money comes from solving real problems for other people, not from clever shortcuts.",
+    "Start small, survive long. Winners are the ones still executing after 12 months.",
+    "Always calculate net profit after fees, taxes, refunds, and your own time.",
     "Never use living expenses or borrowed money to gamble.",
     "Skills and discipline are the only assets no one can take away."
   ],
@@ -896,19 +896,335 @@ const GENERAL_LESSONS = {
 };
 
 const PATHS = [
-  { id: "fiverr", title: "Fiverr / Freelance", desc: "Package one measurable skill into a clear deliverable to earn your first cash from zero and build recurring clients.", market: ["Buyer demand favors fast, verifiable outcomes over generalist profiles.", "New accounts need rapid response times and proof samples."], whyItWorks: ["Zero inventory cost and zero ad spend required."], steps: ["Pick 1 skill", "Build 3 samples", "3 pricing tiers", "Daily outreach", "Retainers"], hardships: ["Slow first 30–60 days -> Fix: daily outbound volume.", "Scope creep -> Fix: written revision limits."], pitfalls: ["Off-platform payments."], mathExample: "$120 order - 20% fee = $96 net." },
-  { id: "gigs", title: "Gigs (Micro-Jobs & Outreach)", desc: "Stack fast, repeatable micro-gigs across platforms and DMs.", market: ["Small businesses pay for quick turnaround tasks."], whyItWorks: ["Short feedback loops build cashflow early."], steps: ["Define 5 micro-gigs", "Prepare SOPs", "Outbound daily", "Upsell repeat buyers"], hardships: ["Feast-or-famine weeks -> Fix: keep a 30-lead pipeline."], pitfalls: ["Fake reviews."], mathExample: "12 gigs × $65 = $780 gross." },
-  { id: "gumroad", title: "Gumroad (Digital Products)", desc: "Build once and sell digital templates, guides, or toolkits.", market: ["Buyers pay for saved time and clear demos."], whyItWorks: ["Near-zero marginal cost per sale."], steps: ["Validate pain", "Ship v1 in 7 days", "Add bundle tier", "Drive organic demos"], hardships: ["Zero launch-day sales -> Fix: pre-sell and DM real demos."], pitfalls: ["Building in secret."], mathExample: "40 × $29 = $1,160 gross." },
-  { id: "etsy", title: "Etsy (Digital & Niche Goods)", desc: "Tap built-in buyer search intent with SEO-first listings.", market: ["High purchase intent for planners, kits, and niches."], whyItWorks: ["Compound search indexing."], steps: ["Long-tail keyword research", "10–20 cohesive listings", "Clear mobile mockups", "Prune losers"], hardships: ["Account reserves -> Fix: keep support fast and avoid IP issues."], pitfalls: ["Trademarked IP."], mathExample: "60 × $18 = $1,080 gross." },
-  { id: "teepublic", title: "TeePublic (Print-on-Demand Merch)", desc: "Upload original graphic designs with zero inventory.", market: ["Subculture humor beats generic quotes."], whyItWorks: ["Zero upfront printing risk."], steps: ["Pick 1–2 niches", "High-res PNGs", "Accurate tags", "Pair with clips"], hardships: ["Low unit royalties -> Fix: catalog volume."], pitfalls: ["Scraped art."], mathExample: "80 units × $3.50 = $280 illustrative." },
-  { id: "roblox_ai", title: "Roblox AI Games (Make & Monetize)", desc: "Prototype and monetize interactive Roblox games with AI.", market: ["Retention in the first 30 seconds drives discovery."], whyItWorks: ["Built-in economy and distribution."], steps: ["Small core loop", "AI draft + manual QA", "Fair monetization", "Weekly patches"], hardships: ["Edge-case bugs -> Fix: log funnel drop-offs."], pitfalls: ["Scope creep."], mathExample: "25k Robux illustrative balance." },
-  { id: "dropshipping", title: "Dropshipping", desc: "Test product-market demand without bulk inventory.", market: ["Ad costs and shipping times squeeze thin margins."], whyItWorks: ["Validates offers before MOQs."], steps: ["~3x COGS pricing", "Order sample", "Native UGC demos", "Strict CPA kill rules"], hardships: ["Ad burn -> Fix: cap daily test spend."], pitfalls: ["Watermarked clips."], mathExample: "$39 - $12 COGS - $3 fees - $14 ads = $10 net." },
-  { id: "shopify", title: "Shopify Store", desc: "Build a brand asset focused on AOV and retention.", market: ["Bundles, email/SMS, and repeat buyers sustain profit."], whyItWorks: ["Owned customer list."], steps: ["Flagship + bundle", "Fast checkout", "Retention flows", "Track MER"], hardships: ["App bloat -> Fix: monthly audit."], pitfalls: ["Over-apping early."], mathExample: "2,000 sessions × 2% CVR × $55 = $2,200 gross." },
-  { id: "trading", title: "Trading", desc: "Probability and risk management — never gambling.", market: ["Over-leverage destroys most retail accounts."], whyItWorks: ["Asymmetric risk limits survive drawdowns."], steps: ["1 session window", "0.5%–1.5% risk", "Journal weekly"], hardships: ["Revenge trading -> Fix: hard daily loss lock."], pitfalls: ["Borrowed money."], mathExample: "$1,000 @ 1% risk ($10) illustrative." },
-  { id: "resell", title: "Buy & Resell", desc: "Source undervalued goods and resell at market value.", market: ["Sold comps matter more than asking prices."], whyItWorks: ["Fast cash rotation."], steps: ["1 category", "Verify condition", "30/60-day repricing"], hardships: ["Dead stock -> Fix: strict turnover rules."], pitfalls: ["Counterfeits."], mathExample: "$180 - $105 - $15 fees - $10 ship = $50 net." },
-  { id: "content", title: "Content → Offers", desc: "Turn short/long-form attention into leads and offers.", market: ["3-second hooks and payoff clarity drive reach."], whyItWorks: ["Lowers CAC across all offers."], steps: ["1 pain point", "Simple funnel", "30–60 day reps"], hardships: ["200-view jail -> Fix: batch scripts."], pitfalls: ["Gear obsession."], mathExample: "30k targeted views → DM funnel." },
-  { id: "mrgiibye_market", title: "mrgiibye market (Digital Products)", desc: "Publish digital products in More → UP PRODUCT MRGIIBYE MARKET ($5/mo).", market: ["Instant digital fulfillment works best with clear previews."], whyItWorks: ["Zero shipping and unified analytics."], steps: ["Unlock $5/mo plan", "Verify delivery link", "Publish in More"], hardships: ["Zero clicks -> Fix: bring external traffic."], pitfalls: ["Dead links."], mathExample: "25 × $29 = $725 gross." },
-  { id: "another", title: "Another Path", desc: "Turn niche B2B operations into recurring cashflow.", market: ["Unsexy workflows have high retention."], whyItWorks: ["Less noise than commodity gigs."], steps: ["3 skills", "1 measurable outcome", "3 pilot clients"], hardships: ["Pricing fear -> Fix: anchor on hours saved."], pitfalls: ["Over-engineering."], mathExample: "4 clients × $150/mo = $600/mo." }
+  {
+    id: "fiverr",
+    title: "Fiverr / Freelance",
+    desc: "Package one measurable skill into a clear service offer to earn your first cash from zero and build recurring monthly clients.",
+    market: [
+      "Freelance marketplaces are flooded with generic profiles ('video editor', 'designer'), while buyers still struggle to find people who solve one specific problem and deliver on time.",
+      "First-time buyers fear risk: they rarely buy vague creativity—they buy before/after proof, fast replies, and a clear scope.",
+      "New accounts often get minimal organic impressions in the first few weeks, so bringing outside traffic or picking a narrow niche matters early."
+    ],
+    whyItWorks: [
+      "No inventory cost and no requirement to burn ad spend on day one.",
+      "Builds 1-on-1 sales, objection handling, and scoping skills that transfer straight into retainers, agencies, or digital products."
+    ],
+    steps: [
+      "Pick one skill with a verifiable outcome (retention-focused Shorts edits, landing pages, AI workflow setup, listing SEO).",
+      "Create 3 real samples (concept/spec work for existing brands or creators, clearly labeled as samples).",
+      "Set 3 tiers: Starter (fast, limited revisions), Standard (core offer), Premium (source files / priority support).",
+      "Send 15–30 personalized outreach messages daily pointing out one concrete improvement plus a short demo.",
+      "After delivering a first win, pitch a monthly retainer so you are not restarting from zero every week."
+    ],
+    hardships: [
+      "Quiet first 30–60 days -> How to overcome: track daily outreach/demos sent instead of orders; land 1–2 early proof clients.",
+      "Scope creep and endless revisions -> How to overcome: cap revisions upfront and quote out-of-scope requests before starting.",
+      "Burnout from trading hours for cash -> How to overcome: document SOPs, reuse templates, and raise prices once close rates pass ~20%."
+    ],
+    pitfalls: [
+      "Taking payments off-platform early can void protections or trigger account bans.",
+      "Accepting jobs past your real skill ceiling leads to refunds and damaged reviews."
+    ],
+    mathExample: "Illustrative example: $120 order - 20% platform fee = $96 net. At 3 hours of work -> ~$32/hr before taxes and software."
+  },
+  {
+    id: "gigs",
+    title: "Gigs (Micro-Jobs & Outreach)",
+    desc: "Stack fast, repeatable micro-jobs via DMs, communities, and job boards to generate early cashflow before building bigger assets.",
+    market: [
+      "Small operators, creators, and agencies constantly have small bottlenecks (data cleanup, clip cutting, captions, listing uploads, link audits).",
+      "They often pay quickly for a 24–48 hour turnaround rather than hiring full-time staff."
+    ],
+    whyItWorks: [
+      "Short cash-conversion cycles—do the work, deliver, get paid—build momentum and runway for beginners."
+    ],
+    steps: [
+      "List 5 micro-gigs you can finish in under 2 hours each.",
+      "Prepare checklists, prompts, and starter templates for fast delivery.",
+      "Prospect on X, Reddit, Discord, TikTok/IG DMs, or niche communities.",
+      "Convert repeat buyers into weekly or monthly task bundles."
+    ],
+    hardships: [
+      "Feast-or-famine weeks -> How to overcome: maintain a 30–50 warm lead list and follow up on a fixed schedule.",
+      "Lowball pricing pressure -> How to overcome: walk away from unprofitable quotes and compete on speed + reliability instead."
+    ],
+    pitfalls: [
+      "Buying or trading fake reviews risks permanent bans and total loss of reputation."
+    ],
+    mathExample: "Illustrative example: 12 micro-gigs × $65 = $780 gross (before payment fees, taxes, and refunds)."
+  },
+  {
+    id: "gumroad",
+    title: "Gumroad (Digital Products)",
+    desc: "Build once and sell repeatedly (templates, prompt packs, playbooks, toolkits) once you have a workflow that actually works.",
+    market: [
+      "Buyers do not pay for file count—they pay for saved hours and fewer mistakes.",
+      "Generic AI-generated PDFs are saturated, but products with real screen-recorded demos and actionable setups still convert."
+    ],
+    whyItWorks: [
+      "Near-zero marginal production cost on unit #100 if you can drive consistent traffic."
+    ],
+    steps: [
+      "Pick one recurring pain point for one audience (e.g., seller margin tracker, launch checklist).",
+      "Ship v1 in 5–7 days focused on the core usable asset.",
+      "Build a product page with a short demo clip, real screenshots, and clear FAQ.",
+      "Drive traffic from tutorials/short clips and add a bundle tier to lift average order value."
+    ],
+    hardships: [
+      "Zero sales on launch day -> How to overcome: validate before polishing; give 3–5 testers early access for honest feedback and proof.",
+      "Piracy or copying -> How to overcome: ship periodic updates, companion templates, and practical support."
+    ],
+    pitfalls: [
+      "Building in silence for two months without talking to a single buyer."
+    ],
+    mathExample: "Illustrative example: 40 sales × $29 = $1,160 gross (before platform fees, regional VAT, and chargebacks)."
+  },
+  {
+    id: "etsy",
+    title: "Etsy (Digital & Niche Goods)",
+    desc: "Capture existing search intent with SEO-first listings, clear mobile mockups, and focused niches.",
+    market: [
+      "Unlike social feeds, search buyers often arrive ready to spend—but keyword competition, fees, and reserves are real constraints.",
+      "New shops can face payment holds or suspensions if IP rules are ignored or support lags."
+    ],
+    whyItWorks: [
+      "Search-indexed listings can generate steady long-tail sales when reviews and response times stay strong."
+    ],
+    steps: [
+      "Research specific long-tail buyer queries instead of broad head terms.",
+      "Publish 10–20 cohesive listings so your catalog has depth.",
+      "Design readable mobile thumbnails and state exact deliverables upfront.",
+      "Prune or rewrite non-converting listings after 30–60 days."
+    ],
+    hardships: [
+      "Reserves or shop takedowns -> How to overcome: avoid trademarked IP/logos, reply fast to buyers, and keep clean records."
+    ],
+    pitfalls: [
+      "Using unlicensed characters, brands, or AI art with obvious artifacts."
+    ],
+    mathExample: "Illustrative example: 60 orders × $18 = $1,080 gross (before listing fees, transaction fees, ads, and taxes)."
+  },
+  {
+    id: "teepublic",
+    title: "TeePublic (Print-on-Demand Merch)",
+    desc: "Upload original designs with zero inventory, targeting tight subcultures rather than generic slogans.",
+    market: [
+      "Generic quotes ('Stay hungry') get buried; sharp inside jokes and niche identities have a real shot.",
+      "Per-unit royalties are modest, so this is a catalog + external traffic play rather than a quick windfall."
+    ],
+    whyItWorks: [
+      "No upfront print runs or stock risk; ideas can be repurposed from existing content."
+    ],
+    steps: [
+      "Pick 1–2 communities you genuinely understand.",
+      "Export high-res transparent PNGs and verify legibility on dark/light mockups.",
+      "Write accurate titles and tags without keyword stuffing.",
+      "Pair designs with short clips or community posts to drive clicks."
+    ],
+    hardships: [
+      "Thin per-item payouts -> How to overcome: treat it as a secondary catalog channel focused on shareable concepts."
+    ],
+    pitfalls: [
+      "Re-uploading scraped art, unlicensed fonts, or broken AI linework."
+    ],
+    mathExample: "Illustrative example: 80 units × $3.50 royalty = $280 illustrative (varies by tier and promotions)."
+  },
+  {
+    id: "roblox_ai",
+    title: "Roblox AI Games (Make & Monetize)",
+    desc: "Use AI to speed up prototyping and scripting, then monetize interactive Roblox experiences through retention.",
+    market: [
+      "Players churn fast if the first 30 seconds lack a clear objective; AI speeds up drafts, but manual QA and pacing decide survival.",
+      "Revenue depends on loop retention, progression, and economy balance."
+    ],
+    whyItWorks: [
+      "Built-in distribution and native in-game purchase rails."
+    ],
+    steps: [
+      "Build a small core loop that feels good in 1–2 weeks.",
+      "Draft scripts/UI with AI, then test thoroughly on both mobile and desktop.",
+      "Price gamepasses around convenience or style rather than pay-to-win ruin.",
+      "Patch weekly using funnel drop-off data."
+    ],
+    hardships: [
+      "Bugs tanking ratings -> How to overcome: log crashes, ship small frequent fixes, and stabilize before adding bloat."
+    ],
+    pitfalls: [
+      "Over-scoping a massive world and abandoning it halfway."
+    ],
+    mathExample: "Illustrative example: 25,000 Robux balance (actual cashout depends on DevEx eligibility, thresholds, and fees)."
+  },
+  {
+    id: "dropshipping",
+    title: "Dropshipping",
+    desc: "Test product demand before bulk ordering by pairing vetted suppliers with native demos and strict ad rules.",
+    market: [
+      "Ad costs and shipping times squeeze margins hard; beginners fail when they confuse gross revenue with net profit.",
+      "Problem-solving products with authentic demos outlast flash-in-the-pan trends."
+    ],
+    whyItWorks: [
+      "Lets you validate conversion before committing to minimum order quantities."
+    ],
+    steps: [
+      "Price for margin after COGS, payment fees, and realistic CPA.",
+      "Order a physical sample to inspect quality and film real footage.",
+      "Test 3–5 distinct hooks on the same offer.",
+      "Enforce hard kill rules when tests miss checkout/CPA thresholds."
+    ],
+    hardships: [
+      "Ad spend bleed with no orders -> How to overcome: cap daily test budgets and fix hooks/pages before scaling.",
+      "Shipping complaints and refunds -> How to overcome: vet fulfillment reliability, set clear ETAs, and answer support fast."
+    ],
+    pitfalls: [
+      "Running watermarked clips or exaggerated medical/income claims."
+    ],
+    mathExample: "Illustrative example: $39 price - $12 COGS - $3 fees - $14 ads = $10 net/order (before refunds/chargebacks)."
+  },
+  {
+    id: "shopify",
+    title: "Shopify Store",
+    desc: "Build a durable storefront focused on average order value (AOV), checkout speed, and repeat buyers.",
+    market: [
+      "Stores stay healthy when customers bundle or reorder instead of relying 100% on cold one-off clicks.",
+      "Recurring app and theme fees compound silently if left unchecked."
+    ],
+    whyItWorks: [
+      "Owned customer data, email/SMS flows, and cohort retention compound over time."
+    ],
+    steps: [
+      "Pair a flagship SKU with bundles or add-ons to raise AOV.",
+      "Clarify benefits, real photos, and return policy on the product page.",
+      "Set up basic cart-recovery and post-purchase flows.",
+      "Review MER (total revenue / total marketing spend) weekly."
+    ],
+    hardships: [
+      "App bloat eroding profit -> How to overcome: run a monthly app audit and cut anything without measurable lift."
+    ],
+    pitfalls: [
+      "Tweaking themes for two months before getting a single buyer."
+    ],
+    mathExample: "Illustrative example: 2,000 sessions × 2% CVR × $55 AOV = $2,200 gross."
+  },
+  {
+    id: "trading",
+    title: "Trading",
+    desc: "A probability and risk-management discipline—never a shortcut or substitute for income.",
+    market: [
+      "Most small accounts blow up from over-leverage, emotional entries, and zero trade review—not a missing indicator.",
+      "Choppy regimes can produce losing streaks even for sound setups."
+    ],
+    whyItWorks: [
+      "Strict per-trade loss caps keep you in the game long enough for expectancy to play out."
+    ],
+    steps: [
+      "Trade one defined session window so you are not staring at charts all day.",
+      "Risk 0.5%–1.5% per trade with pre-defined stops.",
+      "Journal every setup, emotion, and screenshot; review weekly."
+    ],
+    hardships: [
+      "Revenge trading after losses -> How to overcome: enforce a hard daily loss lockout and step away."
+    ],
+    pitfalls: [
+      "Using rent money, borrowed funds, or blind signal groups."
+    ],
+    mathExample: "Illustrative example: $1,000 account at 1% risk ($10/trade) -> 5 losses ≈ $50 before spreads/fees."
+  },
+  {
+    id: "resell",
+    title: "Buy & Resell",
+    desc: "Source underpriced items and resell at verified market value with disciplined inventory turnover.",
+    market: [
+      "Asking prices mean nothing; completed/sold comps determine real liquidity.",
+      "Cash trapped in slow inventory kills momentum faster than low margins."
+    ],
+    whyItWorks: [
+      "Fast cash rotation when you pick inspectable, shippable categories."
+    ],
+    steps: [
+      "Start in one category where you can spot fakes and hidden faults.",
+      "Clean, test, and photograph flaws honestly before listing.",
+      "Set aging rules (reprice/reshoot at 30 days, liquidate at 60 days)."
+    ],
+    hardships: [
+      "Dead stock piling up -> How to overcome: prioritize sell-through speed and net margin over ego pricing."
+    ],
+    pitfalls: [
+      "Buying counterfeits, untested electronics, or ignoring return policies."
+    ],
+    mathExample: "Illustrative example: $180 sale - $105 cost - $15 fees - $10 shipping/packing = $50 net."
+  },
+  {
+    id: "content",
+    title: "Content → Offers",
+    desc: "Turn short- or long-form attention into qualified leads and buyers for your service or product.",
+    market: [
+      "Views without a clear buyer problem rarely pay; hooks earn attention, but specific payoffs earn trust.",
+      "Consistency matters more than cinema gear in the first 90 days."
+    ],
+    whyItWorks: [
+      "Lowers customer acquisition cost (CAC) across every other monetization path."
+    ],
+    steps: [
+      "Anchor every post to one recurring problem of one buyer persona.",
+      "Use a simple CTA (lead magnet, teardown/audit, or product link).",
+      "Batch scripts and shoots in 30–60 day cycles."
+    ],
+    hardships: [
+      "Stuck in low-view jail -> How to overcome: rewrite openings around outcomes before buying cameras or mics."
+    ],
+    pitfalls: [
+      "Making content to impress peers instead of helping buyers."
+    ],
+    mathExample: "Illustrative example: 30,000 targeted views -> DM or landing-page funnel (conversion varies by offer)."
+  },
+  {
+    id: "mrgiibye_market",
+    title: "mrgiibye market (Digital Products)",
+    desc: "Publish digital products via More → UP PRODUCT MRGIIBYE MARKET ($5/mo) and track seller analytics in one place.",
+    market: [
+      "Instant digital delivery still needs clear previews, concrete outcomes, and external traffic.",
+      "A storefront cannot replace distribution."
+    ],
+    whyItWorks: [
+      "Zero fulfillment overhead plus unified product and revenue tracking."
+    ],
+    steps: [
+      "Unlock the $5/mo Market plan and prepare crisp cover art plus a working delivery link.",
+      "Publish in More → UP PRODUCT MRGIIBYE MARKET and verify the live listing.",
+      "Route traffic from guides, communities, or partners."
+    ],
+    hardships: [
+      "Listings with zero clicks -> How to overcome: treat the store as the checkout step; lead with proof and demos outside."
+    ],
+    pitfalls: [
+      "Broken links, locked permissions, or vague descriptions that trigger disputes."
+    ],
+    mathExample: "Illustrative example: 25 sales × $29 = $725 gross (before fees, taxes, and refunds)."
+  },
+  {
+    id: "another",
+    title: "Another Path",
+    desc: "Turn niche B2B or internal operations into recurring revenue with less noise.",
+    market: [
+      "Unsexy workflows (reconciliation, reporting hygiene, lightweight automation) often retain longer than cosmetic work.",
+      "Business buyers reward reliability and discretion."
+    ],
+    whyItWorks: [
+      "Fewer commodity price wars than crowded consumer gigs."
+    ],
+    steps: [
+      "Combine 3 complementary skills into one measurable outcome (hours saved or fewer errors).",
+      "Run 3 pilot clients to document real before/after metrics.",
+      "Transition into quarterly maintenance or expansion agreements."
+    ],
+    hardships: [
+      "Fear of quoting real value -> How to overcome: anchor pricing to error costs or team hours saved, not keystrokes."
+    ],
+    pitfalls: [
+      "Over-engineering complex systems when a simple SOP works better."
+    ],
+    mathExample: "Illustrative example: 4 clients × $150/mo = $600/mo (before taxes and operating costs)."
+  }
 ];
 
 const surveyState = { age: "", family: "", warrior: "", interests: [], refused: false };
