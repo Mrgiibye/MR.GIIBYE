@@ -328,6 +328,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 .notice-banner { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; border: 1.5px solid var(--accent); background: linear-gradient(135deg, rgba(212,175,55,0.16), rgba(14,14,17,0.96)); border-radius: 15px; padding: 15px 18px; margin-bottom: 14px; color: var(--accent-2); }
 .admin-notice-text { font-family: var(--display); font-size: clamp(19px, 3.2vw, 28px); font-weight: 800; line-height: 1.25; flex: 1 1 260px; }
+
+.owner-product-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 12px; background: #09090d; border: 1px solid #282830; flex-wrap: wrap; }
+.owner-delete-btn { width: auto; margin: 0; padding: 6px 12px; font-size: 12px; border-color: #fb7185; color: #fda4af; }
 </style>
 </head>
 <body>
@@ -768,6 +771,14 @@ button, input, select, textarea { font: inherit; color: inherit; }
           <input id="mpImageUrl" placeholder="Or paste product image URL (optional)">
           <button type="button" class="btn" onclick="publishDigitalProductToMarket()">Publish</button>
           <p id="mpStatusMsg" class="muted" style="margin-top:8px;font-size:12.5px"></p>
+
+          <div id="myMarketProductsBox" style="margin-top:14px">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap">
+              <b style="font-size:13px;color:var(--accent-2)">Your Published Products</b>
+              <button type="button" class="btn secondary" style="width:auto;margin:0;padding:5px 11px;font-size:12px" onclick="loadMyMarketProducts()">Refresh List</button>
+            </div>
+            <div id="myMarketProductsList" style="display:flex;flex-direction:column;gap:8px"></div>
+          </div>
         </div>
       </section>
     </section>
@@ -856,6 +867,7 @@ let data = {
 };
 
 let mpUploadedImageUrl = "";
+let myMarketProducts = [];
 let supaFriends = [];
 let supaBlockedIds = new Set();
 let chatPollTimer = null;
@@ -1245,6 +1257,7 @@ function renderMarketStudio() {
   const unlocked = hasMarketPro5();
   $("marketStudioLocked")?.classList.toggle("hidden", unlocked);
   $("marketStudioForm")?.classList.toggle("hidden", !unlocked);
+  if (unlocked) loadMyMarketProducts();
 }
 
 function openMoreUploadSection() {
@@ -1281,6 +1294,74 @@ async function onMarketImagePicked() {
   }
 }
 
+function renderMyMarketProducts() {
+  const box = $("myMarketProductsList");
+  if (!box) return;
+  if (!user) {
+    box.innerHTML = `<div class="muted" style="font-size:12.5px">Sign in to view your products.</div>`;
+    return;
+  }
+  if (!myMarketProducts.length) {
+    box.innerHTML = `<div class="muted" style="font-size:12.5px">No published products yet.</div>`;
+    return;
+  }
+  box.innerHTML = myMarketProducts.map(p => `
+    <div class="owner-product-row">
+      <div style="min-width:0;flex:1">
+        <div style="font-weight:700;font-size:13.5px">${esc(p.name || "Untitled")} <span style="color:var(--accent-2)">$${Number(p.price || 0)}</span></div>
+        <div class="muted" style="font-size:11.5px">ID: ${esc(p.id)} · ${p.active === false ? "Hidden" : "Active"}</div>
+      </div>
+      <button type="button" class="btn secondary owner-delete-btn" onclick="deleteMyMarketProduct('${esc(p.id)}')">Delete</button>
+    </div>
+  `).join("");
+}
+
+async function loadMyMarketProducts() {
+  if (!user) return renderMyMarketProducts();
+  try {
+    const { data: rows, error } = await db
+      .from("market_products")
+      .select("id, name, price, active, created_by, updated_at")
+      .eq("created_by", user.id)
+      .order("updated_at", { ascending: false })
+      .limit(50);
+    if (!error && Array.isArray(rows)) {
+      myMarketProducts = rows.filter(r => r.active !== false);
+    }
+  } catch {}
+  renderMyMarketProducts();
+}
+
+async function deleteMyMarketProduct(productId) {
+  if (!user || !productId) return;
+  const item = myMarketProducts.find(p => String(p.id) === String(productId));
+  if (!confirm(`Delete "${item?.name || productId}" from mrgiibye market?`)) return;
+
+  let { error } = await db
+    .from("market_products")
+    .delete()
+    .eq("id", productId)
+    .eq("created_by", user.id);
+
+  if (error) {
+    ({ error } = await db
+      .from("market_products")
+      .update({ active: false })
+      .eq("id", productId)
+      .eq("created_by", user.id));
+  }
+
+  if (error) {
+    if ($("mpStatusMsg")) $("mpStatusMsg").textContent = "Delete failed: " + error.message;
+    return;
+  }
+
+  myMarketProducts = myMarketProducts.filter(p => String(p.id) !== String(productId));
+  renderMyMarketProducts();
+  loadSalesAnalytics();
+  if ($("mpStatusMsg")) $("mpStatusMsg").textContent = `Deleted "${item?.name || productId}".`;
+}
+
 async function publishDigitalProductToMarket() {
   if (!user) return;
   if (!hasMarketPro5()) {
@@ -1310,6 +1391,7 @@ async function publishDigitalProductToMarket() {
   if (!error) {
     mpUploadedImageUrl = "";
     if ($("mpImageName")) $("mpImageName").textContent = "No image selected";
+    await loadMyMarketProducts();
     loadSalesAnalytics();
   }
 }
