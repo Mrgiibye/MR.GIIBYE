@@ -153,7 +153,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .rank-bg-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; }
 .tick-flash { color: #86efac !important; transform: scale(1.08); display: inline-block; transition: transform .25s ease; }
 
-/* Revenue & Orders Analytics Chart (matches reference image 2) */
 .analytics-stage {
   position: relative;
   overflow: hidden;
@@ -531,7 +530,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
           <div class="rank-bg-tools">
             <label class="btn secondary" style="width:auto;margin:0;padding:8px 12px;font-size:12px;cursor:pointer">
               Upload BG (Photo / Video &lt; 10s)
-              <input id="analyticsBgFile" type="file" accept="image/*,video/mp4,video/webm" class="hidden" onchange="onAnalyticsBgPicked()">
+              <input id="analyticsBgFile" type="file" accept="image/*,video/mp4,video/webm,video/quicktime" class="hidden" onchange="onAnalyticsBgPicked()">
             </label>
             <button type="button" class="btn secondary" style="width:auto;margin:0;padding:8px 12px;font-size:12px" onclick="clearAnalyticsBg()">Clear BG</button>
             <span id="analyticsBgStatus" class="muted" style="font-size:12px">No custom background</span>
@@ -1000,20 +999,34 @@ async function publishDigitalProductToMarket() {
   }
 }
 
-function getVideoDurationSeconds(file) {
-  return new Promise((resolve, reject) => {
+function getVideoDurationSeconds(file, timeoutMs = 4500) {
+  return new Promise((resolve) => {
     const url = URL.createObjectURL(file);
     const vid = document.createElement("video");
-    vid.preload = "metadata";
-    vid.onloadedmetadata = () => {
-      const dur = Number(vid.duration || 0);
+    vid.preload = "auto";
+    vid.muted = true;
+    vid.playsInline = true;
+
+    let done = false;
+    const finish = (dur) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      vid.removeAttribute("src");
+      vid.load();
       URL.revokeObjectURL(url);
-      resolve(dur);
+      resolve(Number.isFinite(dur) && dur > 0 ? dur : null);
     };
-    vid.onerror = () => {
-      URL.revokeObjectURL(url);
-      reject(new Error("Could not read video metadata."));
+
+    const timer = setTimeout(() => finish(null), timeoutMs);
+    const check = () => {
+      if (Number.isFinite(vid.duration) && vid.duration > 0) finish(vid.duration);
     };
+
+    vid.addEventListener("loadedmetadata", check, { once: true });
+    vid.addEventListener("loadeddata", check, { once: true });
+    vid.addEventListener("durationchange", check);
+    vid.addEventListener("error", () => finish(null), { once: true });
     vid.src = url;
   });
 }
@@ -1026,21 +1039,19 @@ async function onAnalyticsBgPicked() {
     alert("Requires $5/month Market Premium.");
     return page("premium");
   }
-  const isVid = f.type.startsWith("video/");
+  const isVid = f.type.startsWith("video/") || /\.(mp4|webm|mov)$/i.test(f.name || "");
   if (f.size > (isVid ? MAX_VIDEO_BYTES : MAX_IMAGE_BYTES)) {
     $("analyticsBgFile").value = "";
     return alert("File is too large.");
   }
   if (isVid) {
-    try {
-      const dur = await getVideoDurationSeconds(f);
-      if (!dur || dur > MAX_ANALYTICS_VIDEO_SECONDS) {
-        $("analyticsBgFile").value = "";
-        return alert("Video must be under 10 seconds.");
-      }
-    } catch (e) {
+    const dur = await getVideoDurationSeconds(f);
+    if (dur !== null && dur > MAX_ANALYTICS_VIDEO_SECONDS) {
       $("analyticsBgFile").value = "";
-      return alert(e.message || "Invalid video file.");
+      return alert("Video must be under 10 seconds.");
+    }
+    if (dur === null && $("analyticsBgStatus")) {
+      $("analyticsBgStatus").textContent = "Could not verify length; uploading video...";
     }
   }
   try {
@@ -1132,7 +1143,6 @@ async function loadSalesAnalytics() {
     const list = rows || [];
     analyticsActiveProducts = list.length;
     const revenue = list.reduce((sum, r) => sum + (Number(r.price || 0) * Number(r.orders_count || 0)), 0);
-    // Orders equal total revenue ($1 = 1 order)
     analyticsTotalRevenue = revenue;
     analyticsTotalOrders = Math.round(revenue);
 
@@ -1715,7 +1725,7 @@ function renderFriendsListOnly() {
   const accepted = supaFriends.filter(f => f.status === "accepted" || f.status === "blocked");
   $("friendsList").innerHTML = accepted.map(f => {
     const online = isFriendOnline(f);
-    return `<div class="friend-row"><div class="friend-left"><div class="friend-avatar-wrap">${renderAvatarHtml(f.avatar_data, f.name, "friend-avatar")}<span class="online-dot ${online ? "is-online" : ""}"></span></div><div class="friend-info"><div class="friend-name">${esc(f.name)}</div><div class="friend-meta-line"><span class="status-pill-inline ${online ? "online" : "offline"}">${online ? "● Online" : "○ Offline"}</span></div></div></div><div class="friend-actions"><button class="btn secondary" onclick="openChatWith('${esc(f.id)}')">Chat</button></div></div>`;
+    return `<div class="friend-row"><div class="friend-left"><div class="friend-avatar-wrap">${renderAvatarHtml(f.avatar_data, f.name, "friend-avatar")}<span class="online-dot ${online ? "is-online" : ""}"></span></div><div class="friend-info"><div class="friend-name">${esc(f.name)}</div><div class="friend-meta-line"><span class="status-pill-inline ${online ? "online" : "offline"}">${online ? "● Online" : "○ Offline"}</span>${f.custom_status ? `<span>· ${esc(f.custom_status)}</span>` : ""}</div></div></div><div class="friend-actions"><button class="btn secondary" onclick="openChatWith('${esc(f.id)}')">Chat</button></div></div>`;
   }).join("") || `<p class="muted">No friends yet.</p>`;
 }
 
@@ -1824,7 +1834,7 @@ async function onActivityMediaPicked() {
 async function onRankBgPicked() {
   const f = $("rankBgFile")?.files?.[0]; if (!f) return;
   if (!hasActivePro()) { $("rankBgFile").value = ""; alert("Rank background requires PRO ($1)."); return page("premium"); }
-  const isVid = f.type.startsWith("video/");
+  const isVid = f.type.startsWith("video/") || /\.(mp4|webm|mov)$/i.test(f.name || "");
   if (f.size > (isVid ? MAX_VIDEO_BYTES : MAX_IMAGE_BYTES)) return alert("File too large.");
   try {
     const url = await uploadProfileMedia("rankbg", f);
