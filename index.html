@@ -158,8 +158,10 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .rank-lb-bg img, .rank-lb-bg video { width: 100%; height: 100%; object-fit: cover; opacity: 0.28; display: block; }
 .rank-lb-row > *:not(.rank-lb-bg) { position: relative; z-index: 1; }
 .rank-lb-pos { width: 28px; font-weight: 800; color: var(--accent-2); font-family: var(--display); }
-.rank-lb-score { margin-left: auto; font-weight: 800; color: var(--accent-2); font-variant-numeric: tabular-nums; background: rgba(9,9,13,0.72); padding: 4px 10px; border-radius: 999px; border: 1px solid rgba(212,175,55,0.35); }
+.rank-lb-score { font-weight: 800; color: var(--accent-2); font-variant-numeric: tabular-nums; background: rgba(9,9,13,0.72); padding: 4px 10px; border-radius: 999px; border: 1px solid rgba(212,175,55,0.35); }
 .rank-bg-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; }
+
+.tick-flash { color: #86efac !important; transform: scale(1.08); display: inline-block; transition: transform .25s ease; }
 
 .rank-modal-backdrop {
   position: fixed; inset: 0; z-index: 200;
@@ -388,7 +390,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 .lesson-block { background: #0b0b0e; border: 1px solid #282830; border-radius: 14px; padding: 18px; margin-bottom: 12px; }
 .lesson-block h4 { font-family: var(--display); font-size: 15.5px; font-weight: 800; margin-bottom: 8px; color: var(--accent-2); }
-.lesson-block p, .lesson-block li { font-size: 13.8px; color: #dcdce4; line-height: 1.7; }
+.lesson-block p, .lesson-block li { font-size: 13.8px; color: #dcdce4; line-height: 1.75; }
 .lesson-block ul { padding-left: 18px; margin-top: 6px; }
 .example-box { background: #14120c; border-left: 3px solid var(--accent); border-radius: 10px; padding: 13px 15px; margin-top: 12px; font-size: 13.5px; color: #f5eed5; }
 
@@ -559,7 +561,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
       </div>
       <div class="hero">
         <h2>Learn real ways to make money online.</h2>
-        <p>Every path is taught like a real mentor curriculum: market reality, why it works, step-by-step execution, real hardships and how to overcome them, pitfalls, and profit math — unlocked with Learner PRO $1.</p>
+        <p>Every path is taught like a real mentor curriculum: market reality, why it works, step-by-step execution, long-term hardships and how to overcome them, pitfalls, and profit math — unlocked with Learner PRO $1.</p>
       </div>
       <div class="stat-row">
         <div class="stat"><div class="l">Your status</div><div class="v" id="homeSerious">—</div></div>
@@ -567,7 +569,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
         <div class="stat"><div class="l">Learner PRO rate</div><div class="v" id="homeProRate">$1/mo</div></div>
       </div>
 
-      <!-- mrgiibye market Digital Studio (100% English, 4-field quick form, requires $5/mo Premium) -->
       <section id="marketStudioPanel" class="panel" aria-label="mrgiibye market Studio">
         <div class="grind-head">
           <div class="grind-title-wrap"><h3>mrgiibye market · Digital Products</h3><span class="pro-badge">$5/mo</span></div>
@@ -592,7 +593,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
         </div>
       </section>
 
-      <!-- Top Sellers Rank -->
       <section id="topSellersPanel" class="panel rank-board" aria-label="Top Sellers Rank">
         <div class="grind-head">
           <h3>Top Sellers Rank · mrgiibye market</h3>
@@ -899,6 +899,7 @@ let notifItems = [];
 let presenceTimer = null;
 let ownerNoticeTimer = null;
 let lastSavedSignature = "";
+let justAwardedMinute = false;
 
 let presenceChannel = null;
 let onlineUserIds = new Set();
@@ -926,19 +927,324 @@ const GENERAL_LESSONS = {
 };
 
 const PATHS = [
-  { id: "fiverr", title: "Fiverr / Freelance", desc: "Package one measurable skill into a clear deliverable to earn your first cash from zero and build recurring clients.", market: ["Narrow niche, single outcome wins over cheap generalist gigs."], whyItWorks: ["Zero inventory cost and zero ad spend required."], steps: ["Pick 1 skill", "Build 3 samples", "3 pricing tiers", "Daily outreach", "Retainers"], hardships: ["Slow start -> daily outreach KPI."], pitfalls: ["Off-platform payments."], mathExample: "$120 order - 20% fee = $96 net." },
-  { id: "gigs", title: "Gigs (Micro-Jobs & Outreach)", desc: "Stack fast, repeatable micro-gigs across platforms and DMs.", market: ["High-frequency deliverables."], whyItWorks: ["Fast buyer approval."], steps: ["List 5 micro-gigs", "Templates", "Outbound", "Upsell"], hardships: ["Feast or famine."], pitfalls: ["Click farms."], mathExample: "12 gigs × $65 = $780 gross." },
-  { id: "gumroad", title: "Gumroad (Digital Products)", desc: "Build once and sell digital templates, guides, or toolkits.", market: ["Specific workflows convert best."], whyItWorks: ["Near-zero marginal cost."], steps: ["Validate", "Ship v1", "Bundle", "Traffic"], hardships: ["0 sales on launch."], pitfalls: ["Underpricing."], mathExample: "40 × $29 = $1,160 gross." },
-  { id: "etsy", title: "Etsy (Digital & Niche Goods)", desc: "Tap built-in buyer search intent on Etsy.", market: ["SEO & mockups matter."], whyItWorks: ["Evergreen search."], steps: ["Keywords", "10-20 listings", "Mobile previews", "Prune"], hardships: ["Shop reserves."], pitfalls: ["IP strikes."], mathExample: "60 × $18 = $1,080 gross." },
-  { id: "teepublic", title: "TeePublic (Print-on-Demand Merch)", desc: "Upload original graphic designs with zero upfront printing.", market: ["Subculture humor wins."], whyItWorks: ["Zero inventory."], steps: ["Niche", "High-res art", "Tags", "Audit"], hardships: ["Low royalties."], pitfalls: ["Copyrighted text."], mathExample: "80 units × $3.50 = $280." },
-  { id: "roblox_ai", title: "Roblox AI Games (Make & Monetize)", desc: "Use AI + Roblox Studio to prototype and monetize games.", market: ["First 30s retention rules."], whyItWorks: ["Fast iteration."], steps: ["Small loop", "AI + QA", "FTUE", "Updates"], hardships: ["AI bugs."], pitfalls: ["Scope creep."], mathExample: "25k Robux illustrative payout." },
-  { id: "dropshipping", title: "Dropshipping", desc: "Sell without holding bulk inventory.", market: ["Margins must survive CPMs."], whyItWorks: ["Capital-light testing."], steps: ["3x markup", "Sample", "Trust page", "Hooks", "Scale"], hardships: ["Ad burn."], pitfalls: ["Watermarked clips."], mathExample: "$39 - $12 - $3 - $14 = $10 net." },
-  { id: "shopify", title: "Shopify Store", desc: "Build a real e-commerce brand asset.", market: ["Own email/SMS & AOV."], whyItWorks: ["Repeat buyers."], steps: ["Core SKU + bundle", "Fast store", "Flows", "KPIs"], hardships: ["Fixed costs."], pitfalls: ["Over-apping."], mathExample: "2,000 × 2% × $55 = $2,200." },
-  { id: "trading", title: "Trading", desc: "Probability and strict risk management.", market: ["Liquidity & discipline."], whyItWorks: ["Positive expectancy."], steps: ["1 pair/session", "0.5-1.5% risk", "Backtest", "Journal"], hardships: ["Revenge trading."], pitfalls: ["Borrowed money."], mathExample: "$1,000 @ 1% risk, 1:2 R:R." },
-  { id: "resell", title: "Buy & Resell", desc: "Buy undervalued goods and sell at market value.", market: ["Turnover beats ego."], whyItWorks: ["Information spread."], steps: ["1 niche", "Sold comps", "Inspect", "List fast"], hardships: ["Dead stock."], pitfalls: ["Fakes."], mathExample: "$180 - $105 - $15 - $10 = $50." },
-  { id: "content", title: "Content → Offers", desc: "Turn attention into paying customers.", market: ["Hooks & retention."], whyItWorks: ["Free lead flow."], steps: ["Pain niche", "Bio funnel", "30-60d reps", "Audit"], hardships: ["200-view jail."], pitfalls: ["Gear obsession."], mathExample: "30k views -> leads -> offers." },
-  { id: "mrgiibye_market", title: "mrgiibye market (Digital Products)", desc: "Publish digital products directly to mrgiibye market ($5/mo).", market: ["Direct ecosystem buyers."], whyItWorks: ["Zero shipping."], steps: ["$5/mo plan", "Prep link", "Publish", "Rank"], hardships: ["Zero clicks."], pitfalls: ["Broken links."], mathExample: "25 × $29 = $725 gross." },
-  { id: "another", title: "Another Path", desc: "Turn niche skills or local services into recurring cashflow.", market: ["Low-noise B2B/ops."], whyItWorks: ["High margin."], steps: ["3 skills", "Outcome", "3 pilots", "SOP"], hardships: ["Pricing fear."], pitfalls: ["Overbuilding."], mathExample: "4 × $150 = $600/mo." }
+  {
+    id: "fiverr",
+    title: "Fiverr / Freelance",
+    desc: "Package one measurable skill into a clear deliverable to earn your first cash from zero and build recurring clients.",
+    market: [
+      "Buyer demand is heavily skewed toward fast, verifiable outcomes (e.g., landing page copy, video hooks, Shopify speed fixes) rather than vague 'I can do anything' profiles.",
+      "New accounts face cold-start ranking: buyers check response time, sample quality, and first-delivery clarity before paying full price.",
+      "Competing on $5 race-to-the-bottom pricing traps beginners in burnout; clear scope + proof wins mid-ticket buyers."
+    ],
+    whyItWorks: [
+      "Zero inventory cost, zero ad spend required, and direct feedback from real paying customers.",
+      "Every completed order trains sales copy, scope control, and delivery speed that transfer to every other path."
+    ],
+    steps: [
+      "Pick 1 measurable skill and 1 buyer type (e.g., short-form edits for SaaS founders).",
+      "Build 3 realistic before/after samples showing exact metrics or visual upgrades.",
+      "Set 3 tiers: Starter (fast test), Core (main deliverable), Retainer/Rush.",
+      "Send 15–25 tailored outreach messages daily citing a concrete flaw in their current asset.",
+      "Deliver early, ask for specific feedback, and offer a monthly maintenance package."
+    ],
+    hardships: [
+      "Weeks 1–6 with near-zero inbound messages -> Fix: treat outbound as the job (daily volume + A/B hooks), not passive gig-waiting.",
+      "Scope creep & unpaid revisions -> Fix: define exact revision counts, turnaround days, and out-of-scope add-on rates upfront.",
+      "Platform fee & cashflow gaps -> Fix: keep a 2-week buffer and never rely on pending payouts for rent/bills."
+    ],
+    pitfalls: [
+      "Off-platform payment solicitation that gets accounts banned.",
+      "Copying competitor gig descriptions word-for-word without original proof."
+    ],
+    mathExample: "$120 order - 20% fee = $96 net. At 10 orders/month = $960 net (scale retainers to $1,800–$3,000+)."
+  },
+  {
+    id: "gigs",
+    title: "Gigs (Micro-Jobs & Outreach)",
+    desc: "Stack fast, repeatable micro-gigs across platforms and DMs to build early cashflow.",
+    market: [
+      "Small businesses constantly need one-off tasks done today: data cleanup, thumbnails, QA testing, CRM tagging, listing formatting.",
+      "Speed and reliability beat credentials for tasks under 2 hours."
+    ],
+    whyItWorks: [
+      "Short feedback loops let beginners practice pricing, invoicing, and client communication weekly."
+    ],
+    steps: [
+      "Define 5 micro-gigs that each take under 90 minutes to finish.",
+      "Prepare reusable SOPs, checklists, and DM scripts.",
+      "Run daily outbound on communities, job boards, and niche directories.",
+      "Upsell repeat buyers into weekly batching."
+    ],
+    hardships: [
+      "Feast-or-famine income -> Fix: track weekly outreach targets and maintain a pipeline of 30+ warm leads.",
+      "Low-respect one-off buyers -> Fix: require clear acceptance criteria before starting."
+    ],
+    pitfalls: ["Fake reviews, click farms, or violating platform ToS."],
+    mathExample: "12 gigs × $65 = $780 gross (track net after platform/transfer fees)."
+  },
+  {
+    id: "gumroad",
+    title: "Gumroad (Digital Products)",
+    desc: "Build once and sell digital templates, guides, spreadsheets, or toolkits.",
+    market: [
+      "Buyers pay for time saved and structure (Notion systems, prompt packs with QA, calculators, starter kits), not generic AI fluff.",
+      "Distribution matters more than product polish: an audience or clear search hook is mandatory."
+    ],
+    whyItWorks: [
+      "Near-zero marginal cost per sale once the asset and delivery flow are tested."
+    ],
+    steps: [
+      "Validate pain by answering questions in niche threads and noting repeated requests.",
+      "Ship a focused v1 in 7 days with clear screenshots and a 60-second demo.",
+      "Create a bundle tier with bonus templates to lift average order value.",
+      "Drive traffic via short demos, newsletters, and pinned resource posts."
+    ],
+    hardships: [
+      "Launch day silence (0 sales) -> Fix: pre-sell to 5–10 people or run direct DMs with real demos before expecting organic buyers.",
+      "Refunds & piracy -> Fix: write honest preview pages, clear licensing terms, and keep updating v1.1/v1.2."
+    ],
+    pitfalls: ["Spending 3 months building in secret before talking to a single buyer."],
+    mathExample: "40 × $29 = $1,160 gross (minus processor/affiliate fees & refunds)."
+  },
+  {
+    id: "etsy",
+    title: "Etsy (Digital & Niche Goods)",
+    desc: "Tap built-in buyer search intent on Etsy with SEO-first listings and mockups.",
+    market: [
+      "Shoppers arrive with active purchase intent, especially for planners, wedding/event kits, niche printables, and giftable goods.",
+      "Listing CTR (first thumbnail) and conversion rate (clear use-case mockups) decide rank."
+    ],
+    whyItWorks: [
+      "Compound search indexing rewards consistent catalog depth and low defect rates."
+    ],
+    steps: [
+      "Research long-tail buyer queries and check competitor review complaints for gaps.",
+      "Publish 10–20 cohesive listings with clean, readable mobile thumbnails.",
+      "Include instant-download instructions and FAQ images to cut support tickets.",
+      "Prune dead listings after 60 days and double down on winners."
+    ],
+    hardships: [
+      "Account reserves or slow early traction -> Fix: keep response times fast, avoid trademarked terms, and build off-Etsy traffic.",
+      "Copycats -> Fix: update bundles frequently and compete on brand trust."
+    ],
+    pitfalls: ["IP/copyright strikes from Disney, anime, sports logos, or celebrity names."],
+    mathExample: "60 × $18 = $1,080 gross (deduct listing/transaction/ad fees)."
+  },
+  {
+    id: "teepublic",
+    title: "TeePublic (Print-on-Demand Merch)",
+    desc: "Upload original graphic designs with zero upfront printing or inventory.",
+    market: [
+      "POD marketplaces are saturated with generic quotes; sharp subculture humor, niche hobbies, and clean typography stand out.",
+      "Payouts per unit are modest, so volume and catalog longevity are essential."
+    ],
+    whyItWorks: [
+      "Zero capital risk lets you test visual concepts while learning merchandising."
+    ],
+    steps: [
+      "Pick 1–2 subcultures you genuinely understand.",
+      "Produce high-resolution, transparent PNGs tested on dark and light garments.",
+      "Write accurate tags and titles; audit for accidental IP overlap.",
+      "Reinvest learnings into higher-margin direct channels later."
+    ],
+    hardships: [
+      "Low royalties & sale-window compression -> Fix: treat POD as a catalog game and pair with your own social clips.",
+      "Design fatigue -> Fix: build modular type/badge systems."
+    ],
+    pitfalls: ["Uploading AI-scraped art or trademarked slogans."],
+    mathExample: "80 units × $3.50 = $280 illustrative royalty."
+  },
+  {
+    id: "roblox_ai",
+    title: "Roblox AI Games (Make & Monetize)",
+    desc: "Use AI + Roblox Studio to prototype, iterate, and monetize interactive experiences.",
+    market: [
+      "Players judge a game in the first 30 seconds; discovery algorithms reward retention, session length, and repeat visits.",
+      "AI speeds up boilerplate scripts, but unedited AI code breaks edge cases and exploits."
+    ],
+    whyItWorks: [
+      "Built-in distribution and virtual economy reduce payment-rail friction for young builders."
+    ],
+    steps: [
+      "Scope a tiny core loop (obby, simulator, or minigame) playable in 2 weeks.",
+      "Use AI to draft systems, then manually QA mobile controls, memory, and bugs.",
+      "Design fair gamepasses/value loops without pay-to-win rage quits.",
+      "Ship weekly patches based on drop-off analytics."
+    ],
+    hardships: [
+      "Broken AI scripts & retention cliffs -> Fix: log funnel drop-offs and simplify onboarding.",
+      "DevEx thresholds & policy changes -> Fix: never rely on a single exploit or unverified asset."
+    ],
+    pitfalls: ["Scope creep on massive RPGs that never launch."],
+    mathExample: "25k Robux illustrative balance (verify DevEx rate & eligibility before budgeting)."
+  },
+  {
+    id: "dropshipping",
+    title: "Dropshipping",
+    desc: "Test product-market demand without holding bulk inventory.",
+    market: [
+      "Ad costs (CPMs), shipping times, and chargebacks squeeze thin-margin general stores hard.",
+      "Problem-solving or visual 'aha' products with fast local/e-packet fulfillment survive longest."
+    ],
+    whyItWorks: [
+      "Validates creatives and offers before committing to MOQs."
+    ],
+    steps: [
+      "Target ~3x landed COGS pricing so ad spend has room to breathe.",
+      "Order a real sample to film native demos and check quality.",
+      "Build a trustworthy product page (clear shipping window, returns, UGC).",
+      "Test 3–5 distinct hooks; kill losers fast on strict CPA rules."
+    ],
+    hardships: [
+      "Ad burn before finding a winner -> Fix: cap daily test budgets and fix hook/offer before blaming the pixel.",
+      "Chargebacks & shipping complaints -> Fix: switch suppliers immediately if defects spike."
+    ],
+    pitfalls: ["Watermarked supplier clips, hidden fees, or ignoring refund reserves."],
+    mathExample: "$39 - $12 COGS - $3 fees - $14 ads = $10 net (before refunds)."
+  },
+  {
+    id: "shopify",
+    title: "Shopify Store",
+    desc: "Build a real e-commerce brand asset focused on repeat buyers and AOV.",
+    market: [
+      "First-order profit is often thin; long-term brands win through bundles, subscriptions, email/SMS flows, and retention.",
+      "Page speed, mobile checkout friction, and post-purchase upsells compound every visitor."
+    ],
+    whyItWorks: [
+      "Owned customer lists lower acquisition dependence over time."
+    ],
+    steps: [
+      "Launch with a flagship SKU + logical bundle to raise AOV.",
+      "Keep theme lean and checkout frictionless.",
+      "Set up welcome, abandoned cart, and post-purchase flows.",
+      "Track MER (total revenue / total ad spend), contribution margin, and repeat rate."
+    ],
+    hardships: [
+      "Fixed monthly app/hosting costs -> Fix: audit apps monthly and remove non-revenue bloat.",
+      "Rising CAC -> Fix: invest in organic creator whitelisting and referral loops."
+    ],
+    pitfalls: ["Over-apping a slow store before proving conversion."],
+    mathExample: "2,000 sessions × 2% CVR × $55 AOV = $2,200 gross (subtract COGS, apps, ads)."
+  },
+  {
+    id: "trading",
+    title: "Trading",
+    desc: "Treat markets as probability and risk management — never as a get-rich-quick shortcut.",
+    market: [
+      "Most retail traders lose over time due to over-leverage, emotional entries, and ignoring transaction costs/slippage.",
+      "Edge only exists with strict rules, sample size, and capital preservation."
+    ],
+    whyItWorks: [
+      "Asymmetric risk controls keep you alive through inevitable losing streaks."
+    ],
+    steps: [
+      "Trade 1–2 liquid instruments during 1 consistent session window.",
+      "Cap risk per trade (e.g., 0.5%–1.5%) and enforce hard daily loss limits.",
+      "Backtest & forward-test on sim/small size before scaling.",
+      "Journal every setup, screenshot, and rule violation weekly."
+    ],
+    hardships: [
+      "Revenge trading after a red day -> Fix: lock out after 2 losses or hit daily stop.",
+      "Overfitting indicators -> Fix: simplify to structure, liquidity, and execution discipline."
+    ],
+    pitfalls: ["Borrowed money, living expenses, or copying signals blindly."],
+    mathExample: "$1,000 account @ 1% risk ($10) with 1:2 R:R (illustrative; not financial advice)."
+  },
+  {
+    id: "resell",
+    title: "Buy & Resell",
+    desc: "Source undervalued goods and resell at market value with disciplined turnover.",
+    market: [
+      "Arbitrage rewards speed, verification skills, and knowing exact platform fees/shipping.",
+      "Cash trapped in slow 'grails' hurts more than taking a small flip."
+    ],
+    whyItWorks: [
+      "Information and convenience gaps exist locally and online every day."
+    ],
+    steps: [
+      "Pick 1 category (tools, audio gear, monitors, books) and check sold comps — not asking prices.",
+      "Inspect thoroughly; test electronics and verify authenticity before paying.",
+      "Photograph cleanly, list same day, and price competitively for fast cash rotation."
+    ],
+    hardships: [
+      "Dead inventory -> Fix: set a 30/60-day repricing rule and avoid hype traps.",
+      "Scams & chargebacks -> Fix: use safe meetups/tracked shipping and keep serial records."
+    ],
+    pitfalls: ["Counterfeits, damaged internals, or forgetting return shipping."],
+    mathExample: "$180 sale - $105 buy - $15 fees - $10 shipping = $50 net."
+  },
+  {
+    id: "content",
+    title: "Content → Offers",
+    desc: "Turn short/long-form attention into trust, email/DM leads, and paid offers.",
+    market: [
+      "Views alone do not pay bills; clear positioning and a low-friction next step turn attention into revenue.",
+      "Retention in the first 3 seconds and payoff clarity drive algorithmic reach."
+    ],
+    whyItWorks: [
+      "Compounds authority and lowers customer acquisition cost across every product you launch."
+    ],
+    steps: [
+      "Pick 1 pain point and 1 audience transformation.",
+      "Build a simple funnel (pinned breakdown, lead magnet, booking/checkout link).",
+      "Ship 30–60 days of reps without rewriting your strategy every 3 days.",
+      "Review retention graphs and double down on topics that spark real DMs."
+    ],
+    hardships: [
+      "200-view jail & burnout -> Fix: batch scripts, reuse proven formats, and separate filming from editing.",
+      "Imposter syndrome -> Fix: document real experiments and lessons learned rather than pretending to be a guru."
+    ],
+    pitfalls: ["Buying cameras/mics before fixing hooks and offers."],
+    mathExample: "30k targeted views → DM/opt-in funnel → high-margin service or digital offer."
+  },
+  {
+    id: "mrgiibye_market",
+    title: "mrgiibye market (Digital Products)",
+    desc: "Publish digital products directly to mrgiibye market ($5/mo seller plan).",
+    market: [
+      "Direct ecosystem listings work best when the deliverable is immediately actionable (templates, checklists, code starters, SOPs).",
+      "Clear preview imagery and a working delivery link prevent refunds and support drag."
+    ],
+    whyItWorks: [
+      "Zero physical shipping, instant fulfillment, and unified ranking with Top Sellers."
+    ],
+    steps: [
+      "Activate the $5/month Market Seller plan in Premium.",
+      "Verify your Gumroad/Drive/GitHub delivery link in an incognito window.",
+      "Publish title, price, and crisp image in Home Studio; monitor clicks & orders.",
+      "Remove outdated listings with Delete and iterate on top converters."
+    ],
+    hardships: [
+      "Zero clicks after publishing -> Fix: bring external traffic from your content/Discord/outreach instead of waiting passively.",
+      "Broken links -> Fix: test every URL after upload and update immediately."
+    ],
+    pitfalls: ["Uploading dead links or unreviewed files."],
+    mathExample: "25 × $29 = $725 gross (track fees & refunds separately)."
+  },
+  {
+    id: "another",
+    title: "Another Path",
+    desc: "Turn niche domain knowledge or local B2B operations into recurring cashflow.",
+    market: [
+      "Unsexy B2B workflows (spreadsheet automation, SOP documentation, booking follow-ups, local lead handling) have less noise and higher retention.",
+      "Decision makers value reliability over flashy marketing."
+    ],
+    whyItWorks: [
+      "Low competition lets you charge based on business impact rather than hourly commodities."
+    ],
+    steps: [
+      "List 3 skills/tools you already know better than average.",
+      "Frame 1 measurable outcome for a specific business type.",
+      "Run 3 pilot projects (discounted only in exchange for case studies & referrals).",
+      "Turn the repeatable parts into a documented SOP."
+    ],
+    hardships: [
+      "Pricing fear -> Fix: anchor on the cost of inaction or hours saved.",
+      "Unclear boundaries -> Fix: put deliverables, timelines, and payment terms in writing."
+    ],
+    pitfalls: ["Over-engineering tools before signing a single paying pilot."],
+    mathExample: "4 clients × $150/mo = $600/mo recurring baseline."
+  }
 ];
 
 const surveyState = { age: "", family: "", warrior: "", interests: [], refused: false };
@@ -1213,19 +1519,21 @@ function formatGrindSessionTime() {
 }
 
 function applyOnlineMinuteTick() {
-  if (!user) return false;
+  if (!user) return 0;
   const now = Date.now();
   if (!data.online_last_tick_at || Number(data.online_last_tick_at) > now) {
     data.online_last_tick_at = now;
-    return false;
+    return 0;
   }
   const elapsedMin = Math.floor((now - Number(data.online_last_tick_at)) / 60000);
-  if (elapsedMin <= 0) return false;
+  if (elapsedMin <= 0) return 0;
   const gained = elapsedMin * POINTS_PER_MINUTE;
   data.online_last_tick_at = Number(data.online_last_tick_at) + elapsedMin * 60000;
-  data.rank_xp = Math.max(0, Number(data.rank_xp || 0)) + gained;
-  data.grind_score = Math.max(Number(data.grind_score || 0), Number(data.rank_xp || 0));
-  return true;
+  const nextScore = Math.max(Number(data.grind_score || 0), Number(data.rank_xp || 0)) + gained;
+  data.rank_xp = nextScore;
+  data.grind_score = nextScore;
+  justAwardedMinute = true;
+  return gained;
 }
 
 function startGrindUiClock() {
@@ -1233,7 +1541,7 @@ function startGrindUiClock() {
   grindUiTimer = setInterval(() => {
     if (!user) return;
     const gained = applyOnlineMinuteTick();
-    if (gained) {
+    if (gained > 0) {
       broadcastGrindPresence(true);
     } else {
       const el = $("grindSessionTimer");
@@ -1311,7 +1619,7 @@ async function broadcastGrindPresence(persistDb = false) {
   grindPresenceMap.set(String(user.id), payload);
   renderLiveGrind();
   if (grindChannel) { try { await grindChannel.track(payload); } catch {} }
-  if (persistDb || gained) await saveUserData(true);
+  if (persistDb || gained > 0) await saveUserData(true);
 }
 
 function renderBgLayerHtml(url, type, cls = "rank-lb-bg") {
@@ -1344,7 +1652,9 @@ function renderLiveGrind() {
     const me = merged.get(myId), score = getScoreOf(me || data), label = rankLabelForScore(score, hasActivePro()), badge = rankBadgeFileForScore(score, hasActivePro());
     const bg = hasActivePro() ? (data.rank_bg_url || data.activity_media_url || "") : "";
     const bgType = data.rank_bg_url ? (data.rank_bg_type || "image") : (data.activity_media_type || "image");
-    myCard.innerHTML = `${renderBgLayerHtml(bg, bgType, "rank-my-bg")}<div class="rank-my-fg"><img class="rank-badge-img lg" src="${esc(badge)}" alt="${esc(label)}" onerror="this.style.display='none'"><div class="rank-my-stats"><h3>${esc(me?.name || data.name || "You")}</h3><div class="rank-chip">${esc(label)}</div><div class="muted" style="margin-top:6px;font-size:13px">Score <b style="color:var(--accent-2)">${score}</b> · Session <b id="grindSessionTimer">${esc(formatGrindSessionTime())}</b> · +1 pt/min online</div></div></div>`;
+    const flashCls = justAwardedMinute ? "tick-flash" : "";
+    justAwardedMinute = false;
+    myCard.innerHTML = `${renderBgLayerHtml(bg, bgType, "rank-my-bg")}<div class="rank-my-fg"><img class="rank-badge-img lg" src="${esc(badge)}" alt="${esc(label)}" onerror="this.style.display='none'"><div class="rank-my-stats"><h3>${esc(me?.name || data.name || "You")}</h3><div class="rank-chip">${esc(label)}</div><div class="muted" style="margin-top:6px;font-size:13px">Score <b id="grindMyScore" class="${flashCls}" style="color:var(--accent-2)">${score}</b> · Session <b id="grindSessionTimer">${esc(formatGrindSessionTime())}</b> · +1 pt/min online</div></div></div>`;
     if ($("rankBgName")) $("rankBgName").textContent = bg ? "Media active (PRO)" : "No rank background";
   }
 
@@ -1360,7 +1670,7 @@ function renderLiveGrind() {
 async function initLiveGrindRoom() {
   renderLiveGrind();
   startGrindUiClock();
-  if (!grindTickTimer) grindTickTimer = setInterval(() => { if (!user) return; const gained = applyOnlineMinuteTick(); broadcastGrindPresence(gained); }, 60000);
+  if (!grindTickTimer) grindTickTimer = setInterval(() => { if (!user) return; const gained = applyOnlineMinuteTick(); broadcastGrindPresence(gained > 0); }, 60000);
   if (!grindDbPollTimer) grindDbPollTimer = setInterval(() => { if (user) pollGrindersFromDb(); }, 15000);
   pollGrindersFromDb();
   if (!user || grindChannel) return;
@@ -1535,7 +1845,7 @@ function openPath(pathId) {
     page("pathDetail"); return;
   }
   const listBlock = (heading, items) => (items && items.length) ? `<div class="lesson-block"><h4>${esc(heading)}</h4><ul>${items.map(i => `<li style="margin-bottom:8px">${esc(i)}</li>`).join("")}</ul></div>` : "";
-  $("pathDetailBody").innerHTML = `<div class="panel"><p class="muted" style="margin-bottom:14px">${esc(p.desc)}</p>${listBlock("1. Market reality", p.market)}${listBlock("2. Why it works", p.whyItWorks)}${listBlock("3. Step-by-step", p.steps)}${listBlock("4. Hardships", p.hardships)}${listBlock("5. Pitfalls", p.pitfalls)}<div class="lesson-block"><h4>6. Profit math</h4><div class="example-box">${esc(p.mathExample)}</div></div></div>`;
+  $("pathDetailBody").innerHTML = `<div class="panel"><p class="muted" style="margin-bottom:14px">${esc(p.desc)}</p>${listBlock("1. Market reality", p.market)}${listBlock("2. Why it works", p.whyItWorks)}${listBlock("3. Step-by-step", p.steps)}${listBlock("4. Hardships & how to overcome", p.hardships)}${listBlock("5. Pitfalls", p.pitfalls)}<div class="lesson-block"><h4>6. Profit math</h4><div class="example-box">${esc(p.mathExample)}</div></div></div>`;
   page("pathDetail");
 }
 
