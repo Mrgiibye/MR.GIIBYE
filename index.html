@@ -567,7 +567,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
         <div class="stat"><div class="l">Learner PRO rate</div><div class="v" id="homeProRate">$1/mo</div></div>
       </div>
 
-      <!-- NEW: mrgiibye market Digital Studio (Requires $5/mo Premium) -->
+      <!-- mrgiibye market Digital Studio (4-field quick form, requires $5/mo Premium) -->
       <section id="marketStudioPanel" class="panel" aria-label="mrgiibye market Studio">
         <div class="grind-head">
           <div class="grind-title-wrap"><h3>mrgiibye market · Digital Products</h3><span class="pro-badge">$5/mo</span></div>
@@ -578,26 +578,21 @@ button, input, select, textarea { font: inherit; color: inherit; }
           <button type="button" class="btn" style="max-width:280px" onclick="page('premium')">Unlock Market Premium ($5/mo)</button>
         </div>
         <div id="marketStudioForm" class="hidden">
-          <div class="grid cols-2">
-            <input id="mpName" placeholder="Digital product title (e.g. Notion Finance OS)">
-            <input id="mpPrice" type="number" step="0.01" placeholder="Price USD (e.g. 29)">
-            <select id="mpDigitalType">
-              <option value="template">Template / Notion / Sheet</option>
-              <option value="ebook">Guide / Playbook / PDF</option>
-              <option value="preset">Presets / LUTs / Prompts</option>
-              <option value="asset">3D / UI / Code Kit</option>
-            </select>
-            <input id="mpTags" placeholder="Tags (e.g. Digital, Notion, Drop 01)">
-            <input id="mpDeliverUrl" placeholder="Download / delivery link (Gumroad/Drive/GitHub)">
-            <input id="mpBadge" placeholder="Badge (e.g. Digital Drop 01)">
+          <input id="mpName" placeholder="1. Tên chủ đề / sản phẩm (vd: Notion Finance OS)">
+          <input id="mpPrice" type="number" step="0.01" placeholder="2. Giá USD (vd: 29)">
+          <input id="mpDeliverUrl" placeholder="3. Link sản phẩm (Gumroad / Drive / GitHub)">
+          <div class="file-picker">
+            <label for="mpImageFile" class="file-choose-btn">4. Chọn ảnh sản phẩm</label>
+            <input id="mpImageFile" class="file-input-hidden" type="file" accept="image/*" onchange="onMarketImagePicked()">
+            <span id="mpImageName" class="file-name-text">Chưa chọn ảnh</span>
           </div>
-          <textarea id="mpDesc" placeholder="What problem does this digital product solve?" style="margin-top:8px;min-height:64px"></textarea>
-          <button type="button" class="btn" onclick="publishDigitalProductToMarket()">Publish Digital Product to Market</button>
+          <input id="mpImageUrl" placeholder="Hoặc dán link ảnh sản phẩm (tuỳ chọn)">
+          <button type="button" class="btn" onclick="publishDigitalProductToMarket()">Publish</button>
           <p id="mpStatusMsg" class="muted" style="margin-top:8px;font-size:12.5px"></p>
         </div>
       </section>
 
-      <!-- NEW: Top Sellers Rank -->
+      <!-- Top Sellers Rank -->
       <section id="topSellersPanel" class="panel rank-board" aria-label="Top Sellers Rank">
         <div class="grind-head">
           <h3>Top Sellers Rank · mrgiibye market</h3>
@@ -896,6 +891,7 @@ let data = {
   banner_height: null, last_seen: null
 };
 
+let mpUploadedImageUrl = "";
 let supaFriends = [];
 let supaBlockedIds = new Set();
 let chatPollTimer = null;
@@ -1358,6 +1354,20 @@ async function activateMarketPremium5() {
   renderPremiumBox();
   renderPaths();
 }
+async function onMarketImagePicked() {
+  const f = $("mpImageFile")?.files?.[0];
+  if (!f || !user) return;
+  try {
+    $("mpStatusMsg").textContent = "Đang tải ảnh...";
+    const compressed = await compressAvatarFile(f, 1024, 0.85);
+    mpUploadedImageUrl = await uploadProfileMedia("market", compressed);
+    if ($("mpImageUrl")) $("mpImageUrl").value = mpUploadedImageUrl;
+    if ($("mpImageName")) $("mpImageName").textContent = f.name;
+    $("mpStatusMsg").textContent = "Đã tải ảnh xong.";
+  } catch (e) {
+    $("mpStatusMsg").textContent = "Lỗi tải ảnh: " + (e.message || e);
+  }
+}
 async function publishDigitalProductToMarket() {
   if (!user) return;
   if (!hasMarketPro5()) {
@@ -1366,23 +1376,42 @@ async function publishDigitalProductToMarket() {
   }
   const name = ($("mpName")?.value || "").trim();
   const price = parseFloat($("mpPrice")?.value || "0");
-  if (!name || !(price > 0)) return ($("mpStatusMsg").textContent = "Enter a valid digital product name and price.");
+  const deliverUrl = ($("mpDeliverUrl")?.value || "").trim();
+  const imageUrl = ($("mpImageUrl")?.value || "").trim() || mpUploadedImageUrl;
+  if (!name || !(price > 0) || !deliverUrl) {
+    return ($("mpStatusMsg").textContent = "Điền đủ tên chủ đề, giá và link sản phẩm.");
+  }
   const id = "mg-dig-" + name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + "-" + Date.now().toString().slice(-4);
-  const tags = ["Digital", ...($("mpTags")?.value || "Drop 01").split(",").map(s => s.trim()).filter(Boolean)];
   const payload = {
-    id, name, price,
-    type: $("mpDigitalType")?.value || "template",
-    badge: ($("mpBadge")?.value || "Digital Drop 01").trim(),
-    tags: [...new Set(tags)],
-    sizes: ["Digital"], color: "#14141c", accent: "#d4af37",
-    front_text: "MG DIGI", back_text: "MR.GIIBYE",
-    description: ($("mpDesc")?.value || "").trim(),
-    model_3d_url: ($("mpDeliverUrl")?.value || "").trim(),
-    active: true, created_by: user.id, updated_at: new Date().toISOString()
+    id,
+    name,
+    price,
+    type: "digital",
+    badge: "Digital Drop",
+    tags: ["Digital"],
+    sizes: ["Digital"],
+    color: "#14141c",
+    accent: "#d4af37",
+    front_text: "MG DIGI",
+    back_text: "MR.GIIBYE",
+    description: imageUrl ? `Image: ${imageUrl}` : "",
+    image_url: imageUrl,
+    model_3d_url: deliverUrl,
+    active: true,
+    created_by: user.id,
+    updated_at: new Date().toISOString()
   };
-  const { error } = await db.from("market_products").upsert(payload, { onConflict: "id" });
+  let { error } = await db.from("market_products").upsert(payload, { onConflict: "id" });
+  if (error && /image_url/i.test(error.message)) {
+    delete payload.image_url;
+    ({ error } = await db.from("market_products").upsert(payload, { onConflict: "id" }));
+  }
   $("mpStatusMsg").textContent = error ? error.message : `Published "${name}" to mrgiibye market!`;
-  if (!error) loadTopSellersRank();
+  if (!error) {
+    mpUploadedImageUrl = "";
+    if ($("mpImageName")) $("mpImageName").textContent = "Chưa chọn ảnh";
+    loadTopSellersRank();
+  }
 }
 async function loadTopSellersRank() {
   const box = $("topSellersList");
@@ -2291,9 +2320,9 @@ async function compressAvatarFile(file, maxSize = 512, quality = 0.82) {
   return await new Promise(resolve => canvas.toBlob(blob => resolve(blob || file), "image/jpeg", quality));
 }
 async function uploadProfileMedia(kind, file) {
-  const ext = (file.name.split(".").pop() || (kind === "video" ? "mp4" : "jpg")).toLowerCase().replace(/[^a-z0-9]/g, "");
+  const ext = (file.name?.split(".").pop() || (kind === "video" ? "mp4" : "jpg")).toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
   const path = `${user.id}/${kind}_${Date.now()}.${ext}`;
-  const { error } = await db.storage.from(MEDIA_BUCKET).upload(path, file, { contentType: file.type || undefined, upsert: true });
+  const { error } = await db.storage.from(MEDIA_BUCKET).upload(path, file, { contentType: file.type || "image/jpeg", upsert: true });
   if (error) throw error;
   return db.storage.from(MEDIA_BUCKET).getPublicUrl(path)?.data?.publicUrl || "";
 }
