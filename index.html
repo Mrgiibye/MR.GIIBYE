@@ -100,7 +100,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .notif-list { display: flex; flex-direction: column; gap: 7px; max-height: 300px; overflow-y: auto; }
 .notif-item { background: #09090d; border: 1px solid #262630; border-radius: 10px; padding: 9px 10px; font-size: 12.5px; }
 .notif-item.unread { border-color: var(--accent); }
-.notif-item .meta { font-size: 11px; color: var(--muted); margin-top: 3px; }
 
 .side-nav { display: none; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; align-items: center; }
 .side-nav button, .side-nav a.market-nav-link { background: #121216; border: 1px solid #2b2b33; color: #d4d4dc; border-radius: 999px; padding: 9px 15px; font-weight: 700; cursor: pointer; font-size: 13.5px; text-decoration: none; }
@@ -137,22 +136,14 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .grind-count { font-size: 12px; padding: 3px 10px; border-radius: 999px; background: rgba(34, 197, 94, 0.14); border: 1px solid rgba(34, 197, 94, 0.35); color: #86efac; font-weight: 700; white-space: nowrap; }
 
 .rank-board { margin-bottom: 12px; }
-.rank-my-card {
-  position: relative; overflow: hidden; border-radius: 16px; border: 1px solid var(--line);
-  background: #0b0b0e; min-height: 140px; margin-bottom: 12px;
-}
+.rank-my-card { position: relative; overflow: hidden; border-radius: 16px; border: 1px solid var(--line); background: #0b0b0e; min-height: 140px; margin-bottom: 12px; }
 .rank-my-bg { position: absolute; inset: 0; }
 .rank-my-bg img, .rank-my-bg video { width: 100%; height: 100%; object-fit: cover; opacity: 0.35; display: block; }
 .rank-my-fg { position: relative; z-index: 1; padding: 16px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
 .rank-my-stats { flex: 1; min-width: 140px; }
 .rank-my-stats h3 { font-family: var(--display); font-size: 18px; margin-bottom: 4px; }
 
-.rank-lb-row {
-  position: relative; overflow: hidden; cursor: pointer;
-  display: flex; align-items: center; gap: 10px; padding: 12px 14px;
-  border: 1px solid #282830; border-radius: 14px; background: #0b0b0e; margin-bottom: 8px;
-  transition: border-color .18s, transform .18s;
-}
+.rank-lb-row { position: relative; overflow: hidden; cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 12px 14px; border: 1px solid #282830; border-radius: 14px; background: #0b0b0e; margin-bottom: 8px; transition: border-color .18s, transform .18s; }
 .rank-lb-row:hover { border-color: var(--accent); transform: translateY(-1px); }
 .rank-lb-bg { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
 .rank-lb-bg img, .rank-lb-bg video { width: 100%; height: 100%; object-fit: cover; opacity: 0.28; display: block; }
@@ -160,62 +151,50 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .rank-lb-pos { width: 28px; font-weight: 800; color: var(--accent-2); font-family: var(--display); }
 .rank-lb-score { font-weight: 800; color: var(--accent-2); font-variant-numeric: tabular-nums; background: rgba(9,9,13,0.72); padding: 4px 10px; border-radius: 999px; border: 1px solid rgba(212,175,55,0.35); }
 .rank-bg-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; }
-
 .tick-flash { color: #86efac !important; transform: scale(1.08); display: inline-block; transition: transform .25s ease; }
 
-.rank-modal-backdrop {
-  position: fixed; inset: 0; z-index: 200;
-  background: rgba(0, 0, 0, 0.72); backdrop-filter: blur(6px);
-  display: flex; align-items: center; justify-content: center; padding: 16px;
-}
-.rank-modal-card {
-  width: 100%; max-width: 440px;
-  background: var(--panel); border: 1px solid var(--accent);
-  border-radius: 18px; overflow: hidden;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
-}
-.rank-modal-banner {
-  position: relative; height: 140px;
-  background: linear-gradient(135deg, #1a1710, #09090b 60%, var(--glow));
+/* Revenue & Orders Analytics Chart (matches reference image 2) */
+.analytics-stage {
+  position: relative;
   overflow: hidden;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: linear-gradient(180deg, #1b1130 0%, #0d0c16 62%, #09090d 100%);
+  padding: 14px;
+  min-height: 250px;
 }
+.analytics-bg-layer { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+.analytics-bg-layer img, .analytics-bg-layer video { width: 100%; height: 100%; object-fit: cover; opacity: 0.52; display: block; }
+.analytics-scrim { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(6,7,14,0.28) 0%, rgba(6,7,14,0.72) 100%); pointer-events: none; z-index: 1; }
+.analytics-fg { position: relative; z-index: 2; }
+.analytics-kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
+@media (min-width: 720px) { .analytics-kpis { grid-template-columns: repeat(3, 1fr); } }
+.analytics-kpi { background: rgba(9,9,13,0.72); border: 1px solid rgba(255,255,255,0.12); border-radius: 12px; padding: 10px 12px; backdrop-filter: blur(6px); }
+.analytics-kpi .l { font-size: 10.5px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); font-weight: 700; }
+.analytics-kpi .v { font-family: var(--display); font-size: 19px; font-weight: 800; color: var(--accent-2); }
+.analytics-chart-wrap { width: 100%; height: 190px; position: relative; }
+.analytics-chart-wrap svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.analytics-axis { display: flex; justify-content: space-between; font-size: 11.5px; color: #e2e8f0; margin-top: 6px; font-weight: 600; text-shadow: 0 1px 4px rgba(0,0,0,0.85); }
+.analytics-pills { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+.analytics-range-pill { display: inline-flex; align-items: center; gap: 8px; background: rgba(15,18,28,0.86); border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; font-size: 12.5px; font-weight: 700; color: #f8fafc; }
+.analytics-sources-btn { display: inline-flex; align-items: center; gap: 6px; background: rgba(15,18,28,0.86); border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; font-size: 12.5px; font-weight: 700; color: var(--accent-2); cursor: pointer; }
+
+.rank-modal-backdrop, .calc-backdrop { position: fixed; inset: 0; z-index: 220; background: rgba(0, 0, 0, 0.75); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.rank-modal-card { width: 100%; max-width: 440px; background: var(--panel); border: 1px solid var(--accent); border-radius: 18px; overflow: hidden; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65); }
+.rank-modal-banner { position: relative; height: 140px; background: linear-gradient(135deg, #1a1710, #09090b 60%, var(--glow)); overflow: hidden; }
 .rank-modal-banner img, .rank-modal-banner video { width: 100%; height: 100%; object-fit: cover; display: block; }
 .rank-modal-body { padding: 0 18px 18px; }
-.rank-modal-top {
-  display: flex; align-items: flex-end; justify-content: space-between;
-  margin-top: -36px; margin-bottom: 10px; position: relative; z-index: 2;
-}
-.rank-modal-avatar {
-  width: 72px; height: 72px; border-radius: 50%;
-  border: 3px solid var(--accent); object-fit: cover;
-  background: #141419; display: flex; align-items: center; justify-content: center;
-  font-family: var(--display); font-weight: 800; font-size: 22px; color: var(--accent-2);
-}
+.rank-modal-top { display: flex; align-items: flex-end; justify-content: space-between; margin-top: -36px; margin-bottom: 10px; position: relative; z-index: 2; }
+.rank-modal-avatar { width: 72px; height: 72px; border-radius: 50%; border: 3px solid var(--accent); object-fit: cover; background: #141419; display: flex; align-items: center; justify-content: center; font-family: var(--display); font-weight: 800; font-size: 22px; color: var(--accent-2); }
 .rank-modal-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
 .rank-modal-actions .btn { flex: 1 1 120px; margin-top: 0; }
 
-.calc-backdrop {
-  position: fixed; inset: 0; z-index: 220;
-  background: rgba(0,0,0,0.75); backdrop-filter: blur(6px);
-  display: flex; align-items: center; justify-content: center; padding: 16px;
-}
-.calc-card {
-  width: 100%; max-width: 440px;
-  background: var(--panel); border: 1px solid var(--accent);
-  border-radius: 18px; padding: 18px; box-shadow: 0 24px 60px rgba(0,0,0,0.7);
-}
+.calc-card { width: 100%; max-width: 440px; background: var(--panel); border: 1px solid var(--accent); border-radius: 18px; padding: 18px; box-shadow: 0 24px 60px rgba(0,0,0,0.7); }
 .calc-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
 .calc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .calc-field label { display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 4px; }
-.calc-field input {
-  width: 100%; background: #09090b; border: 1px solid #32323b;
-  border-radius: 10px; padding: 9px 11px; outline: none;
-}
-.calc-field input:focus { border-color: var(--accent); }
-.calc-out {
-  margin-top: 14px; background: #0b0b0e; border: 1px solid var(--line);
-  border-radius: 13px; padding: 12px 14px; display: grid; gap: 6px;
-}
+.calc-field input { width: 100%; background: #09090b; border: 1px solid #32323b; border-radius: 10px; padding: 9px 11px; outline: none; }
+.calc-out { margin-top: 14px; background: #0b0b0e; border: 1px solid var(--line); border-radius: 13px; padding: 12px 14px; display: grid; gap: 6px; }
 .calc-out-row { display: flex; justify-content: space-between; font-size: 13.5px; }
 .calc-out-row strong { color: var(--accent-2); font-family: var(--display); }
 
@@ -228,21 +207,15 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .friends-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; width: 100%; }
 @media (min-width: 960px) { .friends-layout { grid-template-columns: 380px minmax(0, 1fr); gap: 16px; align-items: start; } }
 
-.path-card, .media-card { width: 100%; background: #0b0b0e; border: 1px solid #282830; border-radius: 14px; padding: 15px; cursor: pointer; transition: border-color .2s, transform .2s; }
-.path-card:hover, .media-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+.path-card { width: 100%; background: #0b0b0e; border: 1px solid #282830; border-radius: 14px; padding: 15px; cursor: pointer; transition: border-color .2s, transform .2s; }
+.path-card:hover { border-color: var(--accent); transform: translateY(-2px); }
 .path-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
 .path-card-top .kicker { margin-bottom: 0; }
-.calc-badge {
-  width: 32px; height: 32px; border-radius: 9px;
-  border: 1px solid var(--line); background: #14141a; color: var(--accent-2);
-  display: inline-flex; align-items: center; justify-content: center;
-  cursor: pointer; flex-shrink: 0; transition: border-color .18s, transform .18s, background .18s;
-}
-.calc-badge:hover { border-color: var(--accent); background: rgba(212,175,55,0.14); transform: translateY(-1px); }
+.calc-badge { width: 32px; height: 32px; border-radius: 9px; border: 1px solid var(--line); background: #14141a; color: var(--accent-2); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
 .calc-badge svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.9; }
 .path-card .kicker { font-size: 10.5px; letter-spacing: 1.4px; color: var(--muted); text-transform: uppercase; margin-bottom: 5px; font-weight: 700; }
-.path-card h4, .media-card h4 { font-family: var(--display); font-size: 16px; font-weight: 700; margin-bottom: 5px; }
-.path-card p, .media-meta { font-size: 13px; color: var(--muted); }
+.path-card h4 { font-family: var(--display); font-size: 16px; font-weight: 700; margin-bottom: 5px; }
+.path-card p { font-size: 13px; color: var(--muted); }
 .path-card .soon { display: inline-block; margin-top: 10px; font-size: 11px; font-weight: 700; border: 1px solid var(--accent); border-radius: 999px; padding: 4px 11px; color: var(--accent-2); }
 
 .stat-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; width: 100%; }
@@ -250,7 +223,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .stat { background: #0b0b0e; border: 1px solid #282830; border-radius: 13px; padding: 12px 14px; }
 .stat .l { font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; font-weight: 700; }
 .stat .v { font-family: var(--display); font-size: 20px; font-weight: 800; margin-top: 2px; }
-.empty { text-align: center; color: var(--muted); padding: 24px 12px; }
 
 .pro-badge { display: inline-block; font-size: 10px; font-weight: 800; letter-spacing: 0.8px; border: 1px solid var(--accent); color: var(--accent-2); border-radius: 999px; padding: 2px 7px; margin-left: 5px; vertical-align: middle; }
 .rank-chip { display: inline-flex; align-items: center; border: 1px solid var(--accent); color: var(--accent-2); border-radius: 999px; padding: 3px 10px; font-size: 11px; font-weight: 700; }
@@ -269,13 +241,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 @media (min-width: 960px) { .profile-avatar { width: 84px; height: 84px; } }
 .profile-avatar.placeholder { display: flex; align-items: center; justify-content: center; font-family: var(--display); font-weight: 800; font-size: 20px; color: var(--accent-2); }
 .profile-status-pill { background: rgba(10,10,14,0.85); border: 1px solid var(--accent); border-radius: 999px; padding: 4px 11px; font-size: 11.5px; font-weight: 700; color: var(--accent-2); }
-
-.banner-resize-handle {
-  position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%); z-index: 6;
-  width: 56px; height: 11px; border-radius: 999px;
-  background: rgba(9, 9, 13, 0.88); border: 1px solid var(--accent);
-  cursor: ns-resize; touch-action: none;
-}
+.banner-resize-handle { position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%); z-index: 6; width: 56px; height: 11px; border-radius: 999px; background: rgba(9, 9, 13, 0.88); border: 1px solid var(--accent); cursor: ns-resize; touch-action: none; }
 
 .file-picker { display: flex; align-items: center; gap: 10px; margin: 8px 0 10px; flex-wrap: wrap; }
 .file-choose-btn { display: inline-block; background: #16161c; border: 1px solid var(--line); border-radius: 10px; padding: 8px 13px; font-weight: 700; font-size: 12.5px; cursor: pointer; }
@@ -283,72 +249,43 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .file-name-text { font-size: 12px; color: var(--muted); }
 
 .friend-list { display: flex; flex-direction: column; gap: 8px; width: 100%; }
-.friend-row {
-  background: #0b0b0e; border: 1px solid #282830; border-radius: 14px; padding: 12px;
-  width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  position: relative; overflow: visible;
-}
+.friend-row { background: #0b0b0e; border: 1px solid #282830; border-radius: 14px; padding: 12px; width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .friend-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
 .friend-info { min-width: 0; flex: 1; }
 .friend-name { font-weight: 800; font-size: 14.5px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .friend-avatar-wrap { position: relative; width: 38px; height: 38px; flex-shrink: 0; }
 .friend-avatar { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--line); background: #141419; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; color: var(--accent-2); }
 .online-dot { position: absolute; right: -1px; bottom: -1px; width: 11px; height: 11px; border-radius: 50%; border: 2px solid #0b0b0e; background: #64748b; }
-.online-dot.is-online, .online-dot.on { background: #22c55e; }
-.friend-meta-line { display: flex; align-items: center; flex-wrap: nowrap; gap: 6px; font-size: 11.5px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; }
-.friend-email { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.online-dot.is-online { background: #22c55e; }
+.friend-meta-line { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+.friend-email { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .friend-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-.friend-actions .btn { width: auto; margin: 0; padding: 7px 11px; font-size: 12.5px; white-space: nowrap; }
-.status-pill-inline { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; flex-shrink: 0; }
+.friend-actions .btn { width: auto; margin: 0; padding: 7px 11px; font-size: 12.5px; }
+.status-pill-inline { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; }
 .status-pill-inline.online { color: #22c55e; }
 .status-pill-inline.offline { color: var(--muted); }
 
 .chat-header-bar { display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px; }
 .chat-peer-showcase { background: #0b0b0e; border: 1px solid #282830; border-radius: 14px; overflow: hidden; width: 100%; }
-.chat-peer-banner { position: relative; height: 110px; min-height: 96px; max-height: 360px; background: linear-gradient(135deg, #1a1710 0%, #09090b 55%, var(--glow)); overflow: hidden; }
-@media (min-width: 960px) { .chat-peer-banner { height: 150px; } }
-.chat-peer-banner img, .chat-peer-banner video { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+.chat-peer-banner { position: relative; height: 110px; background: linear-gradient(135deg, #1a1710 0%, #09090b 55%, var(--glow)); overflow: hidden; }
+.chat-peer-banner img, .chat-peer-banner video { width: 100%; height: 100%; object-fit: cover; display: block; }
 .chat-peer-body { padding: 0 12px 12px; }
 .chat-peer-top-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; margin-top: -28px; margin-bottom: 6px; position: relative; z-index: 3; }
 .chat-peer-avatar-wrap { position: relative; width: 56px; height: 56px; flex-shrink: 0; }
 .chat-peer-avatar { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; border: 2.5px solid var(--accent); background: #141419; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px; color: var(--accent-2); }
-.chat-peer-showcase .online-dot { width: 13px; height: 13px; right: 1px; bottom: 1px; }
-.chat-peer-title-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
-.chat-peer-name { font-family: var(--display); font-weight: 800; font-size: 15.5px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.chat-peer-sub { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+.chat-peer-name { font-family: var(--display); font-weight: 800; font-size: 15.5px; }
+.chat-peer-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
 .chat-toolbar-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .chat-color-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .chat-color-dot { width: 22px; height: 22px; border-radius: 999px; border: 2px solid transparent; cursor: pointer; }
 .chat-color-dot.active { border-color: #ffffff; transform: scale(1.1); }
-
 .chat-thread-wrap { position: relative; width: 100%; margin-bottom: 10px; }
-.chat-thread {
-  height: clamp(280px, 48dvh, 640px);
-  overflow-y: auto; display: flex; flex-direction: column; gap: 10px;
-  margin-bottom: 0; padding: 12px 12px 20px; width: 100%;
-  border: 1px solid var(--chat-border); border-radius: 15px; background: var(--chat-bg);
-}
-.chat-resize-handle {
-  position: absolute; left: 50%; bottom: 5px; transform: translateX(-50%); z-index: 6;
-  width: 64px; height: 10px; border-radius: 999px;
-  background: rgba(9, 9, 13, 0.88); border: 1px solid var(--accent);
-  cursor: ns-resize; touch-action: none;
-}
+.chat-thread { height: clamp(280px, 48dvh, 640px); overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 12px 12px 20px; width: 100%; border: 1px solid var(--chat-border); border-radius: 15px; background: var(--chat-bg); }
+.chat-resize-handle { position: absolute; left: 50%; bottom: 5px; transform: translateX(-50%); z-index: 6; width: 64px; height: 10px; border-radius: 999px; background: rgba(9, 9, 13, 0.88); border: 1px solid var(--accent); cursor: ns-resize; touch-action: none; }
 .msg-row { display: flex; align-items: flex-end; gap: 8px; width: 100%; }
 .msg-row.mine { justify-content: flex-end; }
 .msg-row.other { justify-content: flex-start; }
-.msg-avatar { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; flex-shrink: 0; border: 1px solid var(--chat-border); background: #18181f; color: #f8fafc; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
-.chat-bubble {
-  --bubble-radius: var(--user-bubble-radius, 18px);
-  --bubble-pad: var(--user-bubble-pad, 10px 14px);
-  --bubble-max: var(--user-bubble-max, 78%);
-  max-width: var(--bubble-max);
-  border-radius: var(--bubble-radius);
-  padding: var(--bubble-pad);
-  border: 1px solid var(--chat-border);
-  position: relative;
-  word-wrap: break-word; box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-}
+.chat-bubble { --bubble-radius: var(--user-bubble-radius, 18px); --bubble-pad: var(--user-bubble-pad, 10px 14px); --bubble-max: var(--user-bubble-max, 78%); max-width: var(--bubble-max); border-radius: var(--bubble-radius); padding: var(--bubble-pad); border: 1px solid var(--chat-border); word-wrap: break-word; }
 .msg-row.mine .chat-bubble { background: var(--chat-mine-bg); color: var(--chat-mine-text); border-bottom-right-radius: 5px; }
 .msg-row.other .chat-bubble { background: var(--chat-other-bg); color: var(--chat-other-text); border-bottom-left-radius: 5px; }
 .chat-bubble .body-text { font-size: 14.5px; line-height: 1.45; word-break: break-word; }
@@ -356,36 +293,17 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .msg-row.mine .time-meta { color: var(--chat-mine-meta); }
 .msg-row.other .time-meta { color: var(--chat-other-meta); }
 
-#moneyIntro {
-  position: fixed; inset: 0; z-index: 9999; background: #050505;
-  display: flex; align-items: center; justify-content: center; overflow: hidden;
-  transition: opacity .7s ease, visibility .7s;
-}
+#moneyIntro { position: fixed; inset: 0; z-index: 9999; background: #050505; display: flex; align-items: center; justify-content: center; overflow: hidden; transition: opacity .7s ease, visibility .7s; }
 #moneyIntro.hide { opacity: 0; visibility: hidden; pointer-events: none; }
 #moneyIntro .intro-copy { position: relative; z-index: 2; text-align: center; padding: 24px; }
-#moneyIntro .intro-copy .logo {
-  width: 72px; height: 72px; margin: 0 auto 14px; border-radius: 18px;
-  border: 2px solid #d4af37; background: #0a0a0c; color: #f5e6a8;
-  display: flex; align-items: center; justify-content: center;
-  font-family: "Plus Jakarta Sans", sans-serif; font-weight: 800; font-size: 24px;
-  box-shadow: 0 0 40px rgba(212,175,55,0.35);
-  animation: introPulse 1.4s ease-in-out infinite;
-}
-#moneyIntro h1 {
-  font-family: "Plus Jakarta Sans", sans-serif; font-weight: 800;
-  font-size: clamp(26px, 6vw, 42px); letter-spacing: -0.02em; margin-bottom: 8px;
-  background: linear-gradient(135deg, #f5e6a8, #d4af37, #fff);
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-}
+#moneyIntro .intro-copy .logo { width: 72px; height: 72px; margin: 0 auto 14px; border-radius: 18px; border: 2px solid #d4af37; background: #0a0a0c; color: #f5e6a8; display: flex; align-items: center; justify-content: center; font-family: "Plus Jakarta Sans", sans-serif; font-weight: 800; font-size: 24px; animation: introPulse 1.4s ease-in-out infinite; }
+#moneyIntro h1 { font-family: "Plus Jakarta Sans", sans-serif; font-weight: 800; font-size: clamp(26px, 6vw, 42px); margin-bottom: 8px; background: linear-gradient(135deg, #f5e6a8, #d4af37, #fff); -webkit-background-clip: text; background-clip: text; color: transparent; }
 #moneyIntro p { color: #b4b4bd; font-size: 14px; max-width: 320px; margin: 0 auto 18px; }
-#moneyIntro .skip {
-  background: #d4af37; color: #09090b; border: 0; border-radius: 999px;
-  padding: 10px 22px; font-weight: 800; cursor: pointer;
-}
+#moneyIntro .skip { background: #d4af37; color: #09090b; border: 0; border-radius: 999px; padding: 10px 22px; font-weight: 800; cursor: pointer; }
 @keyframes introPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
 .cash-tag { position: absolute; z-index: 1; font-size: 11px; font-weight: 800; letter-spacing: 1px; color: rgba(245,230,168,0.55); }
 
-#chatText { min-height: 64px; max-height: 160px; resize: vertical; scroll-margin-bottom: 140px; }
+#chatText { min-height: 64px; max-height: 160px; resize: vertical; }
 .typing-indicator { font-size: 12px; color: var(--accent-2); min-height: 20px; margin: 0 0 8px; font-style: italic; }
 
 .lesson-block { background: #0b0b0e; border: 1px solid #282830; border-radius: 14px; padding: 18px; margin-bottom: 12px; }
@@ -402,7 +320,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .pro-tier { background: #0b0b0e; border: 1px solid #282830; border-radius: 13px; padding: 13px 14px; }
 .pro-tier.featured { border-color: var(--accent); background: linear-gradient(160deg, rgba(212,175,55,0.11), #0b0b0e 55%); }
 .pro-tier h4 { font-family: var(--display); font-size: 14.5px; margin-bottom: 6px; color: var(--accent-2); }
-.pro-note { font-size: 12px; color: var(--muted); margin-top: 10px; line-height: 1.5; }
 
 .theme-grid, .fs-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
 @media (min-width: 600px) { .theme-grid { grid-template-columns: repeat(5, 1fr); } .fs-grid { grid-template-columns: repeat(4, 1fr); } }
@@ -410,12 +327,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .theme-swatch { width: 100%; height: 22px; border-radius: 7px; margin-bottom: 6px; background: linear-gradient(135deg, var(--a2), var(--a1)); }
 .shine-line { height: 1px; background: linear-gradient(90deg, transparent, var(--accent), transparent); margin: 12px 0; opacity: 0.7; }
 
-.notice-banner {
-  display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
-  border: 1.5px solid var(--accent); background: linear-gradient(135deg, rgba(212,175,55,0.16), rgba(14,14,17,0.96));
-  border-radius: 15px; padding: 15px 18px; margin-bottom: 14px; color: var(--accent-2);
-}
-.admin-notice-text { font-family: var(--display); font-size: clamp(19px, 3.2vw, 28px); font-weight: 800; line-height: 1.25; letter-spacing: -0.01em; flex: 1 1 260px; }
+.notice-banner { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; border: 1.5px solid var(--accent); background: linear-gradient(135deg, rgba(212,175,55,0.16), rgba(14,14,17,0.96)); border-radius: 15px; padding: 15px 18px; margin-bottom: 14px; color: var(--accent-2); }
+.admin-notice-text { font-family: var(--display); font-size: clamp(19px, 3.2vw, 28px); font-weight: 800; line-height: 1.25; flex: 1 1 260px; }
 </style>
 </head>
 <body>
@@ -569,37 +482,61 @@ button, input, select, textarea { font: inherit; color: inherit; }
         <div class="stat"><div class="l">Learner PRO rate</div><div class="v" id="homeProRate">$1/mo</div></div>
       </div>
 
-      <section id="marketStudioPanel" class="panel" aria-label="mrgiibye market Studio">
+      <section id="analyticsPanel" class="panel" aria-label="Sales & Revenue Analytics">
         <div class="grind-head">
-          <div class="grind-title-wrap"><h3>mrgiibye market · Digital Products</h3><span class="pro-badge">$5/mo</span></div>
-          <a class="btn secondary" style="width:auto;margin:0;padding:6px 12px;font-size:12px" href="https://mrgiibye.github.io/MR.GIIBYE/market" target="_blank" rel="noopener">Open Market →</a>
-        </div>
-        <div id="marketStudioLocked">
-          <p class="muted" style="font-size:13px;margin-bottom:10px">Selling digital products on <b>mrgiibye market</b> requires the <b>$5/month</b> Market Premium plan.</p>
-          <button type="button" class="btn" style="max-width:280px" onclick="page('premium')">Unlock Market Premium ($5/mo)</button>
-        </div>
-        <div id="marketStudioForm" class="hidden">
-          <input id="mpName" placeholder="1. Product title (e.g. Notion Finance OS)">
-          <input id="mpPrice" type="number" step="0.01" placeholder="2. Price USD (e.g. 29)">
-          <input id="mpDeliverUrl" placeholder="3. Product link (Gumroad / Drive / GitHub)">
-          <div class="file-picker">
-            <label for="mpImageFile" class="file-choose-btn">4. Choose product image</label>
-            <input id="mpImageFile" class="file-input-hidden" type="file" accept="image/*" onchange="onMarketImagePicked()">
-            <span id="mpImageName" class="file-name-text">No image selected</span>
+          <div class="grind-title-wrap">
+            <h3>Sales &amp; Revenue Analytics</h3>
+            <span class="pro-badge">$5/mo</span>
           </div>
-          <input id="mpImageUrl" placeholder="Or paste product image URL (optional)">
-          <button type="button" class="btn" onclick="publishDigitalProductToMarket()">Publish</button>
-          <p id="mpStatusMsg" class="muted" style="margin-top:8px;font-size:12.5px"></p>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <button type="button" class="btn secondary" style="width:auto;margin:0;padding:6px 12px;font-size:12px" onclick="loadSalesAnalytics()">Refresh</button>
+          </div>
         </div>
-      </section>
+        <p class="muted" style="font-size:12.5px;margin-bottom:10px">Orders equal total revenue ($1 = 1 order). Upload a photo or video (&lt; 10s) as chart background ($5/mo required).</p>
 
-      <section id="topSellersPanel" class="panel rank-board" aria-label="Top Sellers Rank">
-        <div class="grind-head">
-          <h3>Top Sellers Rank · mrgiibye market</h3>
-          <button type="button" class="btn secondary" style="width:auto;margin:0;padding:6px 12px;font-size:12px" onclick="loadTopSellersRank()">Refresh</button>
+        <div id="analyticsLockedBox" class="lesson-block">
+          <h4>Market Premium ($5/mo) Required</h4>
+          <p class="muted" style="font-size:13px;margin-bottom:10px">Custom chart media (&lt; 10s video or image) and live seller analytics require the <b>$5/month</b> Market Premium plan.</p>
+          <button type="button" class="btn" style="max-width:280px" onclick="page('premium')">Unlock Market Premium — $5/mo</button>
         </div>
-        <p class="muted" style="font-size:12.5px;margin-bottom:10px">Ranked by total orders placed &amp; checkout clicks on mrgiibye market.</p>
-        <div id="topSellersList"></div>
+
+        <div id="analyticsUnlockedBox" class="hidden">
+          <div class="analytics-stage" id="analyticsStage">
+            <div class="analytics-bg-layer" id="analyticsBgLayer"></div>
+            <div class="analytics-scrim"></div>
+            <div class="analytics-fg">
+              <div class="analytics-kpis">
+                <div class="analytics-kpi"><div class="l">Orders</div><div class="v" id="analyticsOrders">0</div></div>
+                <div class="analytics-kpi"><div class="l">Revenue</div><div class="v" id="analyticsRevenue">$0.00</div></div>
+                <div class="analytics-kpi"><div class="l">Active SKUs</div><div class="v" id="analyticsProducts">0</div></div>
+              </div>
+              <div class="analytics-chart-wrap" id="analyticsChartWrap"></div>
+              <div class="analytics-axis">
+                <span id="analyticsStartLabel">Nov 1</span>
+                <span id="analyticsMid1Label">Nov 8</span>
+                <span id="analyticsMid2Label">Nov 16</span>
+                <span id="analyticsMid3Label">Nov 23</span>
+                <span id="analyticsEndLabel">Nov 30</span>
+              </div>
+              <div class="analytics-pills">
+                <div class="analytics-range-pill">
+                  <span>📅</span>
+                  <span id="analyticsRangeText">Nov 1 – Nov 30, 2026</span>
+                </div>
+                <button type="button" class="analytics-sources-btn" onclick="openMoreUploadSection()">🏷 Sources · UP PRODUCT</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="rank-bg-tools">
+            <label class="btn secondary" style="width:auto;margin:0;padding:8px 12px;font-size:12px;cursor:pointer">
+              Upload BG (Photo / Video &lt; 10s)
+              <input id="analyticsBgFile" type="file" accept="image/*,video/mp4,video/webm" class="hidden" onchange="onAnalyticsBgPicked()">
+            </label>
+            <button type="button" class="btn secondary" style="width:auto;margin:0;padding:8px 12px;font-size:12px" onclick="clearAnalyticsBg()">Clear BG</button>
+            <span id="analyticsBgStatus" class="muted" style="font-size:12px">No custom background</span>
+          </div>
+        </div>
       </section>
 
       <section id="liveGrindPanel" class="panel grind-panel rank-board" aria-label="Leaderboard">
@@ -807,6 +744,33 @@ button, input, select, textarea { font: inherit; color: inherit; }
           <button id="moreComeBackBtn" class="btn hidden" onclick="comeBackToSurvey()">Come Back (Survey)</button>
         </div>
       </div>
+
+      <section id="marketStudioPanel" class="panel" aria-label="UP PRODUCT MRGIIBYE MARKET">
+        <div class="grind-head">
+          <div class="grind-title-wrap">
+            <h3>UP PRODUCT MRGIIBYE MARKET</h3>
+            <span class="pro-badge">$5/mo</span>
+          </div>
+          <a class="btn secondary" style="width:auto;margin:0;padding:6px 12px;font-size:12px" href="https://mrgiibye.github.io/MR.GIIBYE/market" target="_blank" rel="noopener">Open Market →</a>
+        </div>
+        <div id="marketStudioLocked">
+          <p class="muted" style="font-size:13px;margin-bottom:10px">Uploading digital products to <b>mrgiibye market</b> requires the <b>$5/month</b> Market Premium plan.</p>
+          <button type="button" class="btn" style="max-width:280px" onclick="page('premium')">Unlock Market Premium ($5/mo)</button>
+        </div>
+        <div id="marketStudioForm" class="hidden">
+          <input id="mpName" placeholder="1. Product title (e.g. Notion Finance OS)">
+          <input id="mpPrice" type="number" step="0.01" placeholder="2. Price USD (e.g. 29)">
+          <input id="mpDeliverUrl" placeholder="3. Product link (Gumroad / Drive / GitHub)">
+          <div class="file-picker">
+            <label for="mpImageFile" class="file-choose-btn">4. Choose product image</label>
+            <input id="mpImageFile" class="file-input-hidden" type="file" accept="image/*" onchange="onMarketImagePicked()">
+            <span id="mpImageName" class="file-name-text">No image selected</span>
+          </div>
+          <input id="mpImageUrl" placeholder="Or paste product image URL (optional)">
+          <button type="button" class="btn" onclick="publishDigitalProductToMarket()">Publish</button>
+          <p id="mpStatusMsg" class="muted" style="margin-top:8px;font-size:12.5px"></p>
+        </div>
+      </section>
     </section>
   </div>
 
@@ -862,6 +826,7 @@ const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const MEDIA_BUCKET = "avatars";
 const MAX_VIDEO_BYTES = 12 * 1024 * 1024;
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+const MAX_ANALYTICS_VIDEO_SECONDS = 10;
 
 const NOTIF_READ_KEY = "mg_notif_read_v1_";
 const FRIEND_PROFILES_KEY = "mg_friend_profiles_v1";
@@ -882,6 +847,7 @@ let data = {
   name: "", bio: "", custom_status: "", survey: null, survey_done: false, access_locked: false,
   rank_xp: 0, grind_score: 0, online_last_tick_at: 0,
   rank_bg_url: "", rank_bg_type: "image",
+  analytics_bg_url: "", analytics_bg_type: "image",
   ui_theme: "gold", ui_fs: "md", chat_theme: "gold",
   pro_active: false, creator_pro: false, pro_until: null, pro_plan: null,
   market_pro_5: false, market_pro_until: null,
@@ -914,6 +880,11 @@ let grindUiTimer = null;
 let activeBannerResize = null;
 let activeChatResize = null;
 
+let analyticsSeries = [0, 0, 0, 0, 0, 0, 0];
+let analyticsTotalRevenue = 0;
+let analyticsTotalOrders = 0;
+let analyticsActiveProducts = 0;
+
 const GENERAL_LESSONS = {
   title: "General Mentor Lessons",
   rules: [
@@ -927,324 +898,19 @@ const GENERAL_LESSONS = {
 };
 
 const PATHS = [
-  {
-    id: "fiverr",
-    title: "Fiverr / Freelance",
-    desc: "Package one measurable skill into a clear deliverable to earn your first cash from zero and build recurring clients.",
-    market: [
-      "Buyer demand is heavily skewed toward fast, verifiable outcomes (e.g., landing page copy, video hooks, Shopify speed fixes) rather than vague 'I can do anything' profiles.",
-      "New accounts face cold-start ranking: buyers check response time, sample quality, and first-delivery clarity before paying full price.",
-      "Competing on $5 race-to-the-bottom pricing traps beginners in burnout; clear scope + proof wins mid-ticket buyers."
-    ],
-    whyItWorks: [
-      "Zero inventory cost, zero ad spend required, and direct feedback from real paying customers.",
-      "Every completed order trains sales copy, scope control, and delivery speed that transfer to every other path."
-    ],
-    steps: [
-      "Pick 1 measurable skill and 1 buyer type (e.g., short-form edits for SaaS founders).",
-      "Build 3 realistic before/after samples showing exact metrics or visual upgrades.",
-      "Set 3 tiers: Starter (fast test), Core (main deliverable), Retainer/Rush.",
-      "Send 15–25 tailored outreach messages daily citing a concrete flaw in their current asset.",
-      "Deliver early, ask for specific feedback, and offer a monthly maintenance package."
-    ],
-    hardships: [
-      "Weeks 1–6 with near-zero inbound messages -> Fix: treat outbound as the job (daily volume + A/B hooks), not passive gig-waiting.",
-      "Scope creep & unpaid revisions -> Fix: define exact revision counts, turnaround days, and out-of-scope add-on rates upfront.",
-      "Platform fee & cashflow gaps -> Fix: keep a 2-week buffer and never rely on pending payouts for rent/bills."
-    ],
-    pitfalls: [
-      "Off-platform payment solicitation that gets accounts banned.",
-      "Copying competitor gig descriptions word-for-word without original proof."
-    ],
-    mathExample: "$120 order - 20% fee = $96 net. At 10 orders/month = $960 net (scale retainers to $1,800–$3,000+)."
-  },
-  {
-    id: "gigs",
-    title: "Gigs (Micro-Jobs & Outreach)",
-    desc: "Stack fast, repeatable micro-gigs across platforms and DMs to build early cashflow.",
-    market: [
-      "Small businesses constantly need one-off tasks done today: data cleanup, thumbnails, QA testing, CRM tagging, listing formatting.",
-      "Speed and reliability beat credentials for tasks under 2 hours."
-    ],
-    whyItWorks: [
-      "Short feedback loops let beginners practice pricing, invoicing, and client communication weekly."
-    ],
-    steps: [
-      "Define 5 micro-gigs that each take under 90 minutes to finish.",
-      "Prepare reusable SOPs, checklists, and DM scripts.",
-      "Run daily outbound on communities, job boards, and niche directories.",
-      "Upsell repeat buyers into weekly batching."
-    ],
-    hardships: [
-      "Feast-or-famine income -> Fix: track weekly outreach targets and maintain a pipeline of 30+ warm leads.",
-      "Low-respect one-off buyers -> Fix: require clear acceptance criteria before starting."
-    ],
-    pitfalls: ["Fake reviews, click farms, or violating platform ToS."],
-    mathExample: "12 gigs × $65 = $780 gross (track net after platform/transfer fees)."
-  },
-  {
-    id: "gumroad",
-    title: "Gumroad (Digital Products)",
-    desc: "Build once and sell digital templates, guides, spreadsheets, or toolkits.",
-    market: [
-      "Buyers pay for time saved and structure (Notion systems, prompt packs with QA, calculators, starter kits), not generic AI fluff.",
-      "Distribution matters more than product polish: an audience or clear search hook is mandatory."
-    ],
-    whyItWorks: [
-      "Near-zero marginal cost per sale once the asset and delivery flow are tested."
-    ],
-    steps: [
-      "Validate pain by answering questions in niche threads and noting repeated requests.",
-      "Ship a focused v1 in 7 days with clear screenshots and a 60-second demo.",
-      "Create a bundle tier with bonus templates to lift average order value.",
-      "Drive traffic via short demos, newsletters, and pinned resource posts."
-    ],
-    hardships: [
-      "Launch day silence (0 sales) -> Fix: pre-sell to 5–10 people or run direct DMs with real demos before expecting organic buyers.",
-      "Refunds & piracy -> Fix: write honest preview pages, clear licensing terms, and keep updating v1.1/v1.2."
-    ],
-    pitfalls: ["Spending 3 months building in secret before talking to a single buyer."],
-    mathExample: "40 × $29 = $1,160 gross (minus processor/affiliate fees & refunds)."
-  },
-  {
-    id: "etsy",
-    title: "Etsy (Digital & Niche Goods)",
-    desc: "Tap built-in buyer search intent on Etsy with SEO-first listings and mockups.",
-    market: [
-      "Shoppers arrive with active purchase intent, especially for planners, wedding/event kits, niche printables, and giftable goods.",
-      "Listing CTR (first thumbnail) and conversion rate (clear use-case mockups) decide rank."
-    ],
-    whyItWorks: [
-      "Compound search indexing rewards consistent catalog depth and low defect rates."
-    ],
-    steps: [
-      "Research long-tail buyer queries and check competitor review complaints for gaps.",
-      "Publish 10–20 cohesive listings with clean, readable mobile thumbnails.",
-      "Include instant-download instructions and FAQ images to cut support tickets.",
-      "Prune dead listings after 60 days and double down on winners."
-    ],
-    hardships: [
-      "Account reserves or slow early traction -> Fix: keep response times fast, avoid trademarked terms, and build off-Etsy traffic.",
-      "Copycats -> Fix: update bundles frequently and compete on brand trust."
-    ],
-    pitfalls: ["IP/copyright strikes from Disney, anime, sports logos, or celebrity names."],
-    mathExample: "60 × $18 = $1,080 gross (deduct listing/transaction/ad fees)."
-  },
-  {
-    id: "teepublic",
-    title: "TeePublic (Print-on-Demand Merch)",
-    desc: "Upload original graphic designs with zero upfront printing or inventory.",
-    market: [
-      "POD marketplaces are saturated with generic quotes; sharp subculture humor, niche hobbies, and clean typography stand out.",
-      "Payouts per unit are modest, so volume and catalog longevity are essential."
-    ],
-    whyItWorks: [
-      "Zero capital risk lets you test visual concepts while learning merchandising."
-    ],
-    steps: [
-      "Pick 1–2 subcultures you genuinely understand.",
-      "Produce high-resolution, transparent PNGs tested on dark and light garments.",
-      "Write accurate tags and titles; audit for accidental IP overlap.",
-      "Reinvest learnings into higher-margin direct channels later."
-    ],
-    hardships: [
-      "Low royalties & sale-window compression -> Fix: treat POD as a catalog game and pair with your own social clips.",
-      "Design fatigue -> Fix: build modular type/badge systems."
-    ],
-    pitfalls: ["Uploading AI-scraped art or trademarked slogans."],
-    mathExample: "80 units × $3.50 = $280 illustrative royalty."
-  },
-  {
-    id: "roblox_ai",
-    title: "Roblox AI Games (Make & Monetize)",
-    desc: "Use AI + Roblox Studio to prototype, iterate, and monetize interactive experiences.",
-    market: [
-      "Players judge a game in the first 30 seconds; discovery algorithms reward retention, session length, and repeat visits.",
-      "AI speeds up boilerplate scripts, but unedited AI code breaks edge cases and exploits."
-    ],
-    whyItWorks: [
-      "Built-in distribution and virtual economy reduce payment-rail friction for young builders."
-    ],
-    steps: [
-      "Scope a tiny core loop (obby, simulator, or minigame) playable in 2 weeks.",
-      "Use AI to draft systems, then manually QA mobile controls, memory, and bugs.",
-      "Design fair gamepasses/value loops without pay-to-win rage quits.",
-      "Ship weekly patches based on drop-off analytics."
-    ],
-    hardships: [
-      "Broken AI scripts & retention cliffs -> Fix: log funnel drop-offs and simplify onboarding.",
-      "DevEx thresholds & policy changes -> Fix: never rely on a single exploit or unverified asset."
-    ],
-    pitfalls: ["Scope creep on massive RPGs that never launch."],
-    mathExample: "25k Robux illustrative balance (verify DevEx rate & eligibility before budgeting)."
-  },
-  {
-    id: "dropshipping",
-    title: "Dropshipping",
-    desc: "Test product-market demand without holding bulk inventory.",
-    market: [
-      "Ad costs (CPMs), shipping times, and chargebacks squeeze thin-margin general stores hard.",
-      "Problem-solving or visual 'aha' products with fast local/e-packet fulfillment survive longest."
-    ],
-    whyItWorks: [
-      "Validates creatives and offers before committing to MOQs."
-    ],
-    steps: [
-      "Target ~3x landed COGS pricing so ad spend has room to breathe.",
-      "Order a real sample to film native demos and check quality.",
-      "Build a trustworthy product page (clear shipping window, returns, UGC).",
-      "Test 3–5 distinct hooks; kill losers fast on strict CPA rules."
-    ],
-    hardships: [
-      "Ad burn before finding a winner -> Fix: cap daily test budgets and fix hook/offer before blaming the pixel.",
-      "Chargebacks & shipping complaints -> Fix: switch suppliers immediately if defects spike."
-    ],
-    pitfalls: ["Watermarked supplier clips, hidden fees, or ignoring refund reserves."],
-    mathExample: "$39 - $12 COGS - $3 fees - $14 ads = $10 net (before refunds)."
-  },
-  {
-    id: "shopify",
-    title: "Shopify Store",
-    desc: "Build a real e-commerce brand asset focused on repeat buyers and AOV.",
-    market: [
-      "First-order profit is often thin; long-term brands win through bundles, subscriptions, email/SMS flows, and retention.",
-      "Page speed, mobile checkout friction, and post-purchase upsells compound every visitor."
-    ],
-    whyItWorks: [
-      "Owned customer lists lower acquisition dependence over time."
-    ],
-    steps: [
-      "Launch with a flagship SKU + logical bundle to raise AOV.",
-      "Keep theme lean and checkout frictionless.",
-      "Set up welcome, abandoned cart, and post-purchase flows.",
-      "Track MER (total revenue / total ad spend), contribution margin, and repeat rate."
-    ],
-    hardships: [
-      "Fixed monthly app/hosting costs -> Fix: audit apps monthly and remove non-revenue bloat.",
-      "Rising CAC -> Fix: invest in organic creator whitelisting and referral loops."
-    ],
-    pitfalls: ["Over-apping a slow store before proving conversion."],
-    mathExample: "2,000 sessions × 2% CVR × $55 AOV = $2,200 gross (subtract COGS, apps, ads)."
-  },
-  {
-    id: "trading",
-    title: "Trading",
-    desc: "Treat markets as probability and risk management — never as a get-rich-quick shortcut.",
-    market: [
-      "Most retail traders lose over time due to over-leverage, emotional entries, and ignoring transaction costs/slippage.",
-      "Edge only exists with strict rules, sample size, and capital preservation."
-    ],
-    whyItWorks: [
-      "Asymmetric risk controls keep you alive through inevitable losing streaks."
-    ],
-    steps: [
-      "Trade 1–2 liquid instruments during 1 consistent session window.",
-      "Cap risk per trade (e.g., 0.5%–1.5%) and enforce hard daily loss limits.",
-      "Backtest & forward-test on sim/small size before scaling.",
-      "Journal every setup, screenshot, and rule violation weekly."
-    ],
-    hardships: [
-      "Revenge trading after a red day -> Fix: lock out after 2 losses or hit daily stop.",
-      "Overfitting indicators -> Fix: simplify to structure, liquidity, and execution discipline."
-    ],
-    pitfalls: ["Borrowed money, living expenses, or copying signals blindly."],
-    mathExample: "$1,000 account @ 1% risk ($10) with 1:2 R:R (illustrative; not financial advice)."
-  },
-  {
-    id: "resell",
-    title: "Buy & Resell",
-    desc: "Source undervalued goods and resell at market value with disciplined turnover.",
-    market: [
-      "Arbitrage rewards speed, verification skills, and knowing exact platform fees/shipping.",
-      "Cash trapped in slow 'grails' hurts more than taking a small flip."
-    ],
-    whyItWorks: [
-      "Information and convenience gaps exist locally and online every day."
-    ],
-    steps: [
-      "Pick 1 category (tools, audio gear, monitors, books) and check sold comps — not asking prices.",
-      "Inspect thoroughly; test electronics and verify authenticity before paying.",
-      "Photograph cleanly, list same day, and price competitively for fast cash rotation."
-    ],
-    hardships: [
-      "Dead inventory -> Fix: set a 30/60-day repricing rule and avoid hype traps.",
-      "Scams & chargebacks -> Fix: use safe meetups/tracked shipping and keep serial records."
-    ],
-    pitfalls: ["Counterfeits, damaged internals, or forgetting return shipping."],
-    mathExample: "$180 sale - $105 buy - $15 fees - $10 shipping = $50 net."
-  },
-  {
-    id: "content",
-    title: "Content → Offers",
-    desc: "Turn short/long-form attention into trust, email/DM leads, and paid offers.",
-    market: [
-      "Views alone do not pay bills; clear positioning and a low-friction next step turn attention into revenue.",
-      "Retention in the first 3 seconds and payoff clarity drive algorithmic reach."
-    ],
-    whyItWorks: [
-      "Compounds authority and lowers customer acquisition cost across every product you launch."
-    ],
-    steps: [
-      "Pick 1 pain point and 1 audience transformation.",
-      "Build a simple funnel (pinned breakdown, lead magnet, booking/checkout link).",
-      "Ship 30–60 days of reps without rewriting your strategy every 3 days.",
-      "Review retention graphs and double down on topics that spark real DMs."
-    ],
-    hardships: [
-      "200-view jail & burnout -> Fix: batch scripts, reuse proven formats, and separate filming from editing.",
-      "Imposter syndrome -> Fix: document real experiments and lessons learned rather than pretending to be a guru."
-    ],
-    pitfalls: ["Buying cameras/mics before fixing hooks and offers."],
-    mathExample: "30k targeted views → DM/opt-in funnel → high-margin service or digital offer."
-  },
-  {
-    id: "mrgiibye_market",
-    title: "mrgiibye market (Digital Products)",
-    desc: "Publish digital products directly to mrgiibye market ($5/mo seller plan).",
-    market: [
-      "Direct ecosystem listings work best when the deliverable is immediately actionable (templates, checklists, code starters, SOPs).",
-      "Clear preview imagery and a working delivery link prevent refunds and support drag."
-    ],
-    whyItWorks: [
-      "Zero physical shipping, instant fulfillment, and unified ranking with Top Sellers."
-    ],
-    steps: [
-      "Activate the $5/month Market Seller plan in Premium.",
-      "Verify your Gumroad/Drive/GitHub delivery link in an incognito window.",
-      "Publish title, price, and crisp image in Home Studio; monitor clicks & orders.",
-      "Remove outdated listings with Delete and iterate on top converters."
-    ],
-    hardships: [
-      "Zero clicks after publishing -> Fix: bring external traffic from your content/Discord/outreach instead of waiting passively.",
-      "Broken links -> Fix: test every URL after upload and update immediately."
-    ],
-    pitfalls: ["Uploading dead links or unreviewed files."],
-    mathExample: "25 × $29 = $725 gross (track fees & refunds separately)."
-  },
-  {
-    id: "another",
-    title: "Another Path",
-    desc: "Turn niche domain knowledge or local B2B operations into recurring cashflow.",
-    market: [
-      "Unsexy B2B workflows (spreadsheet automation, SOP documentation, booking follow-ups, local lead handling) have less noise and higher retention.",
-      "Decision makers value reliability over flashy marketing."
-    ],
-    whyItWorks: [
-      "Low competition lets you charge based on business impact rather than hourly commodities."
-    ],
-    steps: [
-      "List 3 skills/tools you already know better than average.",
-      "Frame 1 measurable outcome for a specific business type.",
-      "Run 3 pilot projects (discounted only in exchange for case studies & referrals).",
-      "Turn the repeatable parts into a documented SOP."
-    ],
-    hardships: [
-      "Pricing fear -> Fix: anchor on the cost of inaction or hours saved.",
-      "Unclear boundaries -> Fix: put deliverables, timelines, and payment terms in writing."
-    ],
-    pitfalls: ["Over-engineering tools before signing a single paying pilot."],
-    mathExample: "4 clients × $150/mo = $600/mo recurring baseline."
-  }
+  { id: "fiverr", title: "Fiverr / Freelance", desc: "Package one measurable skill into a clear deliverable to earn your first cash from zero and build recurring clients.", market: ["Buyer demand favors fast, verifiable outcomes over generalist profiles.", "New accounts need rapid response times and proof samples."], whyItWorks: ["Zero inventory cost and zero ad spend required."], steps: ["Pick 1 skill", "Build 3 samples", "3 pricing tiers", "Daily outreach", "Retainers"], hardships: ["Slow first 30–60 days -> Fix: daily outbound volume.", "Scope creep -> Fix: written revision limits."], pitfalls: ["Off-platform payments."], mathExample: "$120 order - 20% fee = $96 net." },
+  { id: "gigs", title: "Gigs (Micro-Jobs & Outreach)", desc: "Stack fast, repeatable micro-gigs across platforms and DMs.", market: ["Small businesses pay for quick turnaround tasks."], whyItWorks: ["Short feedback loops build cashflow early."], steps: ["Define 5 micro-gigs", "Prepare SOPs", "Outbound daily", "Upsell repeat buyers"], hardships: ["Feast-or-famine weeks -> Fix: keep a 30-lead pipeline."], pitfalls: ["Fake reviews."], mathExample: "12 gigs × $65 = $780 gross." },
+  { id: "gumroad", title: "Gumroad (Digital Products)", desc: "Build once and sell digital templates, guides, or toolkits.", market: ["Buyers pay for saved time and clear demos."], whyItWorks: ["Near-zero marginal cost per sale."], steps: ["Validate pain", "Ship v1 in 7 days", "Add bundle tier", "Drive organic demos"], hardships: ["Zero launch-day sales -> Fix: pre-sell and DM real demos."], pitfalls: ["Building in secret."], mathExample: "40 × $29 = $1,160 gross." },
+  { id: "etsy", title: "Etsy (Digital & Niche Goods)", desc: "Tap built-in buyer search intent with SEO-first listings.", market: ["High purchase intent for planners, kits, and niches."], whyItWorks: ["Compound search indexing."], steps: ["Long-tail keyword research", "10–20 cohesive listings", "Clear mobile mockups", "Prune losers"], hardships: ["Account reserves -> Fix: keep support fast and avoid IP issues."], pitfalls: ["Trademarked IP."], mathExample: "60 × $18 = $1,080 gross." },
+  { id: "teepublic", title: "TeePublic (Print-on-Demand Merch)", desc: "Upload original graphic designs with zero inventory.", market: ["Subculture humor beats generic quotes."], whyItWorks: ["Zero upfront printing risk."], steps: ["Pick 1–2 niches", "High-res PNGs", "Accurate tags", "Pair with clips"], hardships: ["Low unit royalties -> Fix: catalog volume."], pitfalls: ["Scraped art."], mathExample: "80 units × $3.50 = $280 illustrative." },
+  { id: "roblox_ai", title: "Roblox AI Games (Make & Monetize)", desc: "Prototype and monetize interactive Roblox games with AI.", market: ["Retention in the first 30 seconds drives discovery."], whyItWorks: ["Built-in economy and distribution."], steps: ["Small core loop", "AI draft + manual QA", "Fair monetization", "Weekly patches"], hardships: ["Edge-case bugs -> Fix: log funnel drop-offs."], pitfalls: ["Scope creep."], mathExample: "25k Robux illustrative balance." },
+  { id: "dropshipping", title: "Dropshipping", desc: "Test product-market demand without bulk inventory.", market: ["Ad costs and shipping times squeeze thin margins."], whyItWorks: ["Validates offers before MOQs."], steps: ["~3x COGS pricing", "Order sample", "Native UGC demos", "Strict CPA kill rules"], hardships: ["Ad burn -> Fix: cap daily test spend."], pitfalls: ["Watermarked clips."], mathExample: "$39 - $12 COGS - $3 fees - $14 ads = $10 net." },
+  { id: "shopify", title: "Shopify Store", desc: "Build a brand asset focused on AOV and retention.", market: ["Bundles, email/SMS, and repeat buyers sustain profit."], whyItWorks: ["Owned customer list."], steps: ["Flagship + bundle", "Fast checkout", "Retention flows", "Track MER"], hardships: ["App bloat -> Fix: monthly audit."], pitfalls: ["Over-apping early."], mathExample: "2,000 sessions × 2% CVR × $55 = $2,200 gross." },
+  { id: "trading", title: "Trading", desc: "Probability and risk management — never gambling.", market: ["Over-leverage destroys most retail accounts."], whyItWorks: ["Asymmetric risk limits survive drawdowns."], steps: ["1 session window", "0.5%–1.5% risk", "Journal weekly"], hardships: ["Revenge trading -> Fix: hard daily loss lock."], pitfalls: ["Borrowed money."], mathExample: "$1,000 @ 1% risk ($10) illustrative." },
+  { id: "resell", title: "Buy & Resell", desc: "Source undervalued goods and resell at market value.", market: ["Sold comps matter more than asking prices."], whyItWorks: ["Fast cash rotation."], steps: ["1 category", "Verify condition", "30/60-day repricing"], hardships: ["Dead stock -> Fix: strict turnover rules."], pitfalls: ["Counterfeits."], mathExample: "$180 - $105 - $15 fees - $10 ship = $50 net." },
+  { id: "content", title: "Content → Offers", desc: "Turn short/long-form attention into leads and offers.", market: ["3-second hooks and payoff clarity drive reach."], whyItWorks: ["Lowers CAC across all offers."], steps: ["1 pain point", "Simple funnel", "30–60 day reps"], hardships: ["200-view jail -> Fix: batch scripts."], pitfalls: ["Gear obsession."], mathExample: "30k targeted views → DM funnel." },
+  { id: "mrgiibye_market", title: "mrgiibye market (Digital Products)", desc: "Publish digital products in More → UP PRODUCT MRGIIBYE MARKET ($5/mo).", market: ["Instant digital fulfillment works best with clear previews."], whyItWorks: ["Zero shipping and unified analytics."], steps: ["Unlock $5/mo plan", "Verify delivery link", "Publish in More"], hardships: ["Zero clicks -> Fix: bring external traffic."], pitfalls: ["Dead links."], mathExample: "25 × $29 = $725 gross." },
+  { id: "another", title: "Another Path", desc: "Turn niche B2B operations into recurring cashflow.", market: ["Unsexy workflows have high retention."], whyItWorks: ["Less noise than commodity gigs."], steps: ["3 skills", "1 measurable outcome", "3 pilot clients"], hardships: ["Pricing fear -> Fix: anchor on hours saved."], pitfalls: ["Over-engineering."], mathExample: "4 clients × $150/mo = $600/mo." }
 ];
 
 const surveyState = { age: "", family: "", warrior: "", interests: [], refused: false };
@@ -1260,11 +926,18 @@ function hasMarketPro5() {
   if (data.market_pro_until && new Date(data.market_pro_until).getTime() < Date.now()) { data.market_pro_5 = false; return false; }
   return !!(data.market_pro_5 || data.pro_plan === "market_5_mo");
 }
+
 function renderMarketStudio() {
   const unlocked = hasMarketPro5();
   $("marketStudioLocked")?.classList.toggle("hidden", unlocked);
   $("marketStudioForm")?.classList.toggle("hidden", !unlocked);
 }
+
+function openMoreUploadSection() {
+  page("more");
+  setTimeout(() => $("marketStudioPanel")?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
+}
+
 async function activateMarketPremium5() {
   const until = new Date();
   until.setMonth(until.getMonth() + 1);
@@ -1274,9 +947,11 @@ async function activateMarketPremium5() {
   await saveUserData(true);
   await syncSubscriptionToSupabase();
   renderMarketStudio();
+  renderAnalyticsPanel();
   renderPremiumBox();
   renderPaths();
 }
+
 async function onMarketImagePicked() {
   const f = $("mpImageFile")?.files?.[0];
   if (!f || !user) return;
@@ -1291,6 +966,7 @@ async function onMarketImagePicked() {
     $("mpStatusMsg").textContent = "Image upload failed: " + (e.message || e);
   }
 }
+
 async function publishDigitalProductToMarket() {
   if (!user) return;
   if (!hasMarketPro5()) {
@@ -1306,23 +982,10 @@ async function publishDigitalProductToMarket() {
   }
   const id = "mg-dig-" + name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + "-" + Date.now().toString().slice(-4);
   const payload = {
-    id,
-    name,
-    price,
-    type: "digital",
-    badge: "Digital Drop",
-    tags: ["Digital"],
-    sizes: ["Digital"],
-    color: "#14141c",
-    accent: "#d4af37",
-    front_text: "MG DIGI",
-    back_text: "MR.GIIBYE",
-    description: imageUrl ? `Image: ${imageUrl}` : "",
-    image_url: imageUrl,
-    model_3d_url: deliverUrl,
-    active: true,
-    created_by: user.id,
-    updated_at: new Date().toISOString()
+    id, name, price, type: "digital", badge: "Digital Drop", tags: ["Digital"], sizes: ["Digital"],
+    color: "#14141c", accent: "#d4af37", front_text: "MG DIGI", back_text: "MR.GIIBYE",
+    description: imageUrl ? `Image: ${imageUrl}` : "", image_url: imageUrl, model_3d_url: deliverUrl,
+    active: true, created_by: user.id, updated_at: new Date().toISOString()
   };
   let { error } = await db.from("market_products").upsert(payload, { onConflict: "id" });
   if (error && /image_url/i.test(error.message)) {
@@ -1333,75 +996,155 @@ async function publishDigitalProductToMarket() {
   if (!error) {
     mpUploadedImageUrl = "";
     if ($("mpImageName")) $("mpImageName").textContent = "No image selected";
-    loadTopSellersRank();
+    loadSalesAnalytics();
   }
 }
 
-async function deleteMarketProduct(productId, productName) {
-  if (!user || !productId) return;
-  if (!confirm(`Delete "${productName || productId}" from mrgiibye market?`)) return;
-
-  const statusEl = $("mpStatusMsg");
-  let { error } = await db
-    .from("market_products")
-    .delete()
-    .eq("id", productId)
-    .eq("created_by", user.id);
-
-  if (error) {
-    const fallback = await db
-      .from("market_products")
-      .update({ active: false, updated_at: new Date().toISOString() })
-      .eq("id", productId)
-      .eq("created_by", user.id);
-    error = fallback.error;
-  }
-
-  if (statusEl) {
-    statusEl.textContent = error
-      ? `Delete failed: ${error.message}`
-      : `Deleted "${productName || productId}".`;
-  }
-  if (!error) loadTopSellersRank();
+function getVideoDurationSeconds(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const vid = document.createElement("video");
+    vid.preload = "metadata";
+    vid.onloadedmetadata = () => {
+      const dur = Number(vid.duration || 0);
+      URL.revokeObjectURL(url);
+      resolve(dur);
+    };
+    vid.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error("Could not read video metadata."));
+    };
+    vid.src = url;
+  });
 }
 
-async function loadTopSellersRank() {
-  const box = $("topSellersList");
-  if (!box) return;
+async function onAnalyticsBgPicked() {
+  const f = $("analyticsBgFile")?.files?.[0];
+  if (!f || !user) return;
+  if (!hasMarketPro5()) {
+    $("analyticsBgFile").value = "";
+    alert("Requires $5/month Market Premium.");
+    return page("premium");
+  }
+  const isVid = f.type.startsWith("video/");
+  if (f.size > (isVid ? MAX_VIDEO_BYTES : MAX_IMAGE_BYTES)) {
+    $("analyticsBgFile").value = "";
+    return alert("File is too large.");
+  }
+  if (isVid) {
+    try {
+      const dur = await getVideoDurationSeconds(f);
+      if (!dur || dur > MAX_ANALYTICS_VIDEO_SECONDS) {
+        $("analyticsBgFile").value = "";
+        return alert("Video must be under 10 seconds.");
+      }
+    } catch (e) {
+      $("analyticsBgFile").value = "";
+      return alert(e.message || "Invalid video file.");
+    }
+  }
+  try {
+    if ($("analyticsBgStatus")) $("analyticsBgStatus").textContent = "Uploading...";
+    const url = await uploadProfileMedia("analytics_bg", f);
+    data.analytics_bg_url = url;
+    data.analytics_bg_type = isVid ? "video" : "image";
+    await saveUserData(true);
+    renderAnalyticsPanel();
+  } catch (e) {
+    alert("Upload failed: " + (e.message || e));
+  }
+}
+
+async function clearAnalyticsBg() {
+  if (!hasMarketPro5()) return page("premium");
+  data.analytics_bg_url = "";
+  data.analytics_bg_type = "image";
+  if ($("analyticsBgFile")) $("analyticsBgFile").value = "";
+  await saveUserData(true);
+  renderAnalyticsPanel();
+}
+
+function renderAnalyticsChartSvg(series) {
+  const wrap = $("analyticsChartWrap");
+  if (!wrap) return;
+  const vals = series.length ? series : [0, 0, 0, 0, 0, 0, 0];
+  const maxVal = Math.max(1, ...vals);
+  const w = 640, h = 180, padX = 12, padY = 18;
+  const pts = vals.map((v, i) => {
+    const x = padX + (i / Math.max(1, vals.length - 1)) * (w - padX * 2);
+    const y = h - padY - (v / maxVal) * (h - padY * 2);
+    return [x, y];
+  });
+  let d = `M ${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+  for (let i = 1; i < pts.length; i++) {
+    const [x0, y0] = pts[i - 1];
+    const [x1, y1] = pts[i];
+    const cx = (x0 + x1) / 2;
+    d += ` C ${cx.toFixed(1)} ${y0.toFixed(1)}, ${cx.toFixed(1)} ${y1.toFixed(1)}, ${x1.toFixed(1)} ${y1.toFixed(1)}`;
+  }
+  const last = pts[pts.length - 1];
+  wrap.innerHTML = `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
+    <defs>
+      <linearGradient id="mgChartStroke" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#f5e6a8"/>
+        <stop offset="100%" stop-color="#d4af37"/>
+      </linearGradient>
+    </defs>
+    <path d="${d}" fill="none" stroke="url(#mgChartStroke)" stroke-width="4.5" stroke-linecap="round"/>
+    <circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="6" fill="#fff7dc" stroke="#d4af37" stroke-width="3"/>
+  </svg>`;
+}
+
+function renderAnalyticsPanel() {
+  const unlocked = hasMarketPro5();
+  $("analyticsLockedBox")?.classList.toggle("hidden", unlocked);
+  $("analyticsUnlockedBox")?.classList.toggle("hidden", !unlocked);
+  if (!unlocked) return;
+
+  const bgLayer = $("analyticsBgLayer");
+  if (bgLayer) {
+    const url = data.analytics_bg_url || "";
+    bgLayer.innerHTML = url
+      ? (data.analytics_bg_type === "video"
+        ? `<video src="${esc(url)}" autoplay muted loop playsinline></video>`
+        : `<img src="${esc(url)}" alt="">`)
+      : "";
+  }
+  if ($("analyticsBgStatus")) {
+    $("analyticsBgStatus").textContent = data.analytics_bg_url ? `Active ${data.analytics_bg_type}` : "No custom background";
+  }
+  if ($("analyticsOrders")) $("analyticsOrders").textContent = String(analyticsTotalOrders);
+  if ($("analyticsRevenue")) $("analyticsRevenue").textContent = `$${analyticsTotalRevenue.toFixed(2)}`;
+  if ($("analyticsProducts")) $("analyticsProducts").textContent = String(analyticsActiveProducts);
+  renderAnalyticsChartSvg(analyticsSeries);
+}
+
+async function loadSalesAnalytics() {
+  if (!user) return;
   try {
     const { data: rows, error } = await db
       .from("market_products")
-      .select("id, name, price, orders_count, order_clicks, badge, created_by")
+      .select("id, price, orders_count, order_clicks, active, created_at")
+      .eq("created_by", user.id)
       .eq("active", true)
-      .order("orders_count", { ascending: false })
-      .order("order_clicks", { ascending: false })
-      .limit(15);
-    if (error || !rows?.length) {
-      box.innerHTML = `<div class="muted" style="padding:8px">No market sales ranked yet.</div>`;
-      return;
-    }
-    const myId = user ? String(user.id) : "";
-    box.innerHTML = rows.map((r, i) => {
-      const canDelete = !!(myId && r.created_by && String(r.created_by) === myId);
-      const delBtn = canDelete
-        ? `<button type="button" class="btn secondary" style="width:auto;margin:0;padding:4px 10px;font-size:11.5px;border-color:#ef4444;color:#fca5a5" onclick="event.stopPropagation();deleteMarketProduct('${esc(r.id)}','${esc(r.name)}')">Delete</button>`
-        : "";
-      return `
-      <div class="rank-lb-row">
-        <span class="rank-lb-pos">#${i + 1}</span>
-        <div style="min-width:0;flex:1">
-          <div style="font-weight:700;font-size:13.5px">${esc(r.name)}</div>
-          <div class="muted" style="font-size:11.5px">${esc(r.badge || "Market")} · $${Number(r.price || 0).toFixed(2)} · ${Number(r.order_clicks || 0)} clicks</div>
-        </div>
-        <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
-          <span class="rank-lb-score">${Number(r.orders_count || 0)} sold</span>
-          ${delBtn}
-        </div>
-      </div>`;
-    }).join("");
-  } catch {
-    box.innerHTML = `<div class="muted" style="padding:8px">Unable to load Top Sellers Rank.</div>`;
-  }
+      .limit(100);
+    if (error) return;
+    const list = rows || [];
+    analyticsActiveProducts = list.length;
+    const revenue = list.reduce((sum, r) => sum + (Number(r.price || 0) * Number(r.orders_count || 0)), 0);
+    // Orders equal total revenue ($1 = 1 order)
+    analyticsTotalRevenue = revenue;
+    analyticsTotalOrders = Math.round(revenue);
+
+    const buckets = [0, 0, 0, 0, 0, 0, 0];
+    list.forEach((r, idx) => {
+      const val = Number(r.price || 0) * Number(r.orders_count || 0);
+      buckets[idx % buckets.length] += val;
+    });
+    if (revenue > 0 && buckets.every(v => v === 0)) buckets[buckets.length - 1] = revenue;
+    analyticsSeries = buckets;
+    renderAnalyticsPanel();
+  } catch {}
 }
 
 function readFriendProfileCache() { try { return JSON.parse(localStorage.getItem(FRIEND_PROFILES_KEY) || "{}"); } catch { return {}; } }
@@ -1690,7 +1433,6 @@ async function initLiveGrindRoom() {
 }
 
 function closeRankProfileModal() { $("rankProfileModal")?.classList.add("hidden"); }
-
 function getRankFriendRelation(targetId) {
   const myId = user ? String(user.id) : "", tid = String(targetId);
   if (!myId || myId === tid) return { type: "self" };
@@ -1702,7 +1444,6 @@ function getRankFriendRelation(targetId) {
   if (rel.status === "pending") return { type: "incoming", rel };
   return { type: "none" };
 }
-
 function renderRankModalActions(targetId, targetName) {
   const box = $("rankModalActions"); if (!box) return;
   const rel = getRankFriendRelation(targetId);
@@ -1713,31 +1454,17 @@ function renderRankModalActions(targetId, targetName) {
   if (rel.type === "blocked") return (box.innerHTML = `<button type="button" class="btn secondary" disabled>Blocked</button>`);
   box.innerHTML = `<button type="button" class="btn" onclick="sendRankFriendRequest('${esc(targetId)}','${esc(targetName)}')">Add Friend</button><button type="button" class="btn secondary" onclick="closeRankProfileModal();submitUserReport('${esc(targetId)}','${esc(targetName)}')">Report</button>`;
 }
-
-async function sendRankFriendRequest(targetId, targetName) {
-  const msg = $("rankModalMsg"); if (msg) msg.textContent = "Sending request...";
-  await sendFriendRequest(targetId);
-  if (msg) msg.textContent = `Friend request sent to ${targetName || "this user"}.`;
-  renderRankModalActions(targetId, targetName);
-}
-
-async function acceptRankFriend(friendshipId, targetId, targetName) {
-  const msg = $("rankModalMsg"); if (msg) msg.textContent = "Accepting...";
-  await acceptFriendRequest(friendshipId);
-  if (msg) msg.textContent = `You are now friends with ${targetName || "this user"}.`;
-  renderRankModalActions(targetId, targetName);
-}
+async function sendRankFriendRequest(targetId, targetName) { const msg = $("rankModalMsg"); if (msg) msg.textContent = "Sending request..."; await sendFriendRequest(targetId); if (msg) msg.textContent = `Friend request sent to ${targetName || "this user"}.`; renderRankModalActions(targetId, targetName); }
+async function acceptRankFriend(friendshipId, targetId, targetName) { const msg = $("rankModalMsg"); if (msg) msg.textContent = "Accepting..."; await acceptFriendRequest(friendshipId); if (msg) msg.textContent = `You are now friends with ${targetName || "this user"}.`; renderRankModalActions(targetId, targetName); }
 
 async function openRankProfile(targetId) {
   if (!targetId) return;
   const uid = String(targetId), modal = $("rankProfileModal"); if (!modal) return;
   const fromPresence = grindPresenceMap.get(uid), fromDbList = (grindDbGrinders || []).find(x => String(x.user_id) === uid), fromFriends = supaFriends.find(x => String(x.id) === uid);
   const isSelf = user && String(user.id) === uid;
-
   let profile = isSelf
     ? { name: data.name || user.email?.split("@")[0] || "You", bio: data.bio || "", avatar_data: data.avatar_data || "", banner_url: data.banner_url || data.banner_data || "", banner_type: data.banner_type || "image", score: getScoreOf(data), is_pro: hasActivePro(), path: readGrindState().path, online: true }
     : { name: fromPresence?.name || fromDbList?.name || fromFriends?.name || "Member", bio: fromFriends?.custom_status || "", avatar_data: fromFriends?.avatar_data || "", banner_url: fromFriends?.banner_url || fromFriends?.banner_data || fromPresence?.rank_bg_url || fromDbList?.rank_bg_url || "", banner_type: fromFriends?.banner_type || fromPresence?.rank_bg_type || fromDbList?.rank_bg_type || "image", score: getScoreOf(fromPresence || fromDbList || {}), is_pro: !!(fromPresence?.is_pro || fromDbList?.is_pro || fromFriends?.pro_active || fromFriends?.creator_pro), path: fromPresence?.path || fromDbList?.path || "", online: !!(onlineUserIds.has(uid) || fromPresence?.is_live || fromDbList?.is_live) };
-
   if (!isSelf) {
     try {
       const { data: row } = await db.from("user_data").select("email, data, updated_at").eq("user_id", uid).maybeSingle();
@@ -1747,7 +1474,6 @@ async function openRankProfile(targetId) {
       }
     } catch {}
   }
-
   const bannerEl = $("rankModalBanner");
   if (bannerEl) bannerEl.innerHTML = profile.banner_url ? (profile.banner_type === "video" ? `<video src="${esc(profile.banner_url)}" autoplay muted loop playsinline></video>` : `<img src="${esc(profile.banner_url)}" alt="">`) : "";
   const avWrap = $("rankModalAvatarWrap");
@@ -1788,7 +1514,8 @@ function page(id) {
   document.querySelectorAll("[data-nav]").forEach(b => b.classList.toggle("active", b.dataset.nav === id));
   if (id === "profile") renderProfile();
   if (id === "home" || id === "paths") renderPaths();
-  if (id === "home") { initLiveGrindRoom(); renderLiveGrind(); renderMarketStudio(); loadTopSellersRank(); }
+  if (id === "home") { initLiveGrindRoom(); renderLiveGrind(); renderAnalyticsPanel(); loadSalesAnalytics(); }
+  if (id === "more") { renderMarketStudio(); }
   if (id === "settings") renderSettings();
   if (id === "friends") renderFriendsPage();
   if (id === "premium") renderPremiumBox();
@@ -1796,16 +1523,9 @@ function page(id) {
 
 function renderLockControls() { const locked = !!data.access_locked; $("lockedNoticeBanner")?.classList.toggle("hidden", !locked); $("sideComeBackBtn")?.classList.toggle("hidden", !locked); $("moreComeBackBtn")?.classList.toggle("hidden", !locked); }
 function getOwnerNoteFingerprint(d = data) { const note = String(d?.owner_note ?? "").trim(); return note ? `${d?.owner_note_id ?? ""}::${note}` : ""; }
-function renderOwnerNotice() {
-  const el = $("ownerNoticeBanner"), txt = $("ownerNoticeText"); if (!el || !txt) return;
-  const note = String(data.owner_note || "").trim(), fp = getOwnerNoteFingerprint(data);
-  if (note && fp && fp !== String(data.dismissed_owner_note || "").trim()) { txt.textContent = "Admin notice: " + note; el.classList.remove("hidden"); } else el.classList.add("hidden");
-}
+function renderOwnerNotice() { const el = $("ownerNoticeBanner"), txt = $("ownerNoticeText"); if (!el || !txt) return; const note = String(data.owner_note || "").trim(), fp = getOwnerNoteFingerprint(data); if (note && fp && fp !== String(data.dismissed_owner_note || "").trim()) { txt.textContent = "Admin notice: " + note; el.classList.remove("hidden"); } else el.classList.add("hidden"); }
 async function dismissOwnerNotice() { data.dismissed_owner_note = getOwnerNoteFingerprint(data); renderOwnerNotice(); await saveUserData(true); }
-async function pollOwnerNotice() {
-  if (!user) return;
-  try { const { data: row } = await db.from("user_data").select("data").eq("user_id", user.id).maybeSingle(); if (row?.data) { data.owner_note = row.data.owner_note || ""; data.owner_note_id = row.data.owner_note_id || null; renderOwnerNotice(); } } catch {}
-}
+async function pollOwnerNotice() { if (!user) return; try { const { data: row } = await db.from("user_data").select("data").eq("user_id", user.id).maybeSingle(); if (row?.data) { data.owner_note = row.data.owner_note || ""; data.owner_note_id = row.data.owner_note_id || null; renderOwnerNotice(); } } catch {} }
 
 function isProUnexpired() { if (data.pro_until && new Date(data.pro_until).getTime() < Date.now()) { data.pro_active = false; data.creator_pro = false; return false; } return !!(data.pro_active || data.creator_pro); }
 const hasActivePro = () => isProUnexpired();
@@ -1882,7 +1602,7 @@ function recalcPath() {
 
 function renderPremiumBox() {
   const yearly = getsUnder18NoSupportYearly(), active = isProUnexpired(), m5 = hasMarketPro5();
-  if ($("premiumPriceBox")) $("premiumPriceBox").innerHTML = `<div class="pro-compare"><div class="pro-tier featured"><h4>Learner PRO (${yearly ? "$1/yr" : "$1/mo"})</h4><ul class="pro-list"><li>All 13 Money Paths</li><li>Rank BG &amp; Activity Media</li></ul></div><div class="pro-tier featured"><h4>mrgiibye market Seller ($5/mo)</h4><ul class="pro-list"><li>Publish digital products in Home Studio</li><li>Top Sellers Rank</li></ul></div></div>`;
+  if ($("premiumPriceBox")) $("premiumPriceBox").innerHTML = `<div class="pro-compare"><div class="pro-tier featured"><h4>Learner PRO (${yearly ? "$1/yr" : "$1/mo"})</h4><ul class="pro-list"><li>All 13 Money Paths</li><li>Rank BG &amp; Activity Media</li></ul></div><div class="pro-tier featured"><h4>mrgiibye market Seller ($5/mo)</h4><ul class="pro-list"><li>UP PRODUCT MRGIIBYE MARKET in More</li><li>Sales Analytics + Video BG (&lt; 10s)</li></ul></div></div>`;
   if ($("premiumBuyBtn")) { $("premiumBuyBtn").disabled = active && !!data.pro_active; $("premiumBuyBtn").textContent = active ? "Learner PRO Active" : (yearly ? "Get Learner PRO — $1/yr" : "Get Learner PRO — $1/mo"); }
   if ($("marketPro5Btn")) { $("marketPro5Btn").disabled = m5; $("marketPro5Btn").textContent = m5 ? "mrgiibye market Seller ($5/mo) Active" : "Get mrgiibye market Seller — $5/mo"; }
   if ($("premiumMsg")) $("premiumMsg").textContent = `Learner PRO: ${active ? "Active" : "Free"} · Market $5/mo: ${m5 ? "Active" : "Locked"}`;
@@ -2176,8 +1896,8 @@ function showApp() {
   setTheme(data.ui_theme || localStorage.getItem("mg_ui_theme") || "gold");
   setChatTheme(data.chat_theme || localStorage.getItem("mg_chat_theme") || "gold");
   setFontSize(data.ui_fs || localStorage.getItem("mg_ui_fs") || "md");
-  renderLockControls(); renderOwnerNotice(); renderPaths(); renderProfile(); renderPremiumBox(); renderMarketStudio();
-  setupPresenceChannel(); loadFriendsFromSupabase(); initLiveGrindRoom(); refreshNotifications(); loadTopSellersRank();
+  renderLockControls(); renderOwnerNotice(); renderPaths(); renderProfile(); renderPremiumBox(); renderMarketStudio(); renderAnalyticsPanel();
+  setupPresenceChannel(); loadFriendsFromSupabase(); initLiveGrindRoom(); refreshNotifications(); loadSalesAnalytics();
   clearInterval(presenceTimer); presenceTimer = setInterval(() => { if (user) saveUserData(true); }, 60000);
   clearInterval(ownerNoticeTimer); ownerNoticeTimer = setInterval(() => { if (user) pollOwnerNotice(); }, 15000);
 }
