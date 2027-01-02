@@ -367,6 +367,16 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .lesson-block ul { padding-left: 18px; margin-top: 6px; }
 .example-box { background: #14120c; border-left: 3px solid var(--accent); border-radius: 10px; padding: 13px 15px; margin-top: 12px; font-size: 13.5px; color: #f5eed5; }
 
+.pro-list { list-style: none; padding: 0; margin: 10px 0 0; display: flex; flex-direction: column; gap: 8px; }
+.pro-list li { font-size: 13.5px; color: #ececf2; display: flex; align-items: flex-start; gap: 8px; }
+.pro-list li::before { content: "✓"; color: var(--accent-2); font-weight: 800; flex-shrink: 0; }
+.pro-compare { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 12px; }
+@media (min-width: 720px) { .pro-compare { grid-template-columns: 1fr 1fr; } }
+.pro-tier { background: #0b0b0e; border: 1px solid #282830; border-radius: 13px; padding: 13px 14px; }
+.pro-tier.featured { border-color: var(--accent); background: linear-gradient(160deg, rgba(212,175,55,0.11), #0b0b0e 55%); }
+.pro-tier h4 { font-family: var(--display); font-size: 14.5px; margin-bottom: 6px; color: var(--accent-2); }
+.pro-note { font-size: 12px; color: var(--muted); margin-top: 10px; line-height: 1.5; }
+
 .theme-grid, .fs-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
 @media (min-width: 600px) { .theme-grid { grid-template-columns: repeat(5, 1fr); } .fs-grid { grid-template-columns: repeat(4, 1fr); } }
 .theme-btn, .fs-btn { border: 1px solid var(--line); background: #0c0c0f; border-radius: 12px; padding: 11px 10px; cursor: pointer; text-align: center; font-weight: 700; font-size: 12.5px; }
@@ -1255,9 +1265,52 @@ function openPath(pathId) {
 }
 function renderPremiumBox() {
   const yearly = getsUnder18NoSupportYearly();
-  if ($("premiumPriceBox")) $("premiumPriceBox").innerHTML = `<p class="muted">Rate: <b>${yearly ? "$1 / year" : "$1 / month"}</b></p>`;
-  if ($("premiumBuyBtn")) { $("premiumBuyBtn").disabled = isProUnexpired() && !!data.pro_active; $("premiumBuyBtn").textContent = isProUnexpired() ? "Learner PRO Active" : (yearly ? "Get Learner PRO — $1/yr" : "Get Learner PRO — $1/mo"); }
-  if ($("premiumMsg")) $("premiumMsg").textContent = isProUnexpired() ? "PRO active" : "Free tier";
+  const active = isProUnexpired();
+  const rateLabel = yearly ? "$1 / year" : "$1 / month";
+  const perkNote = yearly
+    ? "Under-18 no-family-support rate applied ($1/yr)."
+    : "Standard rate: $1/mo (under-18 without family support gets $1/yr).";
+
+  if ($("premiumPriceBox")) {
+    $("premiumPriceBox").innerHTML = `
+      <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap">
+        <div>
+          <div class="muted" style="font-size:12px;text-transform:uppercase;letter-spacing:1px">Your rate</div>
+          <div style="font-family:var(--display);font-size:24px;font-weight:800;color:var(--accent-2)">${esc(rateLabel)}</div>
+        </div>
+        <span class="rank-chip">${active ? "ACTIVE" : "FREE TIER"}</span>
+      </div>
+      <div class="pro-compare">
+        <div class="pro-tier featured">
+          <h4>PRO unlocks</h4>
+          <ul class="pro-list">
+            <li>Full Money Paths curriculum &amp; profit math breakdowns</li>
+            <li>Custom Rank background (photo, GIF, or short video)</li>
+            <li>Activity Proof uploads (photo, GIF, or video)</li>
+            <li>RANK PRO badge on Leaderboard &amp; profile</li>
+          </ul>
+        </div>
+        <div class="pro-tier">
+          <h4>Free includes</h4>
+          <ul class="pro-list">
+            <li>Home overview &amp; general mentor rules</li>
+            <li>Live Leaderboard (+1 pt/min online) &amp; Friends chat</li>
+            <li>Basic profile, theme &amp; chat bubble settings</li>
+          </ul>
+        </div>
+      </div>
+      <p class="pro-note">${esc(perkNote)}</p>
+    `;
+  }
+  if ($("premiumBuyBtn")) {
+    $("premiumBuyBtn").disabled = active && !!data.pro_active;
+    $("premiumBuyBtn").textContent = active ? "Learner PRO Active" : (yearly ? "Get Learner PRO — $1/yr" : "Get Learner PRO — $1/mo");
+  }
+  if ($("premiumMsg")) {
+    $("premiumMsg").textContent = active
+      ? `PRO active${data.pro_until ? " until " + new Date(data.pro_until).toLocaleDateString() : ""}.`
+      : "Currently on Free tier.";
+  }
 }
 async function activatePremiumDemo() {
   const until = new Date();
